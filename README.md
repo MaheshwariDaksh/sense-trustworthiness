@@ -1,41 +1,142 @@
 # Trustworthy Occupancy Sensor Streams
 
-A reproducible undergraduate research case study on sensor robustness, temporal distribution shift, label-blind drift monitoring and adaptive reference contamination.
+**A reproducible study of model robustness, temporal distribution shift, label-blind sensor monitoring, and adaptive-reference contamination.**
 
-**Research author:** Daksh P. Maheshwari · SUTD undergraduate, Computer Science and Design  
-**Release:** 0.1.0 · 21 December 2026  
-**Status:** Exploratory single-room research prototype, not a validated deployment system.
+[![Quality checks](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml)
+[![Python 3.10–3.12](https://img.shields.io/badge/python-3.10--3.12-blue)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Dataset: UCI](https://img.shields.io/badge/dataset-UCI%20CC%20BY%204.0-orange)](https://doi.org/10.24432/C5P605)
 
-## Start here
+**Researcher:** Daksh P. Maheshwari · Undergraduate, Computer Science and Design · Singapore University of Technology and Design  
+**Status:** Exploratory, single-room research prototype. Not peer-reviewed, not a validated fault detector, and not a production monitoring system.
 
-- **[Technical research report](reports/technical-research-report.md)** — consolidated methods, results, limitations and future work.
-- **[RC Trust research statement](docs/application/rc-trust-research-statement.md)** — tailored application draft.
-- **[Project abstract](docs/application/project-abstract.md)** — concise summary for application forms.
-- **[RC Trust application notes](docs/application/rc-trust-application-notes.md)** — current official programme information and submission checks.
-- **[Final study protocol](docs/research/final-study-protocol.md)** — split definitions and experiment settings.
-- **[Reproducibility guide](docs/reproducibility.md)** — environment, data, commands and outputs.
-- **[GitHub setup](GITHUB_SETUP.md)** — safe publication steps.
+---
 
-## Research question
+## At a glance
 
-How robust are occupancy-estimation models and sensor-stream monitors to missingness, burst outages, measurement drift and temporal distribution changes, and how can label-blind monitors detect changes without absorbing faults into adaptive references?
+Building-monitoring models can fail when sensor streams change. A monitoring system has a related risk: an adaptive baseline may learn a persistent fault as normal behaviour. This project investigates both problems using a public room-occupancy dataset and controlled, explicitly labelled synthetic stress tests.
+
+| Question | Main observation |
+|---|---|
+| Do models generalise to later sensor conditions? | Class-3 recall fell to **3.48%** for Logistic Regression, **1.00%** for Random Forest and **3.98%** for missingness-augmented Logistic Regression in a later, previously inspected block. |
+| Can simultaneous sensor shifts affect predictions? | A validation-only, outcome-conditioned 2-SD downward shift across three light channels reduced class-3 recall to **78.5%**, **24.4%** and **76.4%**, respectively. |
+| Can a simple label-blind monitor detect changes? | The global 15-channel monitor was conservative and missed tested light-only shifts; a targeted light-group monitor detected some large upward shifts, with channel- and direction-dependent sensitivity. |
+| Can adaptation hide a change? | At Q95, fixed and conservative guarded monitoring detected **4/4** selected synthetic shifts. An unguarded adaptive reference detected **0/4**, consistent with reference contamination in these scenarios. |
+
+These are results from one room and a small, pre-specified set of experiments. They do not establish a real-world sensor-fault rate, cross-building generalisation, or operational false-alarm performance.
+
+## Research workflow
+
+The project separates supervised model evaluation from label-blind stream monitoring. Occupancy labels are used for the supervised tasks and retrospective interpretation, but are not provided to the drift monitor when it scores a stream.
+
+```mermaid
+flowchart TD
+    A["UCI room sensor dataset"] --> B["Data audit and timestamp ordering"]
+    B --> C["Gap-defined chronological blocks"]
+    C --> D["Supervised baselines and simulated fault stress tests"]
+    C --> E["Sensor-only rolling distribution monitor"]
+    D --> F["Retrospective class-specific analysis"]
+    F --> G["Targeted sensitivity experiments"]
+    E --> H["Fixed vs guarded / unguarded adaptive references"]
+    G --> I["Documented results, protocols and limitations"]
+    H --> I
+```
+
+The three-light-channel monitor subset was motivated by earlier supervised analysis. That design-time dependency is disclosed in the report; at runtime, the monitor itself receives sensor values and timestamps only.
+
+## Dataset and evaluation design
+
+The study uses the UCI Machine Learning Repository's [Room Occupancy Estimation dataset](https://archive.ics.uci.edu/dataset/864/room+occupancy+estimation) ([DOI 10.24432/C5P605](https://doi.org/10.24432/C5P605)). The released CSV has **10,129 rows**, **15 measured sensor channels**, timestamp columns, one derived CO₂-slope column, and an occupancy-count target. Measurements include temperature, light, sound, CO₂ and passive-infrared motion.
+
+The measured sensor features are used as model inputs. `Date` and `Time` are used only for chronological ordering. The derived `S5_CO2_Slope` is excluded because its temporal alignment cannot be independently verified from the available documentation.
+
+A new analytical block begins when the gap between adjacent timestamps is strictly greater than 120 seconds. This is a project segmentation heuristic, not a ground-truth recording-session label.
+
+| Partition | Blocks | Rows | Role |
+|---|---:|---:|---|
+| Train | 1–5 | 3,390 | Model fitting and reference estimation |
+| Validation | 6 | 1,915 | Model assessment and natural-stream monitoring |
+| Empty-room diagnostic | 7 | 2,779 | Separate all-class-0 diagnostic |
+| Later block | 8 | 2,045 | Exploratory temporal-shift analysis; already inspected |
+
+Class 1 is absent from validation and the later block, so its future-block performance cannot be estimated. Block 8 is **not** presented as an untouched final test set: it was examined during exploratory analysis and subsequent sensitivity work.
+
+The class distribution is imbalanced: class 0 accounts for 8,228 rows (81.23%), while classes 1, 2 and 3 account for 459, 748 and 694 rows. The released CSV has no missing sensor cells. The source methodology reports that incomplete sensor vectors were removed during preprocessing, so missingness/outage experiments in this project are simulated stress tests—not observations of natural packet loss.
+
+![Occupancy class distribution](results-baseline/figures/class_distribution.png)
 
 ## Main findings
 
-- The UCI dataset contains 10,129 observations from one room. Fifteen measured sensor features are used; timestamp columns are only for ordering, and the derived `S5_CO2_Slope` is excluded pending alignment verification.
-- A 120-second timestamp-gap heuristic creates eight analytic blocks. Training uses blocks 1–5, validation block 6, block 7 is a separate all-empty diagnostic, and block 8 is a later block that has already been inspected.
-- Block 8 produces a severe class-3 generalisation gap: class-3 recall is 3.48% for Logistic Regression, 1.00% for Random Forest and 3.98% for a missingness-augmented Logistic Regression model. The class-conditional sensor distribution shifts markedly; the cause is unknown.
-- An outcome-conditioned 2-SD simultaneous downward shift across three light channels on validation reduced class-3 recall to 78.5%, 24.4% and 76.4% respectively. This is a targeted sensitivity test, not prospective fault detection.
-- The label-blind global monitor is conservative. Targeted monitoring detects some larger shifts but is direction- and channel-dependent.
-- At Q95, fixed and conservative guarded adaptive monitoring detected all four tested synthetic shifts; unguarded adaptation absorbed them and detected none. These limited tests do not establish field false-alarm rates.
+### 1. Later-block generalisation is weak for the highest occupancy class
 
-See the technical report for exact methods, numbers and caveats.
+The majority-class baseline achieved **85.62% accuracy** on the later block, even though its class-3 recall was 0%. This illustrates why accuracy alone is misleading for an imbalanced occupancy dataset.
 
-## Dataset
+| Model | Later-block accuracy | Later-block macro-F1 | Class-3 recall |
+|---|---:|---:|---:|
+| Majority baseline | 85.62% | 0.308 | 0.00% |
+| Logistic Regression | 87.53% | 0.492 | 3.48% |
+| Random Forest | 86.55% | 0.412 | 1.00% |
+| Missingness-augmented Logistic Regression | 88.02% | 0.530 | 3.98% |
 
-Singh & Chaudhari (2018), *Room Occupancy Estimation*, UCI Machine Learning Repository, [DOI 10.24432/C5P605](https://doi.org/10.24432/C5P605), license CC BY 4.0. The single-room testbed was approximately 6 m × 4.6 m; seven sensor nodes transmitted to an edge node at about 30-second intervals. The published CSV has no missing cells, while the source methodology notes that incomplete vectors were removed before final modelling. Simulated missingness in this study is not observed packet loss.
+![Later-block confusion matrices](results-baseline/figures/clean_test_confusion_matrices.png)
 
-## Setup (Windows PowerShell)
+The class-3 sensor distributions in the later block differ substantially from training, especially for light readings and CO₂. That is evidence of distribution shift—not proof of physical sensor failure. Genuine environmental changes, calibration differences, acquisition changes and label timing remain possible explanations.
+
+![Class-3 light-channel time series in the later block](results-block8-forensics/figures/block8_class3_light_time_series.png)
+
+### 2. Joint light-channel perturbations expose class-specific sensitivity
+
+A targeted validation experiment applied synthetic downward ramps to `S1_Light`, `S2_Light` and `S3_Light`. Under the combined 2-training-standard-deviation condition, class-3 recall changed as follows:
+
+| Model | Clean validation | Combined 2-SD shift |
+|---|---:|---:|
+| Logistic Regression | 100.0% | 78.5% |
+| Random Forest | 79.2% | 24.4% |
+| Missingness-augmented Logistic Regression | 99.2% | 76.4% |
+
+![Class-3 recall under lighting interventions](results-lighting-sensitivity/figures/class3_recall_by_lighting_intervention.png)
+
+**Interpretation boundary:** This intervention was deliberately aligned to the validation class-3 interval using labels. It is an outcome-conditioned sensitivity diagnostic, not a prospective label-blind fault-detection test. It does not prove that lighting drift caused the later-block failure.
+
+### 3. Label-blind monitoring has a sensitivity trade-off
+
+The monitor uses rolling 60-observation windows with a 15-observation stride. For each sensor, it calculates a one-dimensional Wasserstein distance from a reference distribution and scales it by the reference standard deviation. The global score is the maximum across 15 channels; a sustained alert requires two consecutive threshold exceedances.
+
+The all-sensor global monitor was conservative and did not detect the tested light-only changes. A secondary monitor restricted to three light channels detected some large upward shifts, but results varied by channel and direction. It did not reliably detect the tested downward light shifts.
+
+This is a useful negative result: choosing a global maximum statistic and threshold can miss a meaningful change in a small sensor group. Simply lowering a threshold is not automatically a solution; false alarms and detection delays also matter.
+
+See the [label-blind monitoring report](reports/label-blind-drift-report.md) and [protocol v1.1](docs/research/label-blind-drift-protocol-v1.1.md).
+
+### 4. Unguarded adaptation can absorb injected changes
+
+The adaptive-reference experiment compared a frozen reference, guarded updates and an unguarded negative-control policy. At Q95:
+
+| Policy | Selected synthetic shifts detected |
+|---|---:|
+| Fixed reference | 4/4 |
+| Conservative guarded (α=0.01, gate=0.25) | 4/4 |
+| Intermediate guarded (α=0.02, gate=0.50) | 4/4 |
+| Permissive guarded (α=0.05, gate=0.75) | 3/4 |
+| Unguarded adaptive (α=0.05) | 0/4 |
+
+The conservative guarded policy matched the fixed monitor's detections and delays in this small test set; it did not outperform the fixed reference. The unguarded negative control missed all four shifts, consistent with a baseline that moves toward the changed stream.
+
+![Q95 alert episodes by reference policy](results-adaptive-reference-v2/figures/q95_control_policy_alert_rates.png)
+
+![Q95 reference movement](results-adaptive-reference-v2/figures/reference_movement_q95.png)
+
+No sustained alert episodes occurred on the one block-5 control candidate or on natural block 6 at the tested thresholds. These are **zero observed episodes in two limited streams**, not an estimated false-positive rate: the control candidate is not verified fault-free, the natural stream's fault status is unknown, and overlapping windows are dependent.
+
+See the [adaptive-reference report](reports/adaptive-reference-report.md) and [protocol](docs/research/adaptive-reference-protocol.md).
+
+## Reproducibility
+
+The repository contains the scripts, tests, protocols, run manifests, result CSVs and figures used in the reports. The raw UCI CSV is not redistributed here; download it with the helper script and retain the dataset's CC BY 4.0 attribution.
+
+### Environment
+
+Python 3.10+ is supported. From the repository root:
 
 ```powershell
 py -3.11 -m venv .venv
@@ -43,51 +144,69 @@ py -3.11 -m venv .venv
 python -m pip install --upgrade pip
 pip install -e ".[dev]"
 python scripts\download_dataset.py
-python -m pytest -q
 ```
 
-Python 3.10+ is supported. Python 3.11 is recommended. Raw CSV files and checksum sidecars are excluded from Git.
-
-## Reproduce the experiments
+### Re-run the principal studies
 
 ```powershell
-# Baseline supervised robustness / fault stress tests
+# Dataset audit and baseline/fault stress tests
 python -m sensor_trust audit --data data\raw\Occupancy_Estimation.csv
 python -m sensor_trust run --data data\raw\Occupancy_Estimation.csv --output-dir results
 
-# Targeted class-3 lighting sensitivity (outcome-conditioned)
+# Outcome-conditioned lighting sensitivity
 python scripts\run_validation_lighting_sensitivity.py --data data\raw\Occupancy_Estimation.csv --output-dir results-lighting-sensitivity
 
-# Label-blind distribution monitoring
+# Label-blind monitoring
 python scripts\run_label_blind_drift.py --data data\raw\Occupancy_Estimation.csv --output-dir results-label-blind-drift-v1
 python scripts\run_label_blind_drift_v11.py --data data\raw\Occupancy_Estimation.csv --output-dir results-label-blind-drift-v1.1
 
-# Fixed vs adaptive reference comparison
+# Fixed vs adaptive reference study
 python scripts\run_adaptive_reference_study.py --data data\raw\Occupancy_Estimation.csv --output-dir results-adaptive-reference-v2
 ```
 
-The repository includes the saved outputs used in the report under `results-*` directories. Re-running is for reproducibility, not for treating the already inspected later block as an untouched test set.
+### Verification
 
-## Methodological safeguards
+The latest GitHub Actions run passed on **Python 3.10, 3.11 and 3.12**. Each matrix job completed **45 tests passed**, followed by Ruff reporting **“All checks passed!”**. [View the verified CI run](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/50668343624).
 
-- Chronological gap-defined blocks; no random row split.
-- No timestamp predictor shortcuts; no unverified derived CO₂ slope.
-- Training-only preprocessing and training-scale normalisation.
-- Class-present macro-F1 and explicit unevaluated classes.
-- All-empty block reported separately.
-- Realised perturbation magnitudes, probability changes and prediction flips are recorded.
-- Label-blind monitors receive sensors/timestamps only; post-hoc label audits are separate.
-- Adaptive references are scored before updates and consume new rows once, despite overlapping windows.
-- One-room scope, synthetic interventions, unknown fault causes and short control periods are explicitly acknowledged.
+## Researcher's contribution and tooling
 
-## Verification
+I formulated the research questions, directed the chronological evaluation design and experimental iterations, inspected the dataset and saved outputs, assessed whether conclusions were supported by the evidence, and maintained the reproducibility documentation and test suite. AI-assisted coding and review tools were used during implementation; this repository does not claim that every line of code was manually authored by the researcher.
 
-Latest recorded Windows test run: **45 passed**, exit code `0` (21 December 2026). Ruff was not available in that verification environment; lint has not been claimed as passing.
+The work is an independently developed undergraduate research project. It is not a peer-reviewed paper, a novel-detector claim, or a field-validated building-monitoring product.
 
-## Research integrity and tooling
+## Limitations and next steps
 
-AI-assisted coding and review tools were used during implementation. The researcher directed the research questions and protocol iterations, ran and checked experiments, reviewed outputs, and verified the test suite. The project is not presented as a peer-reviewed publication or a production monitoring system.
+- **One room:** no cross-room or cross-building generalisation is established.
+- **No natural missingness in the released CSV:** outage and missingness scenarios are simulated.
+- **Unknown shift cause:** the later-block distribution change cannot be attributed to sensor damage from these data.
+- **Limited interventions:** only selected channels, directions, magnitudes and onset patterns were tested.
+- **No field false-alarm rate:** the available control/natural streams are short and not independently labelled healthy.
+- **Previously inspected later block:** it must not be reused as a pristine benchmark for further tuning.
+- **No physical fault ground truth:** synthetic changes are not verified hardware faults.
 
-## License and citations
+The most valuable next work is evaluation on multiple independent rooms or buildings, controlled physical sensor-drift experiments, verified healthy control periods, and pre-registered monitoring thresholds with uncertainty-aware false-alarm analysis.
 
-The software is MIT-licensed. The UCI dataset is separately licensed CC BY 4.0; the software license does not replace the dataset's attribution requirements. See `CITATION.cff` and the technical report's reference list.
+## Project navigation
+
+- [Full technical research report](reports/technical-research-report.md)
+- [Baseline and fault experiment outputs](results-baseline/)
+- [Later-block forensic analysis](results-block8-forensics/BLOCK8_FORENSIC_ANALYSIS.md)
+- [Lighting sensitivity report](reports/lighting-drift-sensitivity-report.md)
+- [Label-blind drift report](reports/label-blind-drift-report.md)
+- [Adaptive-reference report](reports/adaptive-reference-report.md)
+- [Final study protocol](docs/research/final-study-protocol.md)
+- [Dataset card](docs/research/dataset-card.md)
+- [Reproducibility guide](docs/reproducibility.md)
+- [Research log](docs/research/research-log.md)
+- [RC Trust research statement draft](docs/application/rc-trust-research-statement.md)
+- [Short project abstract](docs/application/project-abstract.md)
+
+## Data and software citation
+
+The software is licensed under the MIT License. The underlying dataset is separately licensed under CC BY 4.0; the software licence does not replace its attribution requirements.
+
+**Dataset:** Singh, A., & Chaudhari, S. (2018). *Room Occupancy Estimation*. UCI Machine Learning Repository. [https://doi.org/10.24432/C5P605](https://doi.org/10.24432/C5P605).
+
+**Associated paper:** Singh, A. P., Jain, V., Chaudhari, S., Kraemer, F. A., Werner, S., & Garg, V. (2018). Machine Learning-Based Occupancy Estimation Using Multivariate Sensor Nodes. *2018 IEEE Globecom Workshops*. [https://doi.org/10.1109/GLOCOMW.2018.8644432](https://doi.org/10.1109/GLOCOMW.2018.8644432).
+
+For software citation metadata, see [CITATION.cff](CITATION.cff).
