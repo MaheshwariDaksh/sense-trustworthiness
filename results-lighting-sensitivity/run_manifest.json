@@ -1,0 +1,72 @@
+{
+  "study": "Class-3-targeted downward lighting-drift sensitivity diagnostic",
+  "dataset": "UCI Room Occupancy Estimation, DOI 10.24432/C5P605",
+  "dataset_sha256": "c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c",
+  "split": {
+    "method": "gap-defined recording blocks at 120 seconds",
+    "training_blocks": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "validation_block": 6,
+    "validation_rows": 1915,
+    "validation_class_counts": {
+      "0": 1543,
+      "2": 242,
+      "3": 130
+    },
+    "first_class3_row_position": 105,
+    "last_class3_row_position": 234
+  },
+  "models": [
+    "logistic_regression",
+    "random_forest",
+    "logistic_missingness_augmented"
+  ],
+  "model_fitting": {
+    "random_state": 42,
+    "random_forest_estimators": 300,
+    "random_forest_n_jobs": 1,
+    "missingness_augmentation_rate": 0.1,
+    "missingness_augmentation_seed": 10042,
+    "probability_argmax_verified_against_predict": true
+  },
+  "interventions": {
+    "channels": [
+      "S1_Light",
+      "S2_Light",
+      "S3_Light"
+    ],
+    "variants": [
+      "S1_Light",
+      "S2_Light",
+      "S3_Light",
+      "all_three_light_channels"
+    ],
+    "direction": "downward; clipped at zero",
+    "strengths_training_sd": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "seeds": [
+      17,
+      31,
+      47
+    ],
+    "onset": "randomized within 3% of validation rows before first class-3 row",
+    "ramp_end": "last class-3 validation row; full offset held constant afterward",
+    "outcome_conditioned": true
+  },
+  "interpretation_limit": "This label-conditioned validation sensitivity diagnostic asks how the fitted models respond when downward light shifts overlap the class-3 interval. It is not a prospective, label-blind drift alarm evaluation, not a real sensor-fault reproduction, and not an estimate of natural fault rates. Three seeds vary onset positions; they do not retrain the models.",
+  "outputs": [
+    "clean_validation_metrics.csv",
+    "validation_lighting_drift_metrics.csv",
+    "validation_lighting_drift_summary.csv",
+    "class3_recall_plot_data.csv",
+    "figures/class3_recall_by_lighting_intervention.png"
+  ]
+}

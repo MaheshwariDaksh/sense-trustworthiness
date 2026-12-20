@@ -1,0 +1,136 @@
+{
+  "study_title": "Robustness of Room Occupancy Estimation to Simulated Sensor Faults",
+  "dataset_source": "UCI Room Occupancy Estimation, DOI 10.24432/C5P605",
+  "dataset_path": "data\\raw\\Occupancy_Estimation.csv",
+  "feature_policy": "15 measured sensor channels; Date/Time only for ordering; S5_CO2_Slope excluded",
+  "split_method": "Gap-defined recording blocks at a 120-second threshold: blocks 1-5 train, block 6 validation, block 7 separate all-zero diagnostic, block 8 exploratory chronological holdout.",
+  "target": "Room_Occupancy_Count (four-class ordinal label 0\u20133)",
+  "random_seeds": [
+    17,
+    31,
+    47
+  ],
+  "split": {
+    "train_rows": 3390,
+    "validation_rows": 1915,
+    "diagnostic_rows": 2779,
+    "test_rows": 2045,
+    "unused_rows": 0,
+    "split_method": "gap_defined_recording_blocks",
+    "gap_threshold_seconds": 120.0,
+    "train_session_ids": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "validation_session_ids": [
+      6
+    ],
+    "diagnostic_session_ids": [
+      7
+    ],
+    "test_session_ids": [
+      8
+    ],
+    "train_dates": [
+      "2017-12-22",
+      "2017-12-23"
+    ],
+    "validation_dates": [
+      "2017-12-23",
+      "2017-12-24"
+    ],
+    "diagnostic_dates": [
+      "2017-12-25",
+      "2017-12-26"
+    ],
+    "test_dates": [
+      "2018-01-10",
+      "2018-01-11"
+    ],
+    "train_start": "2017-12-22T10:49:41",
+    "train_end": "2017-12-23T16:37:44",
+    "validation_start": "2017-12-23T16:40:18",
+    "validation_end": "2017-12-24T09:10:50",
+    "diagnostic_start": "2017-12-25T09:11:42",
+    "diagnostic_end": "2017-12-26T09:10:01",
+    "test_start": "2018-01-10T15:25:48",
+    "test_end": "2018-01-11T09:00:09",
+    "class_counts": {
+      "train": {
+        "0": 2155,
+        "1": 459,
+        "2": 413,
+        "3": 363
+      },
+      "validation": {
+        "0": 1543,
+        "2": 242,
+        "3": 130
+      },
+      "diagnostic": {
+        "0": 2779
+      },
+      "test": {
+        "0": 1751,
+        "2": 93,
+        "3": 201
+      }
+    },
+    "evaluation_note": "Train blocks contain classes 0-3. Validation and primary test blocks contain classes 0, 2 and 3 only; class 1 is not represented and cannot be evaluated for future-block generalisation. The separate diagnostic block contains class 0 only and is used only to inspect false occupancy alarms."
+  },
+  "models": [
+    "majority",
+    "logistic_regression",
+    "random_forest",
+    "logistic_missingness_augmented"
+  ],
+  "environment": {
+    "python": "3.15.3",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.10.0",
+    "matplotlib": "3.11.2"
+  },
+  "evaluation_metrics": [
+    "accuracy",
+    "balanced_accuracy",
+    "macro_f1_over_observed_truth_classes",
+    "count_mae",
+    "per_class_recall",
+    "per_class_support",
+    "unsupported_prediction_rate",
+    "realized_missing_cell_rate",
+    "prediction_flip_rate",
+    "mean_probability_total_variation",
+    "realized_perturbation_magnitude"
+  ],
+  "class_coverage_note": "Class 1 is present in training but absent from validation and final test blocks. It is reported as unevaluated, not assigned an artificial zero recall/F1. Predictions into classes absent from a block are surfaced through unsupported_prediction_rate and remain penalized by accuracy and count MAE.",
+  "scenarios": {
+    "cell_missingness_rates": [
+      0.05,
+      0.1,
+      0.2
+    ],
+    "burst_dropout": "10% contiguous outage for S1 node and S5 CO2 sensor; seeded random start",
+    "ramp_drift_strengths_in_training_sd": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "ramp_drift_channels": [
+      "S1_Temp",
+      "S5_CO2"
+    ],
+    "ramp_drift_onset": "Seeded random start between 20% and 50% of final test sequence"
+  },
+  "diagnostic_outputs": {
+    "feature_distribution_by_partition": "feature_distribution_by_partition.csv",
+    "class_conditional_feature_shift": "class_conditional_feature_shift.csv",
+    "prediction_diagnostics": "prediction_diagnostics.csv",
+    "feature_shift_distance": "Wasserstein distance in native units and normalized by the training class-feature standard deviation; descriptive only, no p-values."
+  },
+  "interpretation_limit": "Missingness and drift are simulated stress tests on a short, controlled, single-room dataset; they are not evidence of naturally occurring fault rates or cross-building generalisation. The 120-second blocks are heuristic recording segments, not verified deployment sessions. The final chronological block does not contain class 1, so four-class future-block generalisation cannot be claimed from this dataset. The later chronological holdout has already been inspected in this exploratory analysis and must not be described as an untouched test set for subsequent model selection."
+}

@@ -1,0 +1,1 @@
+This is the complete GitHub-ready research release. Start with README.md, then see reports/technical-research-report.md and docs/application/rc-trust-research-statement.md. Raw UCI data and virtual environments are intentionally excluded. See GITHUB_SETUP.md before publishing.

@@ -1,0 +1,158 @@
+{
+  "protocol": "docs/research/adaptive-reference-protocol.md",
+  "protocol_version": "2.0-adaptive-reference-comparison",
+  "dataset": "UCI Room Occupancy Estimation, DOI 10.24432/C5P605",
+  "dataset_sha256": "c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c",
+  "detector_information_boundary": {
+    "fit_inputs": [
+      "reference sensor features",
+      "calibration-prefix sensor features"
+    ],
+    "score_inputs": [
+      "monitoring sensor features",
+      "timestamps"
+    ],
+    "occupancy_labels_passed_to_detector": false,
+    "model_predictions_passed_to_detector": false
+  },
+  "partitions": {
+    "block_derivation": "timestamps only; new block after gap > 120 seconds",
+    "reference_blocks": [
+      1,
+      2,
+      3
+    ],
+    "calibration_block": 5,
+    "calibration_fraction": 0.7,
+    "calibration_rows": 1702,
+    "control_suffix_rows": 730,
+    "natural_monitor_block": 6,
+    "block_counts": {
+      "1": 92,
+      "2": 124,
+      "3": 739,
+      "4": 3,
+      "5": 2432,
+      "6": 1915,
+      "7": 2779,
+      "8": 2045
+    }
+  },
+  "fixed_monitor": {
+    "window_size": 60,
+    "step_size": 15,
+    "persistence_consecutive_windows": 2,
+    "threshold_quantiles": [
+      0.9,
+      0.95,
+      0.99
+    ],
+    "synthetic_sensitivity_threshold_quantile": 0.95,
+    "calibration_window_counts": {
+      "0.9": 111,
+      "0.95": 111,
+      "0.99": 111
+    },
+    "global_score": "maximum per-feature Wasserstein distance normalized by reference SD"
+  },
+  "adaptive_policies": {
+    "guarded_sensitivity_grid": [
+      {
+        "name": "guarded_a0p01_gate0p25",
+        "adaptation_rate": 0.01,
+        "update_gate_fraction_of_feature_threshold": 0.25,
+        "update_rule": "update a feature only when its pre-update score is <= gate fraction x its calibrated feature threshold"
+      },
+      {
+        "name": "guarded_a0p02_gate0p50",
+        "adaptation_rate": 0.02,
+        "update_gate_fraction_of_feature_threshold": 0.5,
+        "update_rule": "update a feature only when its pre-update score is <= gate fraction x its calibrated feature threshold"
+      },
+      {
+        "name": "guarded_a0p05_gate0p75",
+        "adaptation_rate": 0.05,
+        "update_gate_fraction_of_feature_threshold": 0.75,
+        "update_rule": "update a feature only when its pre-update score is <= gate fraction x its calibrated feature threshold"
+      }
+    ],
+    "unguarded_negative_control": {
+      "adaptation_rate": 0.05,
+      "update_rule": "update every sufficiently observed feature after each scored window",
+      "purpose": "illustrate risk of absorbing persistent distribution shifts"
+    },
+    "reference_update": "EWMA blend of empirical quantiles; initial update uses first complete window, later updates use only newly arrived rows"
+  },
+  "synthetic_scenarios": [
+    {
+      "scenario": "slow_ramp_s4_light_4sd",
+      "channels": [
+        "S4_Light"
+      ],
+      "onset_position": 146,
+      "onset_timestamp": "2017-12-23T11:35:28",
+      "severity_training_sd": 4.0,
+      "ramp_rows": 360,
+      "realized_shift_sd_by_channel": {
+        "S4_Light": 4.0
+      }
+    },
+    {
+      "scenario": "abrupt_step_s4_light_3sd",
+      "channels": [
+        "S4_Light"
+      ],
+      "onset_position": 292,
+      "onset_timestamp": "2017-12-23T12:51:02",
+      "severity_training_sd": 3.0,
+      "ramp_rows": 1,
+      "realized_shift_sd_by_channel": {
+        "S4_Light": 3.0
+      }
+    },
+    {
+      "scenario": "slow_ramp_s1_temp_4sd",
+      "channels": [
+        "S1_Temp"
+      ],
+      "onset_position": 146,
+      "onset_timestamp": "2017-12-23T11:35:28",
+      "severity_training_sd": 4.0,
+      "ramp_rows": 360,
+      "realized_shift_sd_by_channel": {
+        "S1_Temp": 3.9999999999999987
+      }
+    },
+    {
+      "scenario": "abrupt_step_s1_temp_4sd",
+      "channels": [
+        "S1_Temp"
+      ],
+      "onset_position": 292,
+      "onset_timestamp": "2017-12-23T12:51:02",
+      "severity_training_sd": 4.0,
+      "ramp_rows": 1,
+      "realized_shift_sd_by_channel": {
+        "S1_Temp": 3.9999999999999987
+      }
+    }
+  ],
+  "limitations": [
+    "The unmodified block-5 suffix is a candidate control stream, not a verified fault-free period.",
+    "Block 6 is natural data with unknown fault ground truth; alert activity is descriptive, not a false-positive rate.",
+    "Thresholds are empirical quantiles of overlapping calibration windows; overlap induces dependence and does not provide a formal deployment guarantee.",
+    "Synthetic slow ramps and abrupt shifts are scenario shapes, not labelled benign changes or real sensor faults.",
+    "Adaptive updates can absorb genuine faults; fewer alerts alone are not evidence of safer monitoring.",
+    "Only one room and one dataset are studied; this is not cross-building validation."
+  ],
+  "outputs": [
+    "window_scores.csv",
+    "scenario_summary.csv",
+    "thresholds.csv",
+    "control_alert_rates.csv",
+    "figures/fixed_threshold_control_alert_rates.png",
+    "figures/q95_control_policy_alert_rates.png",
+    "figures/synthetic_alert_episodes_q95.png",
+    "figures/reference_movement_q95.png"
+  ]
+}

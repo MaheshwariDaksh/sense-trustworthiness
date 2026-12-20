@@ -1,0 +1,413 @@
+{
+  "rows": 10129,
+  "sensor_feature_count": 15,
+  "sensor_features": [
+    "S1_Temp",
+    "S2_Temp",
+    "S3_Temp",
+    "S4_Temp",
+    "S1_Light",
+    "S2_Light",
+    "S3_Light",
+    "S4_Light",
+    "S1_Sound",
+    "S2_Sound",
+    "S3_Sound",
+    "S4_Sound",
+    "S5_CO2",
+    "S6_PIR",
+    "S7_PIR"
+  ],
+  "target": "Room_Occupancy_Count",
+  "target_classes": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "target_counts": {
+    "0": 8228,
+    "1": 459,
+    "2": 748,
+    "3": 694
+  },
+  "target_proportions": {
+    "0": 0.8123210583473196,
+    "1": 0.04531543094086287,
+    "2": 0.07384736894066542,
+    "3": 0.06851614177115213
+  },
+  "feature_summary": {
+    "S1_Temp": {
+      "min": 24.94,
+      "p01": 25.0,
+      "median": 25.38,
+      "p99": 26.31,
+      "max": 26.38,
+      "mean": 25.454012242077205,
+      "std": 0.3513505513880708,
+      "unique_values": 24
+    },
+    "S2_Temp": {
+      "min": 24.75,
+      "p01": 25.0,
+      "median": 25.38,
+      "p99": 27.94,
+      "max": 29.0,
+      "mean": 25.546058840951723,
+      "std": 0.5863254509673723,
+      "unique_values": 69
+    },
+    "S3_Temp": {
+      "min": 24.44,
+      "p01": 24.44,
+      "median": 24.94,
+      "p99": 26.06,
+      "max": 26.19,
+      "mean": 25.056620594333104,
+      "std": 0.427282508321899,
+      "unique_values": 29
+    },
+    "S4_Temp": {
+      "min": 24.94,
+      "p01": 25.13,
+      "median": 25.75,
+      "p99": 26.44,
+      "max": 26.56,
+      "mean": 25.754124790206337,
+      "std": 0.3564340716865352,
+      "unique_values": 27
+    },
+    "S1_Light": {
+      "min": 0.0,
+      "p01": 0.0,
+      "median": 0.0,
+      "p99": 163.0,
+      "max": 165.0,
+      "mean": 25.445058742225292,
+      "std": 51.01126404586226,
+      "unique_values": 68
+    },
+    "S2_Light": {
+      "min": 0.0,
+      "p01": 0.0,
+      "median": 0.0,
+      "p99": 253.0,
+      "max": 258.0,
+      "mean": 26.016289860795734,
+      "std": 67.30417025816676,
+      "unique_values": 82
+    },
+    "S3_Light": {
+      "min": 0.0,
+      "p01": 0.0,
+      "median": 0.0,
+      "p99": 266.0,
+      "max": 280.0,
+      "mean": 34.24849442195676,
+      "std": 58.4007437792295,
+      "unique_values": 177
+    },
+    "S4_Light": {
+      "min": 0.0,
+      "p01": 0.0,
+      "median": 0.0,
+      "p99": 70.0,
+      "max": 74.0,
+      "mean": 13.22025866324415,
+      "std": 19.60221922917806,
+      "unique_values": 75
+    },
+    "S1_Sound": {
+      "min": 0.06,
+      "p01": 0.06,
+      "median": 0.08,
+      "p99": 1.62,
+      "max": 3.88,
+      "mean": 0.16817751011945897,
+      "std": 0.31670910325688856,
+      "unique_values": 231
+    },
+    "S2_Sound": {
+      "min": 0.04,
+      "p01": 0.04,
+      "median": 0.05,
+      "p99": 1.28,
+      "max": 3.44,
+      "mean": 0.12006614670747358,
+      "std": 0.2665025022337518,
+      "unique_values": 185
+    },
+    "S3_Sound": {
+      "min": 0.04,
+      "p01": 0.05,
+      "median": 0.06,
+      "p99": 2.634399999999987,
+      "max": 3.67,
+      "mean": 0.15811926152631062,
+      "std": 0.4136366134889052,
+      "unique_values": 258
+    },
+    "S4_Sound": {
+      "min": 0.05,
+      "p01": 0.05,
+      "median": 0.08,
+      "p99": 0.62,
+      "max": 3.4,
+      "mean": 0.10384045809063087,
+      "std": 0.12068279538984696,
+      "unique_values": 106
+    },
+    "S5_CO2": {
+      "min": 345.0,
+      "p01": 345.0,
+      "median": 360.0,
+      "p99": 1178.5999999999967,
+      "max": 1270.0,
+      "mean": 460.860400829302,
+      "std": 199.96493980975106,
+      "unique_values": 186
+    },
+    "S6_PIR": {
+      "min": 0.0,
+      "p01": 0.0,
+      "median": 0.0,
+      "p99": 1.0,
+      "max": 1.0,
+      "mean": 0.09013722973640044,
+      "std": 0.28639240065599125,
+      "unique_values": 2
+    },
+    "S7_PIR": {
+      "min": 0.0,
+      "p01": 0.0,
+      "median": 0.0,
+      "p99": 1.0,
+      "max": 1.0,
+      "mean": 0.07957350182643894,
+      "std": 0.2706451389275404,
+      "unique_values": 2
+    }
+  },
+  "pir_nonbinary_counts": {
+    "S6_PIR": 0,
+    "S7_PIR": 0
+  },
+  "negative_counts_in_nonnegative_channels": {
+    "S1_Light": 0,
+    "S2_Light": 0,
+    "S3_Light": 0,
+    "S4_Light": 0,
+    "S1_Sound": 0,
+    "S2_Sound": 0,
+    "S3_Sound": 0,
+    "S4_Sound": 0,
+    "S5_CO2": 0
+  },
+  "missing_sensor_cells": 0,
+  "missing_sensor_cell_rate": 0.0,
+  "missing_rows_any_sensor": 0,
+  "duplicate_timestamps": 0,
+  "recording_dates": [
+    "2017-12-22",
+    "2017-12-23",
+    "2017-12-24",
+    "2017-12-25",
+    "2017-12-26",
+    "2018-01-10",
+    "2018-01-11"
+  ],
+  "recording_date_count": 7,
+  "per_date_summary": {
+    "2017-12-22": {
+      "rows": 1462,
+      "target_counts": {
+        "0": 637,
+        "1": 205,
+        "2": 257,
+        "3": 363
+      },
+      "first_timestamp": "2017-12-22T10:49:41",
+      "last_timestamp": "2017-12-22T23:59:33"
+    },
+    "2017-12-23": {
+      "rows": 2779,
+      "target_counts": {
+        "0": 1997,
+        "1": 254,
+        "2": 398,
+        "3": 130
+      },
+      "first_timestamp": "2017-12-23T00:00:34",
+      "last_timestamp": "2017-12-23T23:59:54"
+    },
+    "2017-12-24": {
+      "rows": 1064,
+      "target_counts": {
+        "0": 1064
+      },
+      "first_timestamp": "2017-12-24T00:00:56",
+      "last_timestamp": "2017-12-24T09:10:50"
+    },
+    "2017-12-25": {
+      "rows": 1716,
+      "target_counts": {
+        "0": 1716
+      },
+      "first_timestamp": "2017-12-25T09:11:42",
+      "last_timestamp": "2017-12-25T23:59:36"
+    },
+    "2017-12-26": {
+      "rows": 1063,
+      "target_counts": {
+        "0": 1063
+      },
+      "first_timestamp": "2017-12-26T00:00:37",
+      "last_timestamp": "2017-12-26T09:10:01"
+    },
+    "2018-01-10": {
+      "rows": 997,
+      "target_counts": {
+        "0": 703,
+        "2": 93,
+        "3": 201
+      },
+      "first_timestamp": "2018-01-10T15:25:48",
+      "last_timestamp": "2018-01-10T23:59:58"
+    },
+    "2018-01-11": {
+      "rows": 1048,
+      "target_counts": {
+        "0": 1048
+      },
+      "first_timestamp": "2018-01-11T00:00:28",
+      "last_timestamp": "2018-01-11T09:00:09"
+    }
+  },
+  "per_session_summary": [
+    {
+      "session_id": 1,
+      "rows": 92,
+      "start_timestamp": "2017-12-22T10:49:41",
+      "end_timestamp": "2017-12-22T11:36:39",
+      "recording_dates": [
+        "2017-12-22"
+      ],
+      "target_counts": {
+        "1": 75,
+        "2": 17
+      }
+    },
+    {
+      "session_id": 2,
+      "rows": 124,
+      "start_timestamp": "2017-12-22T11:39:13",
+      "end_timestamp": "2017-12-22T12:42:31",
+      "recording_dates": [
+        "2017-12-22"
+      ],
+      "target_counts": {
+        "1": 2,
+        "2": 100,
+        "3": 22
+      }
+    },
+    {
+      "session_id": 3,
+      "rows": 739,
+      "start_timestamp": "2017-12-22T13:08:03",
+      "end_timestamp": "2017-12-22T19:32:00",
+      "recording_dates": [
+        "2017-12-22"
+      ],
+      "target_counts": {
+        "0": 133,
+        "1": 128,
+        "2": 140,
+        "3": 338
+      }
+    },
+    {
+      "session_id": 4,
+      "rows": 3,
+      "start_timestamp": "2017-12-22T19:35:35",
+      "end_timestamp": "2017-12-22T19:36:36",
+      "recording_dates": [
+        "2017-12-22"
+      ],
+      "target_counts": {
+        "3": 3
+      }
+    },
+    {
+      "session_id": 5,
+      "rows": 2432,
+      "start_timestamp": "2017-12-22T19:39:40",
+      "end_timestamp": "2017-12-23T16:37:44",
+      "recording_dates": [
+        "2017-12-22",
+        "2017-12-23"
+      ],
+      "target_counts": {
+        "0": 2022,
+        "1": 254,
+        "2": 156
+      }
+    },
+    {
+      "session_id": 6,
+      "rows": 1915,
+      "start_timestamp": "2017-12-23T16:40:18",
+      "end_timestamp": "2017-12-24T09:10:50",
+      "recording_dates": [
+        "2017-12-23",
+        "2017-12-24"
+      ],
+      "target_counts": {
+        "0": 1543,
+        "2": 242,
+        "3": 130
+      }
+    },
+    {
+      "session_id": 7,
+      "rows": 2779,
+      "start_timestamp": "2017-12-25T09:11:42",
+      "end_timestamp": "2017-12-26T09:10:01",
+      "recording_dates": [
+        "2017-12-25",
+        "2017-12-26"
+      ],
+      "target_counts": {
+        "0": 2779
+      }
+    },
+    {
+      "session_id": 8,
+      "rows": 2045,
+      "start_timestamp": "2018-01-10T15:25:48",
+      "end_timestamp": "2018-01-11T09:00:09",
+      "recording_dates": [
+        "2018-01-10",
+        "2018-01-11"
+      ],
+      "target_counts": {
+        "0": 1751,
+        "2": 93,
+        "3": 201
+      }
+    }
+  ],
+  "first_timestamp": "2017-12-22T10:49:41",
+  "last_timestamp": "2018-01-11T09:00:09",
+  "median_interval_seconds": 31.0,
+  "p95_interval_seconds": 31.0,
+  "max_interval_seconds": 1318547.0,
+  "gaps_over_threshold": 7,
+  "recording_sessions_at_gap_threshold": 8,
+  "gap_threshold_seconds": 120.0,
+  "excluded_columns": [
+    "S5_CO2_Slope"
+  ],
+  "note": "Date/Time are used for ordering only. S5_CO2_Slope is excluded because its temporal alignment must be independently verified before use. Session counts depend on the declared time-gap threshold and are not ground-truth session labels."
+}

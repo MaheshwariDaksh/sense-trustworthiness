@@ -1,0 +1,102 @@
+{
+  "protocol": "docs/research/label-blind-drift-protocol.md",
+  "protocol_version": "1.0",
+  "study": "Label-blind temporal sensor-distribution monitoring",
+  "dataset": "UCI Room Occupancy Estimation, DOI 10.24432/C5P605",
+  "dataset_sha256": "c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c",
+  "block_derivation": {
+    "input": "timestamps only",
+    "gap_threshold_seconds": 120.0,
+    "block_row_counts": {
+      "1": 92,
+      "2": 124,
+      "3": 739,
+      "4": 3,
+      "5": 2432,
+      "6": 1915,
+      "7": 2779,
+      "8": 2045
+    }
+  },
+  "partition_roles": {
+    "reference_blocks": [
+      1,
+      2,
+      3
+    ],
+    "calibration_block": 5,
+    "monitoring_block": 6,
+    "block_4_excluded_reason": "3 observations; less than one 60-observation window",
+    "blocks_7_and_8": "excluded from fitting and calibration"
+  },
+  "detector_information_boundary": {
+    "fit_inputs": [
+      "reference sensor features",
+      "calibration sensor features"
+    ],
+    "score_inputs": [
+      "monitoring sensor features",
+      "timestamps"
+    ],
+    "occupancy_labels_passed_to_detector": false,
+    "model_predictions_passed_to_detector": false,
+    "posthoc_label_audit_file": "validation_window_label_audit_POSTHOC.csv"
+  },
+  "detector": {
+    "method": "maximum per-feature 1-D Wasserstein distance divided by reference standard deviation",
+    "window_size_observations": 60,
+    "step_size_observations": 15,
+    "threshold_quantile": 0.95,
+    "threshold_calibration": "empirical quantile of global max scores on calibration block 5",
+    "alert_persistence_consecutive_windows": 2,
+    "calibration_window_count": 160,
+    "global_threshold": 3.7148398707289645,
+    "overlapping_window_dependence": true
+  },
+  "synthetic_sensitivity": {
+    "channels": [
+      "S1_Light",
+      "S2_Light",
+      "S3_Light"
+    ],
+    "interventions": [
+      "S1_Light",
+      "S2_Light",
+      "S3_Light",
+      "all_three_light_channels"
+    ],
+    "severities_training_sd": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "onset_fractions_of_monitor_block": [
+      0.25,
+      0.5,
+      0.75
+    ],
+    "onset_selection_uses_labels": false,
+    "ramp_duration_observations": 120,
+    "direction": "downward",
+    "physical_lower_bound": 0.0,
+    "scenario_count": 36
+  },
+  "limitations": [
+    "The monitor detects marginal sensor-distribution changes, not causal sensor faults.",
+    "Legitimate occupancy or environmental changes may trigger alerts.",
+    "One reference, one calibration block and one natural monitoring block are available.",
+    "Overlapping windows make successive scores dependent; the percentile is not a formal independent-window guarantee.",
+    "Synthetic injections are not evidence of natural fault prevalence.",
+    "The post-hoc occupancy audit is not part of detector fitting, calibration or scoring.",
+    "The already-inspected block 8 is excluded from detector development and is not called an untouched test set."
+  ],
+  "outputs": [
+    "calibration_window_scores.csv",
+    "sensor_thresholds.csv",
+    "validation_window_scores.csv",
+    "scenario_detection_summary.csv",
+    "validation_window_label_audit_POSTHOC.csv",
+    "figures/natural_validation_global_score.png",
+    "figures/synthetic_lighting_detection_rates.png"
+  ]
+}

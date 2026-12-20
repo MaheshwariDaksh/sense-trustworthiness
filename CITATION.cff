@@ -1,0 +1,47 @@
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite the repository and the underlying UCI
+  Room Occupancy Estimation dataset.
+title: "Trustworthy Occupancy Sensor Streams: Robustness, Temporal Shift, and Label-Blind Monitoring"
+authors:
+  - family-names: Maheshwari
+    given-names: Daksh P.
+version: 0.1.0
+date-released: 2026-12-21
+license: MIT
+keywords:
+  - trustworthy machine learning
+  - sensor data
+  - time series
+  - sensor drift
+  - missing data
+  - robustness evaluation
+references:
+  - type: dataset
+    authors:
+      - family-names: Singh
+        given-names: Adarsh
+      - family-names: Chaudhari
+        given-names: Sachin
+    title: "Room Occupancy Estimation"
+    publisher: UCI Machine Learning Repository
+    year: 2018
+    doi: 10.24432/C5P605
+  - type: article
+    authors:
+      - family-names: Singh
+        given-names: Adarsh Pal
+      - family-names: Jain
+        given-names: Vivek
+      - family-names: Chaudhari
+        given-names: Sachin
+      - family-names: Kraemer
+        given-names: Frank Alexander
+      - family-names: Werner
+        given-names: Stefan
+      - family-names: Garg
+        given-names: Vishal
+    title: "Machine Learning-Based Occupancy Estimation Using Multivariate Sensor Nodes"
+    journal: "2018 IEEE Globecom Workshops (GC Wkshps)"
+    year: 2018
+    doi: 10.1109/GLOCOMW.2018.8644432

@@ -1,0 +1,100 @@
+{
+  "protocol": "docs/research/label-blind-drift-protocol-v1.1.md",
+  "protocol_version": "1.1-supplementary",
+  "reason_for_supplement": "Protocol v1 showed that downward injections at 25-75% of block 6 were largely clipped because the light readings were already at zero. The v1 results are retained unchanged.",
+  "dataset": "UCI Room Occupancy Estimation, DOI 10.24432/C5P605",
+  "dataset_sha256": "c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c",
+  "blocks": {
+    "derivation": "timestamps only, gap > 120 seconds",
+    "reference_blocks": [
+      1,
+      2,
+      3
+    ],
+    "block5_calibration_fraction": 0.7,
+    "block5_calibration_rows": 1702,
+    "block5_control_suffix_rows": 730,
+    "natural_monitor_block": 6,
+    "excluded_block4_reason": "3 observations; too short for a full rolling window",
+    "block8": "excluded; already inspected in prior work"
+  },
+  "detector_information_boundary": {
+    "fit_inputs": [
+      "reference sensor features",
+      "calibration-prefix sensor features"
+    ],
+    "score_inputs": [
+      "monitoring sensor features",
+      "timestamps"
+    ],
+    "labels_passed_to_fit_or_score": false,
+    "model_predictions_passed_to_fit_or_score": false,
+    "label_alignment_output": "window_label_audit_POSTHOC.csv"
+  },
+  "detector": {
+    "statistic": "max over channels of 1-D Wasserstein distance / reference standard deviation",
+    "window_size": 60,
+    "step_size": 15,
+    "threshold_quantile": 0.95,
+    "global_threshold": 3.7250058387435505,
+    "calibration_window_count": 111,
+    "persistence_consecutive_windows": 2,
+    "overlapping_windows_are_dependent": true
+  },
+  "secondary_targeted_light_monitor": {
+    "channels": [
+      "S1_Light",
+      "S2_Light",
+      "S3_Light"
+    ],
+    "statistic": "max over the three light-channel normalized Wasserstein scores",
+    "threshold_quantile": 0.95,
+    "calibrated_on": "same block-5 calibration prefix; no labels",
+    "threshold": 2.6499615326483665,
+    "persistence_consecutive_windows": 2,
+    "selection_context": "Channels preselected from prior exploratory labelled class-3 analysis; at runtime this monitor receives no labels."
+  },
+  "synthetic_sensitivity": {
+    "directions": [
+      "downward",
+      "upward"
+    ],
+    "interventions": [
+      "S1_Light",
+      "S2_Light",
+      "S3_Light",
+      "all_three_light_channels"
+    ],
+    "severities_training_sd": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "onset_fractions_of_control_suffix": [
+      0.25,
+      0.5,
+      0.75
+    ],
+    "ramp_duration_rows": 120,
+    "downward_lower_bound": 0.0,
+    "scenario_count": 72,
+    "onset_selection_uses_labels": false
+  },
+  "limitations": [
+    "The monitor detects marginal distribution changes, not a causal diagnosis of sensor faults.",
+    "Legitimate occupancy and environmental changes can trigger or mask distribution alerts.",
+    "The block-5 suffix may contain natural changes; pre-onset alerts are recorded rather than discarded.",
+    "Overlapping windows are dependent; empirical calibration is not a formal operational false-alarm guarantee.",
+    "The matched control and synthetic perturbations do not establish natural fault prevalence.",
+    "Post-hoc labels are not detector inputs and must not be described as part of label-blind detection."
+  ],
+  "outputs": [
+    "calibration_prefix_window_scores.csv",
+    "sensor_thresholds.csv",
+    "monitoring_window_scores.csv",
+    "scenario_detection_summary.csv",
+    "window_label_audit_POSTHOC.csv",
+    "figures/natural_block6_scores.png",
+    "figures/synthetic_detection_sensitivity.png"
+  ]
+}
