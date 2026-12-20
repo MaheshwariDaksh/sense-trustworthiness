@@ -315,7 +315,7 @@ def _plot_detection_rates(summary: pd.DataFrame, output: Path) -> None:
         light_group_pre_onset_alert_rate=("light_group_pre_onset_alert", "mean"),
     )
     fig, axes = plt.subplots(2, 2, figsize=(12, 8), sharex=True, sharey=True)
-    for ax, intervention in zip(axes.flat, INTERVENTIONS, strict=True)
+    for ax, intervention in zip(axes.flat, INTERVENTIONS, strict=True):
         subset = grouped.loc[grouped["intervention"] == intervention]
         for direction in DIRECTIONS:
             direction_data = subset.loc[subset["direction"] == direction].sort_values("severity_training_sd")

@@ -28,7 +28,7 @@ def plot_sensor_traces(frame: pd.DataFrame, timestamps: pd.Series, output: str |
     if len(selected) == 1:
         axes = [axes]
     timestamp_deltas = pd.Series(timestamps).diff().dt.total_seconds()
-    for ax, column in zip(axes, selected, strict=True)
+    for ax, column in zip(axes, selected, strict=True):
         values = frame[column].copy()
         # Insert a visual break after long gaps rather than implying continuous recording.
         values.loc[timestamp_deltas > 120.0] = float("nan")
@@ -84,7 +84,7 @@ def plot_confusion_matrices(
     n_rows = (n_models + n_columns - 1) // n_columns
     fig, axes = plt.subplots(n_rows, n_columns, figsize=(11, 4.6 * n_rows))
     axes = list(axes.flat) if hasattr(axes, "flat") else [axes]
-    for ax, (model_name, y_pred) in zip(axes, model_items, strict=False)
+    for ax, (model_name, y_pred) in zip(axes, model_items, strict=False):
         matrix = confusion_matrix(y_true, y_pred, labels=[0, 1, 2, 3])
         display = ConfusionMatrixDisplay(
             confusion_matrix=matrix,
