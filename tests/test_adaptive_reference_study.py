@@ -22,7 +22,7 @@ def _block_stream(block_rows):
     frames = []
     timestamps = []
     current = pd.Timestamp("2026-01-01 00:00:00")
-    for block_index, rows in enumerate(block_rows, start=1):
+    for rows in block_rows:
         block_times = pd.date_range(current, periods=rows, freq="30s")
         timestamps.extend(block_times)
         frame = pd.DataFrame({

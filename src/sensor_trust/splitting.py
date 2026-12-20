@@ -210,7 +210,7 @@ def chronological_split_by_recording_blocks(
         )
 
     ordered_groups = [values for values in groups.values() if values]
-    for previous, following in zip(ordered_groups, ordered_groups[1:]):
+    for previous, following in zip(ordered_groups, ordered_groups[1:], strict=False):
         if max(previous) >= min(following):
             raise ValueError("Partition session IDs must follow chronological order")
 

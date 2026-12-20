@@ -37,4 +37,7 @@ line-length = 100
 target-version = "py310"
 
 [tool.ruff.lint]
+# Keep correctness, pyflakes, bugbear and modernization checks active.
+# Defer only line-length and import-order cleanup across the existing research scripts.
 select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "I001"]

@@ -81,7 +81,7 @@ def _plot_class3_recall_by_intervention(
         if isinstance(value, str) else np.nan
     )
     fig, axes = plt.subplots(2, 2, figsize=(11, 7.5), sharex=True, sharey=True)
-    for ax, intervention in zip(axes.flat, interventions):
+    for ax, intervention in zip(axes.flat, interventions, strict=True)
         subset = summary.loc[summary["intervention"] == intervention]
         for model_name in clean_metrics["model"].tolist():
             model_rows = subset.loc[subset["model"] == model_name].sort_values("severity")

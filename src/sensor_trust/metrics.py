@@ -55,7 +55,7 @@ def evaluate_classifier(model: Any, X, y_true, *, predictions=None) -> dict[str,
         "per_class_support": supports,
         "per_class_recall": {
             str(label): float(value)
-            for label, value in zip(evaluated_labels, recalls)
+            for label, value in zip(evaluated_labels, recalls, strict=True)
         },
         "unsupported_prediction_rate": unsupported_prediction_rate,
     }

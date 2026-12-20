@@ -241,7 +241,6 @@ class LabelBlindDistributionMonitor:
             if not time_values.is_monotonic_increasing:
                 raise ValueError("timestamps must be sorted in ascending order")
 
-        rows: list[dict[str, Any]] = []
         window_starts = _window_starts(len(stream_X), self.window_size, self.step_size)
         raw_alert_values: list[bool] = []
         prepared_rows: list[dict[str, Any]] = []

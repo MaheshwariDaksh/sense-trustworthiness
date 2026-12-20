@@ -250,7 +250,7 @@ def _plot_synthetic_detection(summary: pd.DataFrame, output_path: Path) -> None:
     )
     interventions = list(INTERVENTIONS)
     fig, axes = plt.subplots(2, 2, figsize=(11, 7.5), sharex=True, sharey=True)
-    for ax, intervention in zip(axes.flat, interventions):
+    for ax, intervention in zip(axes.flat, interventions, strict=True)
         subset = grouped.loc[grouped["intervention"] == intervention].sort_values("severity_training_sd")
         ax.plot(
             subset["severity_training_sd"],
