@@ -188,6 +188,8 @@ The most valuable next work is evaluation on multiple independent rooms or build
 
 ## Project navigation
 
+- [Research showcase](docs/research-showcase.md) — detailed walkthrough of the data, experiments, findings and limitations.
+- [Supervisor-facing research brief](docs/application/supervisor-brief.md) — concise summary of the project and a possible internship direction.
 - [Full technical research report](reports/technical-research-report.md)
 - [Baseline and fault experiment outputs](results-baseline/)
 - [Later-block forensic analysis](results-block8-forensics/BLOCK8_FORENSIC_ANALYSIS.md)
