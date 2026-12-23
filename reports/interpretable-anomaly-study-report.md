@@ -121,9 +121,9 @@ The primary Q99 results for six continuous-score intervention scenarios are summ
 | Impulse spikes | Pairwise global | 0.064 | 0.093 | 0.931 | 0.169 | 0 s |
 | Impulse spikes | Pairwise 3-regime | 0.046 | 0.254 | 0.705 | 0.376 | 3,767 s |
 
-The global monitor overlaps all ten placements for each of these six scenarios, but overlap alone is not the same as high recall. Its results vary substantially by intervention: row-level recall is strong on the selected light step and temperature step, moderate on ramps, and paired with very low precision on sparse impulse spikes.
+The global monitor has an episode overlap rate of 1.0 (10/10 placements) for each of these six scenarios. The three-regime monitor also overlaps 10/10 placements for five of the six scenarios, but only 7/10 for stuck light. Overlap alone is not the same as high recall. The global monitor's row-level recall is strong on the selected light step and temperature step, moderate on ramps, and paired with very low precision on sparse impulse spikes.
 
-The three-regime monitor is more conservative. It has perfect median precision on several scenarios but misses most affected rows and can take a long time to overlap an intervention. The per-regime calibration diagnostics also reveal instability: two learned regimes receive thresholds around 188.7, compared with about 9.6 for the remaining regime. That is a material weakness, not evidence of a superior state-aware detector.
+The three-regime monitor is more conservative. It has perfect median precision on several scenarios but misses most affected rows and can take a long time to overlap an intervention. The per-regime calibration diagnostics also reveal instability. Regime 0 has 209 calibration observations and a threshold of about 9.58. Regime 1 has no calibration observations and therefore falls back to the global threshold (about 188.70). Regime 2 has 1,493 calibration observations and also receives a threshold of about 188.70. This sharp threshold contrast and the empty calibration regime are material weaknesses, not evidence of a superior state-aware detector.
 
 ![Median average precision by method and intervention](../results-interpretable-anomaly-v1/average_precision_heatmap.png)
 
@@ -223,7 +223,7 @@ python run_interpretable_anomaly_study.py \
   --replicates 10
 ```
 
-The run manifest records the dataset digest, chronological split sizes, sensor feature list, method settings, seeds, interventions, missingness policy, limitations and runtime environment. The output directory includes:
+The run manifest records the dataset digest, chronological split sizes, sensor feature list, method settings, seeds, interventions, missingness policy, limitations and runtime environment. The regenerated full-data run used Python **3.12.16**, NumPy **2.5.5**, pandas **3.1.2**, scikit-learn **1.10.0**, SciPy **1.18.1** and Matplotlib **3.11.2**. These are the versions captured for this benchmark execution, not a lockfile for every historical study in the repository. The output directory includes:
 
 - `synthetic_episode_metrics.csv` and `synthetic_method_summary.csv`
 - `threshold_sensitivity.csv` and `threshold_sensitivity_summary.csv`
