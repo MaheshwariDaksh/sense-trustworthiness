@@ -14,7 +14,7 @@ Relevant publications give this project a more precise direction than generic �
 - **DEAN (2025), _Unsupervised Surrogate Anomaly Detection_.** The work makes evaluation quality, robustness and method design important research questions. This project responds by comparing against established unsupervised baselines under a shared data split and by reporting threshold sensitivity rather than only a best-looking result.
 - **Verifiable knowledge discovery.** A useful anomaly score should be inspectable by a person: which relation was violated, what the learned relation expected, what was observed, and how large the residual became.
 - **Benchmark quality and hyperparameter sensitivity.** Klüttermann, Gupta and Müller (DSAA 2025) show why anomaly-detection comparisons can be materially affected by hyperparameter choices and advocate standardized benchmark design. This project responds with matched data partitions and a small Q90/Q95/Q99 threshold sensitivity analysis, but it does not attempt the paper's broad multi-dataset or extensive hyperparameter search.
-- **State-aware stream analysis.** The Chair's work on state-transition-aware anomaly detection under concept drift motivates examining whether changing sensor relationships reflect new regimes or anomalous observations. Here the three K-means clusters are only reference-stream clusters; no transition-aware online state model is implemented.
+- **State-aware stream analysis.** The Chair's STAD work motivates examining whether observations should be interpreted in the context of known states and transitions. This repository now includes a small reference-only finite-state pilot using window median/IQR summaries, K-means and within-block transition counts. On the real one-room data, the v2 reference produced support counts of 61, 1 and 1; most synthetic shifts were not flagged at onset. This is reported as a negative exploratory result, not as a successful detector or a reproduction of STAD.
 
 Official sources:
 - [Chair of Data Science and Data Engineering](https://ls9-www.cs.tu-dortmund.de/)
@@ -22,7 +22,7 @@ Official sources:
 - [SYRAN preprint](https://arxiv.org/abs/2603.17575)
 - [DEAN preprint](https://arxiv.org/abs/2504.20733)
 - [Benchmarking anomaly detectors and hyperparameter sensitivity (DSAA 2025)](https://doi.org/10.1109/DSAA65442.2025.11247988)
-- [State-Transition-Aware Anomaly Detection Under Concept Drifts](https://doi.org/10.1007/978-3-031-39831-5_5)
+- Li, Gupta & Müller (2024), [State-transition-aware anomaly detection under concept drifts](https://doi.org/10.1016/j.datak.2024.102365)
 
 ### Markus Pauly — Mathematical Statistics and Applications in Industry
 
@@ -44,7 +44,8 @@ Official sources:
 | Verifiable benchmarking | Compare invariant methods with robust z-score, Isolation Forest and PCA reconstruction error | Matched reference/calibration protocol and per-episode metrics |
 | Statistical robustness | Repeat seeded placements and report medians and interquartile ranges | Ten placements per scenario; q25/median/q75 summaries |
 | Hyperparameter sensitivity | Evaluate Q90, Q95 and Q99 thresholds for every method on matched light-step episodes | threshold_sensitivity.csv and threshold_sensitivity_summary.csv |
-| Time-series integrity | Hold out a later chronological block and avoid using the previously inspected block 8 | Explicit reference/calibration/control/natural-block manifest |
+| Time-series integrity | Hold out later chronological streams and avoid reusing the previously inspected block 8 | Explicit reference/calibration/control/natural-block manifests |
+| State-aware stream analysis | Test a reference-only finite-state graph with conservative treatment of unseen transitions | `results-state-transition-v1/` and `results-state-transition-v2/`; v2 state support 61/1/1 and weak onset sensitivity, documented as a negative result |
 
 ## Deliberate scientific boundaries
 

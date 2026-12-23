@@ -205,7 +205,13 @@ The evaluation keeps the shared binary missingness policy separate from native c
 
 Read the [full interpretable anomaly study report](../reports/interpretable-anomaly-study-report.md), [predeclared protocol](research/interpretable-anomaly-protocol.md), [research-alignment note](research/rc-trust-research-alignment.md) and [regenerated results](../results-interpretable-anomaly-v1/).
 
-## 12. Research contribution and tooling disclosure
+## 12. Investigation F — finite-state transition diagnostic pilot
+
+To test the group’s state-transition-aware anomaly-detection theme more directly, I added a small label-blind finite-state baseline. It summarises 15-observation sensor windows using per-channel medians and IQRs, clusters reference windows into up to three states, counts transitions within each chronological reference block, and scores later windows against a frozen reference. Previously unseen state edges are surfaced for review rather than treated as faults automatically.
+
+The experiment produced a useful negative result. The 15-row v2 reference contained 63 windows, but cluster support was 61, 1 and 1; only 0–1 of 10 synthetic placements per intervention family triggered a candidate alert at onset. A preceding 60-row pilot had only 15 reference windows. This single-room data and representation are insufficient for a meaningful three-state model. The pilot does not reproduce STAD and does not establish online drift detection or physical-fault diagnosis. See the [pilot report](../reports/state-transition-diagnostic-report.md), [protocol](research/state-transition-study-protocol.md), and the saved [v1](../results-state-transition-v1/) and [v2](../results-state-transition-v2/) outputs.
+
+## 13. Research contribution and tooling disclosure
 
 I formulated the research questions, directed the chronological evaluation design and experimental iterations, inspected the dataset and saved outputs, assessed whether conclusions were supported by the evidence, and maintained the reproducibility documentation and test suite. AI-assisted coding and review tools were used during implementation. The project does not claim that every line of code was manually authored by the researcher.
 

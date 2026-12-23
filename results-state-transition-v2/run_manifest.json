@@ -1,0 +1,132 @@
+{
+  "study_title": "Finite-state transition diagnostics for occupancy sensor streams",
+  "study_version": "2.0.0",
+  "dataset_source": "UCI Room Occupancy Estimation, DOI 10.24432/C5P605",
+  "dataset_sha256": "c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c",
+  "rows": 10129,
+  "sensor_features": [
+    "S1_Temp",
+    "S2_Temp",
+    "S3_Temp",
+    "S4_Temp",
+    "S1_Light",
+    "S2_Light",
+    "S3_Light",
+    "S4_Light",
+    "S1_Sound",
+    "S2_Sound",
+    "S3_Sound",
+    "S4_Sound",
+    "S5_CO2",
+    "S6_PIR",
+    "S7_PIR"
+  ],
+  "target_policy": "Occupancy labels are not provided to state fitting, transition counts, calibration, intervention design, or triage scoring.",
+  "timestamp_policy": "Timestamps are used only to form gap-separated chronological blocks.",
+  "window_policy": {
+    "window_size_rows": 15,
+    "window_size_rationale": "15 rows provide more reference windows than a 60-row summary on this short single-room reference chronology.",
+    "overlap": false,
+    "summary_statistics": [
+      "per-channel median",
+      "per-channel interquartile range"
+    ],
+    "trailing_partial_window": "discarded"
+  },
+  "split_protocol": {
+    "reference_blocks": [
+      1,
+      2,
+      3
+    ],
+    "reference_rows_per_block": [
+      92,
+      124,
+      739
+    ],
+    "reference_windows": 63,
+    "calibration_block": 5,
+    "calibration_fraction": 0.7,
+    "calibration_rows": 1702,
+    "calibration_windows": 113,
+    "control_candidate_rows": 730,
+    "natural_block6_rows": 1915,
+    "control_status": "not verified fault-free",
+    "block6_status": "fault ground truth unknown",
+    "blocks_4_7_8": "excluded from this study"
+  },
+  "method": {
+    "name": "reference-only finite-state transition diagnostic",
+    "algorithm": "K-means over robustly scaled non-overlapping window medians and IQRs",
+    "requested_states": 3,
+    "fitted_states": 3,
+    "transition_model": "first-order counts of adjacent reference states within each block",
+    "transition_smoothing": "add-one for reporting probabilities; raw counts decide whether an edge was observed",
+    "novelty_quantile": 0.99,
+    "novelty_threshold": 11.569284547369064,
+    "persistent_run_windows": 3,
+    "reference_state_counts": [
+      61,
+      1,
+      1
+    ],
+    "reference_transition_counts": [
+      [
+        56,
+        1,
+        1
+      ],
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0
+      ]
+    ],
+    "adaptation": "none; cluster centres and transition counts remain frozen while scoring",
+    "unseen_transition_policy": "report for review; do not convert an unseen edge alone into an anomaly alert",
+    "candidate_alert_policy": "only out-of-support excursions are candidate alerts; state-edge novelty is reported separately"
+  },
+  "synthetic_scenarios": [
+    "transient_single_sensor_excursion",
+    "persistent_single_sensor_shift",
+    "transient_light_group_change",
+    "persistent_light_group_shift"
+  ],
+  "synthetic_replicates_per_scenario": 10,
+  "synthetic_shift": {
+    "single_sensor_feature": "S2_Light",
+    "light_group_features": [
+      "S1_Light",
+      "S2_Light",
+      "S3_Light",
+      "S4_Light"
+    ],
+    "single_sensor_shift": "8 reference standard deviations",
+    "light_group_shift": "4 reference standard deviations per light channel",
+    "transient_duration_windows": 1,
+    "persistent_duration": "from onset to end of evaluated stream",
+    "onset_selection": "prefer supported baseline windows whose adjacent states match",
+    "evaluation_policy": "Report the state-triage decision at onset; do not declare a detector success rate from synthetic labels."
+  },
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit_learn": "1.10.0"
+  },
+  "interpretation_limits": [
+    "One room and one public dataset; no cross-room or cross-building validation.",
+    "No physical sensor-fault labels; interventions are synthetic.",
+    "Unsupervised K-means clusters are not known occupancy or physical operating states.",
+    "An unseen transition is not necessarily abnormal or harmful and is not itself an anomaly alert.",
+    "An unmatched persistent-state candidate is not proof of a sensor fault or a legitimate new state.",
+    "Transient excursion classification is retrospective because it requires observing a return.",
+    "No online latency, operational alerting, field false-alarm rate, or production readiness is established.",
+    "This is a lightweight finite-state baseline, not a reproduction of the published STAD method."
+  ]
+}

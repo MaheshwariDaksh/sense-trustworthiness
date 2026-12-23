@@ -1,0 +1,5 @@
+scenario,replicates,onset_novelty_rate,onset_candidate_alert_rate,onset_transition_review_rate,median_pre_onset_candidate_rate,median_post_onset_candidate_rate
+persistent_light_group_shift,10,0.1,0.1,0.0,0.0,0.1
+persistent_single_sensor_shift,10,0.1,0.1,0.0,0.0,0.1
+transient_light_group_change,10,0.1,0.1,0.0,0.0,0.1
+transient_single_sensor_excursion,10,0.1,0.1,0.0,0.0,0.1

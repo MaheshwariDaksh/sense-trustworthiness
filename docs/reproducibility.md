@@ -72,6 +72,17 @@ python scripts\run_adaptive_reference_study.py `
 
 The bundled result folders retain the outputs used in the final report. The detector uses sensor data and timestamps only; post-hoc label audit files are not detector inputs.
 
+## Finite-state transition diagnostic pilot
+
+```powershell
+python run_state_transition_study.py `
+  --data data\raw\Occupancy_Estimation.csv `
+  --output-dir results-state-transition-v2 `
+  --replicates 10
+```
+
+The first 60-observation pilot is retained in `results-state-transition-v1/`; the revised 15-observation pilot is in `results-state-transition-v2/`. The v2 output is exploratory: it still produced reference-state support counts 61, 1 and 1, so it should be interpreted as a negative finding about the available reference data and chosen representation rather than as a validated detector.
+
 ## Important reproducibility notes
 
 - The 120-second gap segmentation rule is a project heuristic.

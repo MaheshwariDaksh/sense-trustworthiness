@@ -1,7 +1,7 @@
 # Project Status — Final Exploratory Research Release
 
 **Snapshot date:** 24 December 2026  
-**Status:** Six connected exploratory investigations completed; independent site validation and verified sensor-fault labels remain outstanding.
+**Status:** Six established exploratory investigations plus one negative-result state-transition pilot completed; independent site validation and verified sensor-fault labels remain outstanding.
 
 ## Research question
 
@@ -15,6 +15,7 @@ How robust are occupancy-estimation models and sensor-stream monitors to missing
 4. **Label-blind monitoring:** fixed sensor-only rolling Wasserstein monitor; v1 and v1.1 protocol comparisons; global vs targeted channel monitor.
 5. **Adaptive-reference comparison:** fixed, guarded-adaptive and unguarded policies; Q90/Q95/Q99 calibration and four synthetic shifts at Q95.
 6. **Interpretable label-blind anomaly comparison:** robust z-score, Isolation Forest, PCA reconstruction and global/three-regime pairwise-invariant monitors; 10 seeded placements across seven synthetic intervention types; separate continuous-score and shared missingness evaluation.
+7. **Finite-state transition diagnostic pilot (negative result):** reference-only K-means over sensor-window median/IQR summaries, within-block transition counts, separate Q99 novelty calibration, natural-stream triage and four synthetic intervention families (10 placements each). The v1 60-row and v2 15-row pilots are retained; v2 reference support counts were 61, 1 and 1, and only 0–1/10 placements per scenario triggered an onset candidate alert.
 
 ## Core results
 
@@ -30,10 +31,15 @@ How robust are occupancy-estimation models and sensor-stream monitors to missing
 - Three-regime pairwise monitor: observed alert burdens fell to 6.0% and 4.0%, but median light-step recall was 0.080 and other injected changes were often missed or overlapped only after long delays. One learned regime had no calibration observations and used the global threshold fallback.
 - The supplementary study's episode overlap rate means any alert intersects an injected interval; it is not sustained detection. Its missingness rule is kept separate from native continuous scores; ranking metrics exclude missing/non-finite rows.
 
+- **Finite-state pilot:** the v1 60-row configuration produced only 15 reference windows (state counts 13, 1, 1). The exploratory v2 15-row configuration increased the reference to 63 windows but still produced support counts 61, 1, 1. Its raw transition matrix had 56 observed 0→0 transitions, one each for 0→1, 0→2, 1→0 and 2→0; states 1 and 2 each had one observed outgoing transition, back to state 0.
+- **Synthetic transition pilot:** onset candidate-alert counts were 0/10 for transient single-sensor and persistent single-sensor changes, and 1/10 for each light-group scenario. Median post-onset candidate-window rates were 4.71%, 7.06%, 4.71% and 14.12%, respectively. These are exploratory summaries, not validated detection rates.
+- **Natural transition pilot:** the unverified block-5 control candidate had 2 candidate windows among 48 (4.17%); block 6 had 1 among 127 (0.79%). Neither stream has verified fault status, so these are not false-alarm rates.
+
 ## Verification
 
-- Final PR-head and post-merge main quality matrices: **72 tests passed** on each of Python 3.10, 3.11 and 3.12, with Ruff reporting “All checks passed!” in each job. The merged default branch was verified in [main run #74](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51406677008).
-- Full-data supplementary benchmark: [run #16](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51406050384) completed successfully, including the complete test suite, Ruff, checksum-verified dataset download, 10-replicate analysis and result publication.
+- The published baseline was verified after merging closeout PR #1: **72 tests passed** on Python 3.10, 3.11 and 3.12 with Ruff clean.
+- The state-transition branch quality matrix [run #81](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410421951) completed successfully: **80 tests passed** on each of Python 3.10, 3.11 and 3.12, and Ruff reported “All checks passed!” in all jobs.
+- The full-data sensor-stream workflow [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029) completed successfully, including tests, Ruff, checksum-verified UCI download, both supplementary analyses, artifact upload and result publication.
 - Analysed dataset SHA-256: `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`.
 - Supplementary benchmark runtime: Python 3.12.16, NumPy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, SciPy 1.18.1 and Matplotlib 3.11.2. This is the captured environment for that run, not a lockfile for the historical experiments.
 
@@ -47,6 +53,10 @@ Single room, controlled occupancy range 0–3, class imbalance, temporal depende
 - Supplementary anomaly report: `reports/interpretable-anomaly-study-report.md`
 - Research fit: `docs/research/rc-trust-research-alignment.md`
 - Supplementary protocol: `docs/research/interpretable-anomaly-protocol.md`
+
+- Finite-state diagnostic report: `reports/state-transition-diagnostic-report.md`
+- Finite-state diagnostic protocol: `docs/research/state-transition-study-protocol.md`
+- Finite-state pilot outputs: `results-state-transition-v1/` and `results-state-transition-v2/`
 - Supplementary outputs: `results-interpretable-anomaly-v1/`
 - Application statement: `docs/application/rc-trust-research-statement.md`
 - Final protocol: `docs/research/final-study-protocol.md`
