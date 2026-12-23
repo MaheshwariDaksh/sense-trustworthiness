@@ -1,14 +1,18 @@
-name: Interpretable anomaly research study
+name: Sensor-stream research studies
 
 on:
   push:
     branches:
       - research-closeout/checksum-guard
+      - research/state-transition-diagnostic
     paths:
       - ".github/workflows/interpretable-anomaly-study.yml"
       - "scripts/download_dataset.py"
       - "run_interpretable_anomaly_study.py"
+      - "run_state_transition_study.py"
       - "tests/test_interpretable_anomaly_study.py"
+      - "tests/test_state_transition.py"
+      - "tests/test_state_transition_study.py"
       - "src/sensor_trust/**"
       - "pyproject.toml"
   workflow_dispatch:
@@ -17,7 +21,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: interpretable-anomaly-study-research-closeout
+  group: sensor-stream-research-studies
   cancel-in-progress: false
 
 jobs:
@@ -58,12 +62,21 @@ jobs:
             --output-dir results-interpretable-anomaly-v1 \
             --replicates 10
 
+      - name: Run the finite-state transition study
+        run: |
+          python run_state_transition_study.py \
+            --data data/raw/Occupancy_Estimation.csv \
+            --output-dir results-state-transition-v1 \
+            --replicates 10
+
       - name: Upload reproducible research outputs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: interpretable-anomaly-study-results
-          path: results-interpretable-anomaly-v1/
+          name: sensor-stream-research-results
+          path: |
+            results-interpretable-anomaly-v1/
+            results-state-transition-v1/
           if-no-files-found: warn
           retention-days: 90
 
@@ -72,7 +85,7 @@ jobs:
         env:
           GITHUB_REF: ${{ github.ref }}
         run: |
-          branch="${GITHUB_REF#refs/heads/}"
+          branch="$(printf '%s' "$GITHUB_REF" | sed 's#^refs/heads/##')"
           if [ -z "$branch" ] || [ "$branch" = "$GITHUB_REF" ]; then
             echo "The research benchmark must run from a branch ref."
             exit 1
@@ -80,10 +93,10 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A results-interpretable-anomaly-v1
+          git add -A results-interpretable-anomaly-v1 results-state-transition-v1
 
           if ! git diff --cached --quiet; then
-            git commit -m "research: refresh interpretable anomaly results"
+            git commit -m "research: refresh sensor-stream study results"
             # Other documentation commits may land while the benchmark runs.
             # Rebase the generated-results commit so publishing remains a fast-forward.
             git fetch origin "$branch"
