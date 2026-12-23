@@ -37,11 +37,10 @@ How robust are occupancy-estimation models and sensor-stream monitors to missing
 
 ## Verification
 
-- The published baseline was verified after merging closeout PR #1: **72 tests passed** on Python 3.10, 3.11 and 3.12 with Ruff clean.
-- The state-transition branch quality matrix [run #81](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410421951) completed successfully: **80 tests passed** on each of Python 3.10, 3.11 and 3.12, and Ruff reported “All checks passed!” in all jobs.
-- The full-data sensor-stream workflow [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029) completed successfully, including tests, Ruff, checksum-verified UCI download, both supplementary analyses, artifact upload and result publication.
-- Analysed dataset SHA-256: `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`.
-- Supplementary benchmark runtime: Python 3.12.16, NumPy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, SciPy 1.18.1 and Matplotlib 3.11.2. This is the captured environment for that run, not a lockfile for the historical experiments.
+- The latest post-merge main-branch quality run [#90](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51412758679) completed successfully on commit `eb820c4066fc0eea2b79097302fe93ecb88bd6c5`: **80 tests passed** on Python 3.10, 3.11 and 3.12, and Ruff reported “All checks passed!” in all three jobs.
+- The full-data sensor-stream research workflow [#19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029) completed successfully on the state-transition research branch before merge. It ran the complete test suite and Ruff, downloaded and checksum-verified the UCI dataset, executed both supplementary analyses, uploaded the generated outputs and published the result files. The resulting supplementary output directories are included on `main`.
+- The exact analysed dataset SHA-256 is `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`.
+- The supplementary benchmark environment was Python 3.12.16, NumPy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, SciPy 1.18.1 and Matplotlib 3.11.2. This is the captured environment for that run, not a lockfile for all historical experiments.
 
 ## Limitations
 

@@ -189,7 +189,7 @@ The repository includes experiment scripts, automated tests, protocols, saved ou
 - [Reproducibility guide](reproducibility.md)
 - [Project abstract](application/project-abstract.md)
 
-The final pull-request and post-merge main quality matrices each passed **72 tests** on Python 3.10, 3.11 and 3.12, with Ruff clean in each job. See [post-merge main run #74](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51406677008). The full-data supplementary anomaly benchmark also completed successfully in [run #16](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51406050384). See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for current runs.
+The latest post-merge main-branch quality matrix, [run #90](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51412758679), passed **80 tests on each of Python 3.10, 3.11 and 3.12**, and Ruff passed in all three jobs. The full-data sensor-stream research workflow, [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029), completed on the state-transition research branch before merge: it checksum-verified the UCI dataset, ran both supplementary studies, uploaded their outputs and published the regenerated result files. Those outputs are included on `main`. See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for current runs.
 
 ## 11. Investigation E — interpretable, label-blind anomaly scoring
 

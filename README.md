@@ -178,11 +178,14 @@ python scripts\run_adaptive_reference_study.py --data data\raw\Occupancy_Estimat
 
 # Interpretable, label-blind anomaly comparison
 python run_interpretable_anomaly_study.py --data data\raw\Occupancy_Estimation.csv --output-dir results-interpretable-anomaly-v1 --replicates 10
+
+# Finite-state transition diagnostic pilot (negative exploratory result)
+python run_state_transition_study.py --data data\raw\Occupancy_Estimation.csv --output-dir results-state-transition-v2 --replicates 10
 ```
 
 ### Verification
 
-The final pull-request matrix and post-merge main-branch quality run each passed **72 tests on Python 3.10, 3.11 and 3.12**, with Ruff clean in every job. See [post-merge main run #74](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51406677008). The full-data interpretable-anomaly benchmark also completed successfully: [benchmark run #16](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51406050384) verified the pinned UCI dataset, ran the 10-replicate study, and published its result files. See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for subsequent runs.
+The latest post-merge main-branch quality matrix, [run #90](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51412758679), passed **80 tests on each of Python 3.10, 3.11 and 3.12**, and Ruff passed in all three jobs. The full-data sensor-stream research workflow, [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029), completed on the state-transition research branch before merge: it verified the pinned UCI dataset, ran both supplementary analyses, uploaded outputs and published the regenerated result files. Those result directories are included on `main`. See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for subsequent runs.
 
 ## Researcher's contribution and tooling
 
