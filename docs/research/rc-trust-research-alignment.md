@@ -13,12 +13,16 @@ Relevant publications give this project a more precise direction than generic �
 - **SYRAN (2026), _Unsupervised Symbolic Anomaly Detection_.** The work studies interpretable symbolic relationships and uses deviations from learned relationships as anomaly evidence. This project does not reproduce SYRAN or reuse its source code; it tests a deliberately simpler pairwise affine-invariant baseline.
 - **DEAN (2025), _Unsupervised Surrogate Anomaly Detection_.** The work makes evaluation quality, robustness and method design important research questions. This project responds by comparing against established unsupervised baselines under a shared data split and by reporting threshold sensitivity rather than only a best-looking result.
 - **Verifiable knowledge discovery.** A useful anomaly score should be inspectable by a person: which relation was violated, what the learned relation expected, what was observed, and how large the residual became.
+- **Benchmark quality and hyperparameter sensitivity.** Klüttermann, Gupta and Müller (DSAA 2025) show why anomaly-detection comparisons can be materially affected by hyperparameter choices and advocate standardized benchmark design. This project responds with matched data partitions and a small Q90/Q95/Q99 threshold sensitivity analysis, but it does not attempt the paper's broad multi-dataset or extensive hyperparameter search.
+- **State-aware stream analysis.** The Chair's work on state-transition-aware anomaly detection under concept drift motivates examining whether changing sensor relationships reflect new regimes or anomalous observations. Here the three K-means clusters are only reference-stream clusters; no transition-aware online state model is implemented.
 
 Official sources:
 - [Chair of Data Science and Data Engineering](https://ls9-www.cs.tu-dortmund.de/)
 - [RC Trust profile: Emmanuel Müller](https://rc-trust.ai/about/scientists/emmanuel-mueller)
 - [SYRAN preprint](https://arxiv.org/abs/2603.17575)
 - [DEAN preprint](https://arxiv.org/abs/2504.20733)
+- [Benchmarking anomaly detectors and hyperparameter sensitivity (DSAA 2025)](https://doi.org/10.1109/DSAA65442.2025.11247988)
+- [State-Transition-Aware Anomaly Detection Under Concept Drifts](https://doi.org/10.1007/978-3-031-26387-3_19)
 
 ### Markus Pauly — Mathematical Statistics and Applications in Industry
 
