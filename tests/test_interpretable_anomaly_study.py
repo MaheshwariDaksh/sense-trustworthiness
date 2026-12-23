@@ -300,6 +300,6 @@ def test_episode_summary_calls_any_overlap_a_hit_and_reports_alert_burden():
     assert summary["episode_overlap_rate"] == 0.5
     assert "detection_rate" not in summary.index
     assert summary["alert_rate_median"] == 0.2
-    assert summary["pre_onset_alert_rate_median"] == 0.075
+    assert np.isclose(summary["pre_onset_alert_rate_median"], 0.075)
     assert summary["score_coverage_rate_median"] == 1.0
     assert summary["first_overlap_delay_seconds_median"] == 30.0
