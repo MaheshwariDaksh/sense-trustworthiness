@@ -22,6 +22,7 @@ Building-monitoring models can fail when sensor streams change. A monitoring sys
 | Can simultaneous sensor shifts affect predictions? | A validation-only, outcome-conditioned 2-SD downward shift across three light channels reduced class-3 recall to **78.5%**, **24.4%** and **76.4%**, respectively. |
 | Can a simple label-blind monitor detect changes? | The global 15-channel monitor was conservative and missed tested light-only shifts; a targeted light-group monitor detected some large upward shifts, with channel- and direction-dependent sensitivity. |
 | Can adaptation hide a change? | At Q95, fixed and conservative guarded monitoring detected **4/4** selected synthetic shifts. An unguarded adaptive reference detected **0/4**, consistent with reference contamination in these scenarios. |
+| Can interpretable unsupervised scores help? | A pairwise-invariant global monitor reached **0.874 F1** on the selected synthetic light step, but flagged **28.2%** of the unverified control candidate and **10.4%** of the natural stream. A three-regime version reduced those observed alert burdens to **6.0%** and **4.0%**, while missing much of several interventions. |
 
 These are results from one room and a small, pre-specified set of experiments. They do not establish a real-world sensor-fault rate, cross-building generalisation, or operational false-alarm performance.
 
@@ -40,6 +41,8 @@ flowchart TD
     E --> H["Fixed vs guarded / unguarded adaptive references"]
     G --> I["Documented results, protocols and limitations"]
     H --> I
+    C --> J["Unsupervised baselines and pairwise sensor invariants"]
+    J --> I
 ```
 
 The three-light-channel monitor subset was motivated by earlier supervised analysis. That design-time dependency is disclosed in the report; at runtime, the monitor itself receives sensor values and timestamps only.
@@ -146,6 +149,15 @@ pip install -e ".[dev]"
 python scripts\download_dataset.py
 ```
 
+The downloader checks the downloaded CSV against the SHA-256 of the dataset used in this study and rejects a mismatch before writing the CSV or checksum sidecar. `--force` only permits replacing an existing destination; it does not bypass checksum verification. If the upstream UCI file has changed, review the new dataset before opting in with `--allow-dataset-version-change`. When both a changed version and an existing destination are involved, both flags are required:
+
+```powershell
+python scripts\download_dataset.py --allow-dataset-version-change
+python scripts\download_dataset.py --force --allow-dataset-version-change
+```
+
+Accepting a changed dataset does not make the existing experiment results applicable to that version; rerun and review the analyses separately.
+
 ### Re-run the principal studies
 
 ```powershell
@@ -162,11 +174,14 @@ python scripts\run_label_blind_drift_v11.py --data data\raw\Occupancy_Estimation
 
 # Fixed vs adaptive reference study
 python scripts\run_adaptive_reference_study.py --data data\raw\Occupancy_Estimation.csv --output-dir results-adaptive-reference-v2
+
+# Interpretable, label-blind anomaly comparison
+python run_interpretable_anomaly_study.py --data data\raw\Occupancy_Estimation.csv --output-dir results-interpretable-anomaly-v1 --replicates 10
 ```
 
 ### Verification
 
-The latest GitHub Actions run passed on **Python 3.10, 3.11 and 3.12**. Each matrix job completed **45 tests passed**, followed by Ruff reporting **“All checks passed!”**. [View the verified CI run](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/50668343624).
+The research branch quality matrix passed **72 tests on each of Python 3.10, 3.11 and 3.12**, with Ruff clean in every job. The full-data interpretable-anomaly benchmark also completed successfully: [benchmark run #15](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51403707157) verified the pinned UCI dataset, ran the 10-replicate study, and published its result files. See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for the latest PR and branch runs.
 
 ## Researcher's contribution and tooling
 
@@ -183,6 +198,9 @@ The work is an independently developed undergraduate research project. It is not
 - **No field false-alarm rate:** the available control/natural streams are short and not independently labelled healthy.
 - **Previously inspected later block:** it must not be reused as a pristine benchmark for further tuning.
 - **No physical fault ground truth:** synthetic changes are not verified hardware faults.
+- **No sustained event detection:** the supplementary anomaly study evaluates pointwise alerts and episode overlap, not a persistent online detector or operational response latency.
+- **Alert burden is not a false-positive rate:** the unmodified block-5 suffix is not verified healthy and block 6 has unknown fault status.
+- **Limited unsupervised comparison:** robust z-score, Isolation Forest, PCA reconstruction and two pairwise-invariant variants are compared on one room, not a multi-dataset benchmark.
 
 The most valuable next work is evaluation on multiple independent rooms or buildings, controlled physical sensor-drift experiments, verified healthy control periods, and pre-registered monitoring thresholds with uncertainty-aware false-alarm analysis.
 
@@ -191,6 +209,10 @@ The most valuable next work is evaluation on multiple independent rooms or build
 - [Research showcase](docs/research-showcase.md) — detailed walkthrough of the data, experiments, findings and limitations.
 - [Supervisor-facing research brief](docs/application/supervisor-brief.md) — concise summary of the project and a possible internship direction.
 - [Full technical research report](reports/technical-research-report.md)
+- [Interpretable anomaly study report](reports/interpretable-anomaly-study-report.md)
+- [Interpretable anomaly protocol](docs/research/interpretable-anomaly-protocol.md)
+- [RC Trust research alignment](docs/research/rc-trust-research-alignment.md)
+- [Interpretable anomaly result files](results-interpretable-anomaly-v1/)
 - [Baseline and fault experiment outputs](results-baseline/)
 - [Later-block forensic analysis](results-block8-forensics/BLOCK8_FORENSIC_ANALYSIS.md)
 - [Lighting sensitivity report](reports/lighting-drift-sensitivity-report.md)

@@ -14,13 +14,17 @@ pip install -e ".[dev]"
 
 If Python 3.11 is unavailable, use another supported Python 3.10+ interpreter.
 
+### Environment recorded for the original analysis
+
+The primary supervised run manifest records Python **3.15.3**, NumPy **2.5.5**, pandas **3.1.2**, scikit-learn **1.10.0**, and Matplotlib **3.11.2**. The manifest does not record an exact SciPy version and is not a complete dependency lock. `pyproject.toml` declares minimum dependency versions; the GitHub Actions matrix separately checks Python 3.10, 3.11 and 3.12. These compatibility checks do not recreate or guarantee bit-for-bit identity with the original analysis environment.
+
 ## Dataset
 
 ```powershell
 python scripts\download_dataset.py
 ```
 
-Expected path: `data/raw/Occupancy_Estimation.csv`. The raw data and `.sha256` sidecar are excluded from Git. The analysed file SHA-256 is recorded in `reports/technical-research-report.md` and each relevant run manifest. Cite UCI and retain its CC BY 4.0 attribution if redistributing the dataset independently.
+Expected path: `data/raw/Occupancy_Estimation.csv`. The raw data and `.sha256` sidecar are excluded from Git. The default downloader verifies the analysed dataset SHA-256 (`c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`) and rejects a mismatch before writing either file. `--force` permits overwriting an existing CSV but never bypasses the checksum guard. Accept a reviewed upstream version change only with `--allow-dataset-version-change`; if the destination already exists, add `--force` as a separate permission. The observed digest is stored in the sidecar. Cite UCI and retain its CC BY 4.0 attribution if redistributing the dataset independently.
 
 ## Tests and audit
 
@@ -30,7 +34,7 @@ python -m compileall -q src tests scripts
 python -m sensor_trust audit --data data/raw/Occupancy_Estimation.csv
 ```
 
-Expected test count for this release: 45 tests. Package dependency versions may change over time; a future archival release should pin a lock file and record the exact runtime environment.
+The 45-test count recorded in the original local verification is a historical checkpoint, not a target for the closeout revision. Record the actual output when verifying the current checkout. Package dependency versions may change over time; this repository does not include a complete lock file for the original analysis environment.
 
 ## Primary supervised robustness run
 

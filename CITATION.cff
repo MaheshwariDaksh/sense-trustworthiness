@@ -1,8 +1,9 @@
 cff-version: 1.2.0
 message: >-
   If you use this software, please cite the repository and the underlying UCI
-  Room Occupancy Estimation dataset.
-title: "Trustworthy Occupancy Sensor Streams: Robustness, Temporal Shift, and Label-Blind Monitoring"
+  Room Occupancy Estimation dataset. The supplementary anomaly study is exploratory
+  and does not claim field-validated sensor-fault detection.
+title: "Trustworthy Occupancy Sensor Streams: Robustness, Temporal Shift, and Interpretable Label-Blind Anomaly Monitoring"
 authors:
   - family-names: Maheshwari
     given-names: Daksh P.

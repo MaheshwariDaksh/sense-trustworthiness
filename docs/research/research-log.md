@@ -136,4 +136,29 @@ Record the actual dataset audit and first clean-baseline results only after the 
 - Calibration windows overlap and are dependent; empirical quantiles do not provide formal statistical false-alarm control.
 - Only one room/dataset and four synthetic perturbations are studied. The synthetic stream is not a labelled field fault benchmark.
 - Final artifacts: `results-adaptive-reference-v2/`, protocol `adaptive-reference-protocol.md`, report `reports/adaptive-reference-report.md`; dataset SHA-256 matches `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`.
-- Verification: 45 tests passed; source/test/script compilation passed; Ruff unavailable locally.
+- Historical verification snapshot for this 21 December 2026 log entry: 45 tests passed and source/test/script compilation passed. Ruff was not installed in the local research environment at that checkpoint; the later pre-closeout CI baseline separately completed Ruff on Python 3.10, 3.11 and 3.12. This is not the test count or verification status for the closeout revision.
+
+## 24 December 2026 — Interpretable label-blind anomaly comparison
+
+### Research fit and scope
+- Added a supplementary, independently implemented study motivated by public research from the TU Dortmund Chair of Data Science and Data Engineering: explainable unsupervised anomaly detection, pairwise/symbolic invariants, data-stream benchmarking, hyperparameter sensitivity and state changes under drift.
+- Explicitly positioned the method as a lightweight pairwise affine-invariant baseline. It is not a reproduction of SYRAN, DEAN or STAD, and no professor endorsement or supervision is implied.
+- Kept occupancy labels out of detector fitting, regime clustering, threshold calibration and synthetic-intervention generation.
+
+### Protocol
+- Used the checksum-pinned 10,129-row UCI dataset (SHA-256 `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`).
+- Reference blocks 1–3 (955 rows); first 70% of block 5 for calibration (1,702 rows); block-5 suffix as an unverified control candidate (730 rows); block 6 as a natural stream with unknown fault truth (1,915 rows).
+- Compared robust z-score, Isolation Forest, PCA reconstruction error, global pairwise affine invariants and a three-regime pairwise variant across seven synthetic intervention types and ten seeded placements each.
+- Corrected the evaluation so native continuous scores are not modified by missingness. Ranking metrics exclude missing/non-finite score rows; a shared binary missingness rule is reported separately. Renamed the any-alert interval statistic to episode overlap rate; it is not sustained detection.
+
+### Results and interpretation
+- Global pairwise Q99 light-step median AP 0.847, precision 0.873, recall 0.842 and F1 0.874, but it flagged 28.2% of the unverified block-5 suffix and 10.4% of block 6.
+- The three-regime variant reduced these observed alert burdens to 6.0% and 4.0%, but light-step recall was 0.080; regime 1 had zero calibration observations and used the global threshold fallback.
+- Pairwise explanations expose equations and residuals, but a high-ranked statistical association is not a causal or validated physical relationship.
+- These results are descriptive synthetic sensitivity/alert-burden trade-offs on one room, not field false-positive estimates or verified sensor-fault diagnosis.
+
+### Reproducibility and verification
+- Generated and published `results-interpretable-anomaly-v1/` with manifest, calibration diagnostics, synthetic episode/summary CSVs, threshold sensitivity, natural-stream alert summary, learned invariant library, incident explanation and plots.
+- Full-data benchmark run [#15](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51403707157) completed successfully, including tests, Ruff, checksum-verified download, 10-replicate study and result publication.
+- Latest quality matrix at the closeout report commit completed 72 tests on each of Python 3.10, 3.11 and 3.12 with Ruff clean. The generated benchmark environment was Python 3.12.16, NumPy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, SciPy 1.18.1 and Matplotlib 3.11.2.
+- Remaining limits: one room; no physical fault labels or independent buildings; unverified control and unknown natural-stream status; no persistent online detector or formal false-alarm calibration.

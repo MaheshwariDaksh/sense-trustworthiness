@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "sensor-trustworthiness"
 version = "0.1.0"
-description = "A reproducible robustness study of room-occupancy models under simulated sensor faults."
+description = "Exploratory research on occupancy-sensor robustness, temporal shift, label-blind monitoring, and interpretable anomaly evidence."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"

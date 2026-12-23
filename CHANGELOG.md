@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Added an interpretable, label-blind anomaly comparison using robust z-score, Isolation Forest, PCA reconstruction and pairwise affine-invariant monitors.
+- Added a predeclared chronological protocol, 10-replicate synthetic study, calibration diagnostics, explanation examples and regenerated result artifacts.
+- Separated native continuous anomaly scores from the shared binary missingness alert; clarified that episode overlap is not sustained detection.
+- Hardened the UCI downloader to enforce the analysed dataset checksum before writing files, with separate opt-ins for dataset-version changes and overwriting.
+- Reconciled research, reproducibility and application documentation with the expanded exploratory scope and its limitations.
+
+
 ## 0.1.0 — 2026-12-21
 
 - Consolidated the supervised robustness, temporal-shift, lighting-sensitivity, label-blind monitoring and adaptive-reference studies.
