@@ -15,7 +15,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: interpretable-anomaly-study-\${{ github.ref }}
+  group: interpretable-anomaly-study-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -26,7 +26,7 @@ jobs:
       - name: Check out research branch
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.ref_name }}
+          ref: ${{ github.ref_name }}
           fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -46,11 +46,7 @@ jobs:
       - name: Download and verify the analysed UCI dataset
         run: python scripts/download_dataset.py --output data/raw/Occupancy_Estimation.csv
       - name: Run predeclared interpretable anomaly study
-        run: |
-          python run_interpretable_anomaly_study.py \
-            --data data/raw/Occupancy_Estimation.csv \
-            --output-dir results-interpretable-anomaly-v1 \
-            --replicates 10
+        run: python run_interpretable_anomaly_study.py --data data/raw/Occupancy_Estimation.csv --output-dir results-interpretable-anomaly-v1 --replicates 10
       - name: Upload reproducible research outputs
         if: always()
         uses: actions/upload-artifact@v4
@@ -65,18 +61,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -f tooling/research-extension.zip
-          git add -A \
-            src/sensor_trust/invariants.py \
-            src/sensor_trust/anomaly_baselines.py \
-            run_interpretable_anomaly_study.py \
-            tests/test_invariants.py \
-            tests/test_anomaly_baselines.py \
-            tests/test_interpretable_anomaly_study.py \
-            results-interpretable-anomaly-v1 \
-            tooling/research-extension.zip
+          git add -A src/sensor_trust/invariants.py src/sensor_trust/anomaly_baselines.py run_interpretable_anomaly_study.py tests/test_invariants.py tests/test_anomaly_baselines.py tests/test_interpretable_anomaly_study.py results-interpretable-anomaly-v1 tooling/research-extension.zip
           if ! git diff --cached --quiet; then
             git commit -m "research: publish interpretable anomaly research implementation and results"
-            git push origin "HEAD:\${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
           else
             echo "No generated research changes to publish."
           fi
