@@ -186,7 +186,7 @@ def test_end_to_end_study_writes_auditable_outputs_without_detector_labels(tmp_p
         regime_rows["calibration_scoreable_rows_in_regime"]
         <= regime_rows["calibration_rows_in_regime"]
     ).all()
-    assert "shared detector-agnostic row-level rule" in manifest["missingness_policy"]
+    assert "shared detector-agnostic binary rule" in manifest["missingness_policy"]
 
     explanations = pd.read_csv(output / "incident_explanation_example.csv")
     assert not explanations.empty
