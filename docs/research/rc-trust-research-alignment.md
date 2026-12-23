@@ -22,7 +22,7 @@ Official sources:
 - [SYRAN preprint](https://arxiv.org/abs/2603.17575)
 - [DEAN preprint](https://arxiv.org/abs/2504.20733)
 - [Benchmarking anomaly detectors and hyperparameter sensitivity (DSAA 2025)](https://doi.org/10.1109/DSAA65442.2025.11247988)
-- [State-Transition-Aware Anomaly Detection Under Concept Drifts](https://doi.org/10.1007/978-3-031-26387-3_19)
+- [State-Transition-Aware Anomaly Detection Under Concept Drifts](https://doi.org/10.1007/978-3-031-39831-5_5)
 
 ### Markus Pauly — Mathematical Statistics and Applications in Industry
 
