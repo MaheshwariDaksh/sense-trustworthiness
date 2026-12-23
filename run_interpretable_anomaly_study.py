@@ -295,8 +295,8 @@ def _episode_metrics(
             float(missing_alerts[:first_positive].mean()) if first_positive else 0.0
         ),
         "any_alert_intersects_intervention": hit,
-        "first_alert_delay_rows": delay_rows,
-        "first_alert_delay_seconds": (
+        "first_overlap_delay_rows": delay_rows,
+        "first_overlap_delay_seconds": (
             float(delay_rows) * interval_seconds if delay_rows is not None else None
         ),
     }
@@ -311,7 +311,7 @@ def _summarise_episodes(episodes: pd.DataFrame) -> pd.DataFrame:
             "replicates": int(len(group)),
             # An episode hit only means at least one alert overlaps the injected
             # interval. It is not a sustained-detection rate or a recall measure.
-            "episode_hit_rate": float(group["any_alert_intersects_intervention"].mean()),
+            "episode_overlap_rate": float(group["any_alert_intersects_intervention"].mean()),
         }
         for metric in (
             "roc_auc",
@@ -326,7 +326,7 @@ def _summarise_episodes(episodes: pd.DataFrame) -> pd.DataFrame:
             "pre_onset_score_alert_rate",
             "pre_onset_missingness_alert_rate",
             "score_coverage_rate",
-            "first_alert_delay_seconds",
+            "first_overlap_delay_seconds",
         ):
             values = pd.to_numeric(group[metric], errors="coerce").dropna()
             row[f"{metric}_median"] = float(values.median()) if not values.empty else None
@@ -544,7 +544,7 @@ def run_study(
         row: dict[str, Any] = {
             "method": method, "threshold_quantile": float(quantile),
             "replicates": int(len(group)),
-            "episode_hit_rate": float(group["any_alert_intersects_intervention"].mean()),
+            "episode_overlap_rate": float(group["any_alert_intersects_intervention"].mean()),
         }
         for metric in (
             "average_precision",
@@ -558,7 +558,7 @@ def run_study(
             "pre_onset_score_alert_rate",
             "pre_onset_missingness_alert_rate",
             "score_coverage_rate",
-            "first_alert_delay_seconds",
+            "first_overlap_delay_seconds",
         ):
             values = pd.to_numeric(group[metric], errors="coerce").dropna()
             row[f"{metric}_median"] = float(values.median()) if not values.empty else None
