@@ -42,7 +42,7 @@ The 15-observation run produced 63 reference windows from blocks 1–3 and 113 c
 | 1 | 1 | 0 | 0 |
 | 2 | 1 | 0 | 0 |
 
-The two singleton clusters have no observed outgoing transitions. The model therefore does not provide a credible three-state representation of recurring sensor behaviour. Reducing the window length increased the number of windows but did not solve the underlying problem: the reference chronology is dominated by one clustered pattern under this summary representation.
+Each singleton cluster has exactly one observed outgoing transition, back to state 0; neither singleton has an observed transition to itself or to the other singleton. The model therefore does not provide a credible three-state representation of recurring sensor behaviour. Reducing the window length increased the number of windows but did not solve the underlying problem: the reference chronology is dominated by one clustered pattern under this summary representation.
 
 ## Controlled synthetic interventions
 
