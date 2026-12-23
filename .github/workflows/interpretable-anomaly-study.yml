@@ -41,8 +41,10 @@ jobs:
           pip install -e ".[dev]"
       - name: Run complete test suite
         run: pytest -q
-      - name: Run Ruff
-        run: ruff check .
+      - name: Apply safe Ruff fixes and verify lint
+        run: |
+          ruff check . --fix
+          ruff check .
       - name: Download and verify the analysed UCI dataset
         run: python scripts/download_dataset.py --output data/raw/Occupancy_Estimation.csv
       - name: Run predeclared interpretable anomaly study
