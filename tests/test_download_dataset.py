@@ -39,6 +39,12 @@ def _stub_download(monkeypatch, data: bytes, expected: bytes = CSV_BYTES):
     return expected_hash, observed_hash
 
 
+def test_expected_checksum_is_the_analysed_release_dataset():
+    assert download_dataset.EXPECTED_DATASET_SHA256 == (
+        "c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c"
+    )
+
+
 def test_matching_digest_writes_csv_and_checksum_sidecar(tmp_path, monkeypatch):
     expected_hash, observed_hash = _stub_download(monkeypatch, CSV_BYTES)
     destination = tmp_path / "Occupancy_Estimation.csv"
