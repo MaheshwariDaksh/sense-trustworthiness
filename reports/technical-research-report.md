@@ -223,7 +223,9 @@ The analyses support three restrained conclusions:
 
 ## 12. Reproducibility and research integrity
 
-The repository contains source code, test suite, scripts, manifests, CSV summaries and figures. The raw UCI file is not included; `scripts/download_dataset.py` retrieves the official file and writes a checksum. The observed dataset checksum is recorded above and in the run manifests. All analyses should be reproduced with the documented package versions and commands in `docs/reproducibility.md`.
+The repository contains source code, tests, scripts, manifests, CSV summaries and figures. The raw UCI file is not included. By default, `scripts/download_dataset.py` verifies the downloaded file against the SHA-256 of the dataset analysed in this study (`c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`) and rejects a mismatch before writing either the CSV or its checksum sidecar. Accepting a reviewed upstream version requires `--allow-dataset-version-change`; `--force` is a separate permission to replace an existing destination and never bypasses the checksum guard.
+
+The original analysis run manifest records Python 3.15.3, NumPy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0 and Matplotlib 3.11.2. It does not capture an exact SciPy version or form a complete dependency lock. The project metadata specifies minimum dependency versions, while CI separately checks the project on Python 3.10, 3.11 and 3.12; that matrix is not a reconstruction of the original analysis environment. Reproduction commands and the limits of the recorded environment are documented in `docs/reproducibility.md`.
 
 AI-assisted coding and review tools were used during project implementation. The author directed the research questions and protocol iterations, ran and checked the experiments, examined the generated evidence, and verified the software test suite. The repository avoids representing the project as entirely hand-coded or as a published peer-reviewed study.
 

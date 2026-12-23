@@ -1,6 +1,6 @@
 # Project Status — Final Exploratory Research Release
 
-**Snapshot date:** 21 December 2026  
+**Snapshot date:** 23 December 2026  
 **Status:** Five connected exploratory investigations completed; further independent data and field validation required.
 
 ## Research question
@@ -27,10 +27,11 @@ How robust are occupancy-estimation models and sensor-stream monitors to missing
 
 ## Verification
 
-- 45 tests passed in the latest Windows run (21 December 2026); exit code 0.
-- Python source, tests and scripts compiled in the research workspace.
+- Historical local verification: 45 tests passed in the Windows research workspace on 21 December 2026 (exit code 0). This count predates the closeout regression tests and is not the current suite count.
+- Pre-closeout GitHub Actions checkpoint: run [#9](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/50795954275), for commit `b263b54a30a1444f53e2650d28b593575fdc8063`, completed successfully on Python 3.10, 3.11 and 3.12; each job completed its pytest and Ruff steps. No per-matrix test count is asserted here.
+- Python source, tests and scripts compiled in the original research workspace.
 - Dataset SHA-256: `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`.
-- Ruff was unavailable in the earlier local verification environment; do not claim lint passed unless separately run.
+- Ruff was not installed in the earlier local Windows environment; the pre-closeout CI run provides the lint evidence for that baseline. The closeout changes require their own CI verification.
 
 ## Limitations
 

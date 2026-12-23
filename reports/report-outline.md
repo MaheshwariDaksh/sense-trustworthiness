@@ -1,5 +1,7 @@
 # Robustness of Room Occupancy Estimation to Simulated Sensor Faults
 
+> **Archived template — superseded.** This early outline is retained for research history and is not the active report. The completed report is [Technical Research Report](technical-research-report.md).
+
 **Author:** Daksh P. Maheshwari  
 **Dataset:** UCI Room Occupancy Estimation (DOI: 10.24432/C5P605)  
 **Status:** Research report template — populate only after running the official dataset.

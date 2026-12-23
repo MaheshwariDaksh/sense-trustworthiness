@@ -146,6 +146,15 @@ pip install -e ".[dev]"
 python scripts\download_dataset.py
 ```
 
+The downloader checks the downloaded CSV against the SHA-256 of the dataset used in this study and rejects a mismatch before writing the CSV or checksum sidecar. `--force` only permits replacing an existing destination; it does not bypass checksum verification. If the upstream UCI file has changed, review the new dataset before opting in with `--allow-dataset-version-change`. When both a changed version and an existing destination are involved, both flags are required:
+
+```powershell
+python scripts\download_dataset.py --allow-dataset-version-change
+python scripts\download_dataset.py --force --allow-dataset-version-change
+```
+
+Accepting a changed dataset does not make the existing experiment results applicable to that version; rerun and review the analyses separately.
+
 ### Re-run the principal studies
 
 ```powershell
@@ -166,7 +175,7 @@ python scripts\run_adaptive_reference_study.py --data data\raw\Occupancy_Estimat
 
 ### Verification
 
-The latest GitHub Actions run passed on **Python 3.10, 3.11 and 3.12**. Each matrix job completed **45 tests passed**, followed by Ruff reporting **“All checks passed!”**. [View the verified CI run](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/50668343624).
+The pre-closeout baseline (commit `b263b54a30a1444f53e2650d28b593575fdc8063`) completed GitHub Actions quality checks on Python 3.10, 3.11 and 3.12, including pytest and Ruff steps. This is a historical baseline, not verification of the checksum-guard changes in this branch. See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for current runs.
 
 ## Researcher's contribution and tooling
 
