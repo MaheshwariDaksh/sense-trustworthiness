@@ -1,6 +1,6 @@
 # Trustworthy Occupancy Sensor Streams: Robustness, Temporal Shift, and Label-Blind Monitoring
 
-**Research report · 21 December 2026**  
+**Research report · initially prepared 21 December 2026; updated 24 December 2026**  
 **Author:** Daksh P. Maheshwari, undergraduate, Singapore University of Technology and Design  
 **Project status:** Exploratory, reproducible single-room case study; not a validated deployment system.
 
@@ -238,6 +238,8 @@ The repository contains source code, tests, scripts, manifests, CSV summaries an
 The original analysis run manifest records Python 3.15.3, NumPy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0 and Matplotlib 3.11.2. It does not capture an exact SciPy version or form a complete dependency lock. The project metadata specifies minimum dependency versions, while CI separately checks the project on Python 3.10, 3.11 and 3.12; that matrix is not a reconstruction of the original analysis environment. Reproduction commands and the limits of the recorded environment are documented in `docs/reproducibility.md`.
 
 A supplementary interpretable, label-blind anomaly study is documented separately in `reports/interpretable-anomaly-study-report.md`, with its protocol in `docs/research/interpretable-anomaly-protocol.md`, fit analysis in `docs/research/rc-trust-research-alignment.md` and regenerated outputs in `results-interpretable-anomaly-v1/`. It compares five unsupervised methods on a shared chronological reference/calibration design and seven synthetic intervention types. Its continuous-score ranking metrics exclude rows with missing or non-finite scores, while the shared binary missingness alert is reported separately. The pairwise global model shows high sensitivity on selected interventions but a substantial alert burden on unverified streams; the three-regime variant reduces alerts while missing much of several interventions. These results are another exploratory single-room analysis, not field false-alarm evidence, physical fault diagnosis, or a reproduction of SYRAN or DEAN.
+
+The finite-state transition diagnostic is documented separately in `reports/state-transition-diagnostic-report.md` with its protocol in `docs/research/state-transition-study-protocol.md` and the retained v1/v2 outputs in `results-state-transition-v1/` and `results-state-transition-v2/`. The v2 reference produced state support counts of 61, 1 and 1, and only 0–1 of 10 selected placements per scenario triggered a candidate alert at onset. This is preserved as a negative exploratory result, not a successful detector or a reproduction of STAD.
 
 AI-assisted coding and review tools were used during project implementation. The author directed the research questions and protocol iterations, ran and checked the experiments, examined the generated evidence, and verified the software test suite. The repository avoids representing the project as entirely hand-coded or as a published peer-reviewed study.
 
