@@ -21,7 +21,7 @@ from sensor_trust.data import SENSOR_FEATURES, load_dataset
 from sensor_trust.drift import derive_recording_block_ids
 from sensor_trust.state_transition import StateTransitionMonitor
 
-WINDOW_SIZE = 60
+WINDOW_SIZE = 15
 SINGLE_SENSOR = "S2_Light"
 LIGHT_GROUP = ("S1_Light", "S2_Light", "S3_Light", "S4_Light")
 SCENARIOS = {
@@ -258,6 +258,7 @@ def run_study(
     transition_counts = monitor.reference_transition_counts_
     manifest = {
         "study_title": "Finite-state transition diagnostics for occupancy sensor streams",
+        "study_version": "2.0.0",
         "dataset_source": "UCI Room Occupancy Estimation, DOI 10.24432/C5P605",
         "dataset_sha256": _sha256(csv_path),
         "rows": int(len(bundle.features)),
@@ -269,6 +270,7 @@ def run_study(
         "timestamp_policy": "Timestamps are used only to form gap-separated chronological blocks.",
         "window_policy": {
             "window_size_rows": WINDOW_SIZE,
+            "window_size_rationale": "15 rows provide more reference windows than a 60-row summary on this short single-room reference chronology.",
             "overlap": False,
             "summary_statistics": ["per-channel median", "per-channel interquartile range"],
             "trailing_partial_window": "discarded",
@@ -349,7 +351,7 @@ def main() -> None:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=Path("results-state-transition-v1"),
+        default=Path("results-state-transition-v2"),
     )
     parser.add_argument("--replicates", type=int, default=10)
     args = parser.parse_args()

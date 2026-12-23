@@ -24,7 +24,7 @@ Relevant paper: Li, B., Gupta, S., & Müller, E. (2024). *State-transition-aware
 
 ## Window and state representation
 
-1. Split each chronological sequence into non-overlapping, complete windows of 60 observations; discard a trailing partial window.
+1. Split each chronological sequence into non-overlapping, complete windows of 15 observations; discard a trailing partial window.
 2. Summarise each sensor channel in each window using its median and interquartile range (IQR). No occupancy target, wall-clock timestamp, or derived occupancy feature is used.
 3. Robustly centre and scale each summary dimension using the combined reference windows only. The scale uses IQR/1.349, falling back to standard deviation and then 1 when necessary.
 4. Fit K-means with at most three clusters (and no more than the number of distinct reference windows), with fixed random seed 42 and 20 initialisations. Cluster IDs are arbitrary statistical labels, not identified physical operating states.
@@ -66,7 +66,7 @@ An episode's outcome can depend on whether a sensor perturbation maps into an al
 - No physical sensor-fault labels or independent ground truth for natural streams.
 - K-means clusters are not verified occupancy states or known engineering operating modes.
 - A centroid-distance threshold does not constitute a statistical concept-drift test. The experiment does not implement STAD's autoencoder latent representations, KS/Anderson–Darling tests, density estimation, model reuse, or online adaptation.
-- The finite-state graph is learned from a small number of reference sequences; transition counts are descriptive and sparse.
+- The finite-state graph is learned from only three reference sequences, and the 15-row window size remains a design choice that should be subjected to a separate window-length sensitivity analysis.
 - Non-overlapping windowing loses within-window order and short-lived events may be diluted in median/IQR summaries.
 - The novelty threshold is calibrated on a single chronological prefix with dependent observations; it is not a field false-alarm guarantee.
 - The transient/persistent distinction is retrospective, not an online detection-latency claim.
@@ -79,7 +79,7 @@ Run the study after installing the project and downloading the checksum-verified
 ```bash
 python run_state_transition_study.py \
   --data data/raw/Occupancy_Estimation.csv \
-  --output-dir results-state-transition-v1 \
+  --output-dir results-state-transition-v2 \
   --replicates 10
 ```
 

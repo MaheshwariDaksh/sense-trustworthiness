@@ -70,6 +70,8 @@ def test_state_transition_study_writes_auditable_label_free_outputs(tmp_path):
     manifest = study.run_study(dataset_path, output_dir, replicates=2)
 
     assert manifest["rows"] == len(frame)
+    assert manifest["window_policy"]["window_size_rows"] == 15
+    assert manifest["split_protocol"]["reference_windows"] == 36
     assert manifest["target_policy"].startswith("Occupancy labels are not provided")
     assert manifest["method"]["adaptation"] == "none; cluster centres and transition counts remain frozen while scoring"
     assert manifest["synthetic_replicates_per_scenario"] == 2

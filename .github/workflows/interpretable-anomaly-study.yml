@@ -66,7 +66,7 @@ jobs:
         run: |
           python run_state_transition_study.py \
             --data data/raw/Occupancy_Estimation.csv \
-            --output-dir results-state-transition-v1 \
+            --output-dir results-state-transition-v2 \
             --replicates 10
 
       - name: Upload reproducible research outputs
