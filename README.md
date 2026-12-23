@@ -23,6 +23,7 @@ Building-monitoring models can fail when sensor streams change. A monitoring sys
 | Can a simple label-blind monitor detect changes? | The global 15-channel monitor was conservative and missed tested light-only shifts; a targeted light-group monitor detected some large upward shifts, with channel- and direction-dependent sensitivity. |
 | Can adaptation hide a change? | At Q95, fixed and conservative guarded monitoring detected **4/4** selected synthetic shifts. An unguarded adaptive reference detected **0/4**, consistent with reference contamination in these scenarios. |
 | Can interpretable unsupervised scores help? | A pairwise-invariant global monitor reached **0.874 F1** on the selected synthetic light step, but flagged **28.2%** of the unverified control candidate and **10.4%** of the natural stream. A three-regime version reduced those observed alert burdens to **6.0%** and **4.0%**, while missing much of several interventions. |
+| Does a finite-state transition pilot add useful state context? | Not yet: the 15-row-window reference clustered into states with support **61, 1 and 1**; only **0–1 of 10** synthetic placements per scenario triggered a candidate alert at onset. |
 
 These are results from one room and a small, pre-specified set of experiments. They do not establish a real-world sensor-fault rate, cross-building generalisation, or operational false-alarm performance.
 
@@ -201,8 +202,9 @@ The work is an independently developed undergraduate research project. It is not
 - **No sustained event detection:** the supplementary anomaly study evaluates pointwise alerts and episode overlap, not a persistent online detector or operational response latency.
 - **Alert burden is not a false-positive rate:** the unmodified block-5 suffix is not verified healthy and block 6 has unknown fault status.
 - **Limited unsupervised comparison:** robust z-score, Isolation Forest, PCA reconstruction and two pairwise-invariant variants are compared on one room, not a multi-dataset benchmark.
+- **Unsuccessful finite-state pilot:** the reference-only K-means representation produced support counts of 61, 1 and 1; most selected synthetic shifts were not flagged at onset. This is retained as a negative exploratory result, not a validated monitor.
 
-The most valuable next work is evaluation on multiple independent rooms or buildings, controlled physical sensor-drift experiments, verified healthy control periods, and pre-registered monitoring thresholds with uncertainty-aware false-alarm analysis.
+The finite-state pilot further shows that this dataset does not provide enough supported reference states for a credible three-state model under the tested median/IQR representation. The most valuable next work is not to tune this pilot harder on the same room, but to obtain independent rooms/buildings and verified healthy/fault-labelled periods, then test richer state representations and explicit drift tests with predeclared false-alarm and delay criteria.
 
 ## Project navigation
 
@@ -210,6 +212,10 @@ The most valuable next work is evaluation on multiple independent rooms or build
 - [Supervisor-facing research brief](docs/application/supervisor-brief.md) — concise summary of the project and a possible internship direction.
 - [Full technical research report](reports/technical-research-report.md)
 - [Interpretable anomaly study report](reports/interpretable-anomaly-study-report.md)
+- [Finite-state transition diagnostic pilot report](reports/state-transition-diagnostic-report.md)
+- [Finite-state transition study protocol](docs/research/state-transition-study-protocol.md)
+- [Finite-state transition outputs — v1 pilot](results-state-transition-v1/)
+- [Finite-state transition outputs — v2 revised pilot](results-state-transition-v2/)
 - [Interpretable anomaly protocol](docs/research/interpretable-anomaly-protocol.md)
 - [RC Trust research alignment](docs/research/rc-trust-research-alignment.md)
 - [Interpretable anomaly result files](results-interpretable-anomaly-v1/)

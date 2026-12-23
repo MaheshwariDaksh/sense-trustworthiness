@@ -10,6 +10,8 @@ This project examines how occupancy-estimation models and simple sensor-stream m
 
 A separate supplementary study now extends the project with an interpretable, label-blind unsupervised anomaly comparison; it is documented independently in [Interpretable Anomaly Study Report](interpretable-anomaly-study-report.md) so its methods and evidence are not conflated with the five core investigations summarized here.
 
+A further, deliberately modest finite-state transition pilot tested whether the short reference chronology supports recurring sensor states and observed state edges. It did not: even with 15-observation windows, the three fitted clusters had support counts 61, 1 and 1, and only 0–1 of 10 synthetic placements per scenario triggered a candidate alert at onset. The negative result and full protocol are documented separately in [Finite-State Transition Diagnostic Report](state-transition-diagnostic-report.md); this is not a reproduction of the group’s STAD method.
+
 The strongest finding is a large temporal generalisation gap for the highest occupancy class. On the later chronological block, the class-3 recall was 3.48% for Logistic Regression, 1.00% for Random Forest, and 3.98% for a missingness-augmented Logistic Regression model. The majority-class baseline still achieved 85.62% accuracy, illustrating why accuracy alone is misleading under the dataset's class imbalance. The class-3 sensor distributions in the later block differed sharply from training, especially in the light channels and CO₂. This is evidence of a distribution shift, but not evidence that a sensor physically failed: legitimate environmental change, sensor calibration, acquisition differences, and label timing remain possible explanations.
 
 A deliberately outcome-conditioned validation experiment then showed that a simultaneous 2-training-standard-deviation downward perturbation to three light channels reduced class-3 recall from 100.0% to 78.5% for Logistic Regression, from 79.2% to 24.4% for Random Forest, and from 99.2% to 76.4% for the missingness-augmented model. This is a sensitivity diagnostic aligned to the validation class-3 interval, not a prospective fault-detection test.
@@ -212,6 +214,12 @@ The analyses support three restrained conclusions:
 - **Monitor calibration.** Rolling windows overlap. Empirical quantiles and two-window persistence do not constitute formal false-alarm control.
 - **Fault attribution.** Marginal feature shifts cannot distinguish sensor failure from legitimate environmental change, calibration differences, or data collection changes.
 - **Model scope.** Logistic Regression and Random Forest are baselines, not an exhaustive or optimized comparison.
+
+## 10.1 Supplementary finite-state transition pilot
+
+A supplementary pilot explored a reference-only finite-state summary motivated by state-transition-aware anomaly detection. Using 15-row windows, per-channel medians/IQRs and K-means, the reference blocks produced 63 windows, but the three cluster support counts were 61, 1 and 1. The transition graph was dominated by the self-transition of the largest cluster; the two singleton states had no observed outgoing transitions. Across four synthetic intervention families, only 0–1 of 10 placements per family generated a candidate alert at onset. The model therefore does not provide a credible multi-state representation on this dataset. The earlier 60-row pilot, with 15 reference windows and support 13/1/1, is retained as a separate v1 output. The v2 window-length change was a post-pilot exploratory adjustment, not a confirmatory analysis. See the [separate pilot report](state-transition-diagnostic-report.md), [protocol](../docs/research/state-transition-study-protocol.md) and saved [v1](../results-state-transition-v1/) / [v2](../results-state-transition-v2/) outputs.
+
+This finding supports a data-sufficiency conclusion, not a general conclusion that finite-state or state-transition-aware monitoring cannot work. The single-room reference chronology and chosen median/IQR representation are inadequate for a meaningful state graph. More independent rooms, richer representation and explicit statistical drift tests are needed.
 
 ## 11. Next research steps
 
