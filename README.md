@@ -25,7 +25,7 @@ Building-monitoring models can fail when sensor streams change. A monitoring sys
 | Can interpretable unsupervised scores help? | A pairwise-invariant global monitor reached **0.874 F1** on the selected synthetic light step, but flagged **28.2%** of the unverified control candidate and **10.4%** of the natural stream. A three-regime version reduced those observed alert burdens to **6.0%** and **4.0%**, while missing much of several interventions. |
 | Does a finite-state transition pilot add useful state context? | Not yet: the 15-row-window reference clustered into states with support **61, 1 and 1**; only **0–1 of 10** synthetic placements per scenario triggered a candidate alert at onset. |
 
-These are results from one room and a small, pre-specified set of experiments. They do not establish a real-world sensor-fault rate, cross-building generalisation, or operational false-alarm performance.
+These results come from one room and a limited set of controlled experiments. The finite-state pilot’s 15-row window choice was made after reviewing its lower-resolution v1 run, so that component is explicitly exploratory. The project does not establish a real-world sensor-fault rate, cross-building generalisation, or operational false-alarm performance.
 
 ## Research workflow
 
