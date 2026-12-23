@@ -1,0 +1,7 @@
+stream,decision,windows,candidate_windows,novelty_windows,median_state_distance
+block5_control_candidate,in_state,41,0,0,5.920581760843971
+block5_control_candidate,known_state_transition,5,0,0,6.342186333305163
+block5_control_candidate,transient_excursion_candidate,2,2,2,108.38046459369775
+block6_natural_stream,in_state,125,0,0,8.8379881775845
+block6_natural_stream,known_state_transition,1,0,0,6.488567386891208
+block6_natural_stream,transient_excursion_candidate,1,1,1,193.0345735036044
