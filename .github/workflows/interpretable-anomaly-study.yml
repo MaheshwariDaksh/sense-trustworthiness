@@ -8,6 +8,9 @@ on:
       - ".github/workflows/interpretable-anomaly-study.yml"
       - "tooling/research-extension.zip"
       - "scripts/download_dataset.py"
+      - "run_interpretable_anomaly_study.py"
+      - "tests/test_interpretable_anomaly_study.py"
+      - "src/sensor_trust/**"
       - "pyproject.toml"
   workflow_dispatch:
 
