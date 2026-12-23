@@ -1,5 +1,13 @@
 {
   "study_title": "Interpretable anomaly detection in multivariate occupancy sensor streams",
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit_learn": "1.10.0",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2"
+  },
   "dataset_source": "UCI Room Occupancy Estimation, DOI 10.24432/C5P605",
   "dataset_sha256": "c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c",
   "rows": 10129,
@@ -51,6 +59,33 @@
     0.95,
     0.99
   ],
+  "method_settings": {
+    "robust_z": {
+      "score": "maximum absolute robust z-score"
+    },
+    "isolation_forest": {
+      "n_estimators": 300,
+      "random_state": 42
+    },
+    "pca_reconstruction": {
+      "retained_variance": 0.9
+    },
+    "pairwise_invariant_global": {
+      "min_abs_spearman": 0.35,
+      "max_invariants": 32,
+      "max_pairs_per_feature": 4,
+      "regimes": 1
+    },
+    "pairwise_invariant_regime3": {
+      "min_abs_spearman": 0.35,
+      "max_invariants": 32,
+      "max_pairs_per_feature": 4,
+      "regimes": 3,
+      "min_regime_rows": 80,
+      "min_calibration_rows": 25
+    }
+  },
+  "missingness_policy": "A shared detector-agnostic binary rule flags any row with at least one missing sensor cell. This rule is kept separate from each method's native continuous anomaly score. Continuous ranking metrics exclude rows with missing sensor inputs or non-finite native scores; binary precision, recall and F1 include the shared missingness alert. The burst-dropout scenario therefore evaluates the common missingness rule rather than discriminating among the five underlying continuous anomaly scorers.",
   "synthetic_scenarios": [
     "light_step",
     "light_ramp",
