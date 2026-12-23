@@ -84,6 +84,10 @@ jobs:
 
           if ! git diff --cached --quiet; then
             git commit -m "research: refresh interpretable anomaly results"
+            # Other documentation commits may land while the benchmark runs.
+            # Rebase the generated-results commit so publishing remains a fast-forward.
+            git fetch origin "$branch"
+            git rebase "origin/$branch"
             git push origin "HEAD:refs/heads/$branch"
           else
             echo "The regenerated research outputs are unchanged."
