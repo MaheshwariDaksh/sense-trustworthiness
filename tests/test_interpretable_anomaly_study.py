@@ -152,6 +152,16 @@ def test_end_to_end_study_writes_auditable_outputs_without_detector_labels(tmp_p
     assert set(threshold["threshold_quantile"]) == {0.90, 0.95, 0.99}
     assert threshold["method"].nunique() == 5
 
+    calibration = pd.read_csv(output / "calibration_diagnostics.csv")
+    regime_rows = calibration[calibration["method"] == "pairwise_invariant_regime3"]
+    assert not regime_rows.empty
+    assert regime_rows["calibration_rows_in_regime"].sum() == 420
+    assert (
+        regime_rows["calibration_scoreable_rows_in_regime"]
+        <= regime_rows["calibration_rows_in_regime"]
+    ).all()
+    assert "shared detector-agnostic row-level rule" in manifest["missingness_policy"]
+
     explanations = pd.read_csv(output / "incident_explanation_example.csv")
     assert not explanations.empty
     assert {"equation", "observed_feature_y", "expected_feature_y", "standardized_residual"}.issubset(explanations.columns)
