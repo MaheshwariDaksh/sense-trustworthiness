@@ -32,8 +32,8 @@ How robust are occupancy-estimation models and sensor-stream monitors to missing
 
 ## Verification
 
-- Closeout quality matrix: **72 tests passed** on each of Python 3.10, 3.11 and 3.12, with Ruff reporting “All checks passed!” in each job. The current PR head has its own successful push and pull-request workflow runs.
-- Full-data supplementary benchmark: [run #15](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51403707157) completed successfully, including the complete test suite, Ruff, checksum-verified dataset download, 10-replicate analysis and result publication.
+- Final PR-head and post-merge main quality matrices: **72 tests passed** on each of Python 3.10, 3.11 and 3.12, with Ruff reporting “All checks passed!” in each job. The merged default branch was verified in [main run #74](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51406677008).
+- Full-data supplementary benchmark: [run #16](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51406050384) completed successfully, including the complete test suite, Ruff, checksum-verified dataset download, 10-replicate analysis and result publication.
 - Analysed dataset SHA-256: `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`.
 - Supplementary benchmark runtime: Python 3.12.16, NumPy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, SciPy 1.18.1 and Matplotlib 3.11.2. This is the captured environment for that run, not a lockfile for the historical experiments.
 

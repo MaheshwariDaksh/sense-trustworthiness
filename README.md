@@ -181,7 +181,7 @@ python run_interpretable_anomaly_study.py --data data\raw\Occupancy_Estimation.c
 
 ### Verification
 
-The research branch quality matrix passed **72 tests on each of Python 3.10, 3.11 and 3.12**, with Ruff clean in every job. The full-data interpretable-anomaly benchmark also completed successfully: [benchmark run #15](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51403707157) verified the pinned UCI dataset, ran the 10-replicate study, and published its result files. See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for the latest PR and branch runs.
+The final pull-request matrix and post-merge main-branch quality run each passed **72 tests on Python 3.10, 3.11 and 3.12**, with Ruff clean in every job. See [post-merge main run #74](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51406677008). The full-data interpretable-anomaly benchmark also completed successfully: [benchmark run #16](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51406050384) verified the pinned UCI dataset, ran the 10-replicate study, and published its result files. See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for subsequent runs.
 
 ## Researcher's contribution and tooling
 

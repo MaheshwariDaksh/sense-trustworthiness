@@ -189,7 +189,7 @@ The repository includes experiment scripts, automated tests, protocols, saved ou
 - [Reproducibility guide](reproducibility.md)
 - [Project abstract](application/project-abstract.md)
 
-The quality matrix passed **72 tests** on each of Python 3.10, 3.11 and 3.12, with Ruff clean in each job. The full-data supplementary anomaly benchmark also completed successfully in [GitHub Actions run #15](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51403707157). See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for current branch and pull-request runs.
+The final pull-request and post-merge main quality matrices each passed **72 tests** on Python 3.10, 3.11 and 3.12, with Ruff clean in each job. See [post-merge main run #74](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51406677008). The full-data supplementary anomaly benchmark also completed successfully in [run #16](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51406050384). See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for current runs.
 
 ## 11. Investigation E — interpretable, label-blind anomaly scoring
 
