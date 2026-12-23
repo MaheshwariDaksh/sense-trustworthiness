@@ -36,8 +36,13 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - name: Extract the reviewed research implementation
-        run: python -m zipfile -e tooling/research-extension.zip .
+      - name: Extract the reviewed research implementation when the source bundle is present
+        run: |
+          if [ -f tooling/research-extension.zip ]; then
+            python -m zipfile -e tooling/research-extension.zip .
+          else
+            echo "Source bundle already published; using version-controlled implementation."
+          fi
       - name: Install project and development dependencies
         run: |
           python -m pip install --upgrade pip
