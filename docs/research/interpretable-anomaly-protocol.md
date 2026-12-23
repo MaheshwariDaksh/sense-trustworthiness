@@ -28,7 +28,9 @@ The pairwise approach is an independent lightweight baseline, not a SYRAN or DEA
 
 ### Shared missingness policy
 
-For matched scoring, all five methods receive the same detector-agnostic rule: a row with any missing sensor cell is flagged. The shared rule is applied after each method's score calculation and reflected in the common score field. Consequently, the burst-dropout scenario primarily evaluates this common missingness policy; it must not be presented as evidence that the pairwise invariant method outperforms the other anomaly scorers on missingness.
+All five methods receive the same detector-agnostic **binary** rule: a row with at least one missing sensor cell is flagged. This rule is reported separately from each method's native continuous anomaly score; it does not alter, inflate or replace that score.
+
+Continuous ranking metrics (ROC-AUC and average precision) are calculated only over rows with complete sensor inputs and finite native scores. The scoreable-row count and coverage are reported. Binary precision, recall and F1 use the combined alert decision (method-specific score alert OR the shared missingness alert). When a burst-dropout episode removes all positive rows from the continuous-score subset, its continuous ranking metrics are undefined; the binary missingness policy is assessed separately. The burst-dropout result must not be presented as evidence that any underlying continuous anomaly scorer outperforms another on missingness.
 
 ## Calibration and threshold sensitivity
 
@@ -54,11 +56,13 @@ The positive interval means the rows directly modified by the synthetic interven
 
 ## Metrics and uncertainty summaries
 
-For each method, scenario and replicate report ROC-AUC, average precision, row-level precision, recall and F1, alert rate, pre-onset alert rate, whether an alert intersects the intervention interval, and detection delay from the first positive row. For each method/scenario report median, 25th percentile and 75th percentile across intervention placements.
+For each method, scenario and replicate report continuous-score ROC-AUC and average precision over scoreable rows; binary row-level precision, recall and F1; total, score-only and missingness-only alert rates; pre-onset alert rates; score coverage; whether any alert intersects the intervention interval; and the first alert-overlap delay from the first positive row. For each method/scenario report medians and 25th/75th percentiles across intervention placements.
+
+The summary field **episode overlap rate** means only that at least one alert row overlaps the injected interval in a replicate. It is not a sustained-detection rate, recall, or proof of an operational detector recognizing a fault. The first overlap delay is the elapsed row offset (converted using the dataset's median observation interval); it is not a measured end-to-end wall-clock response time. This experiment has no persistence rule or online notification path.
 
 These repeated placements quantify sensitivity to the selected placements and seeds on one fixed stream. They are not independent datasets, buildings, or a basis for population-level confidence intervals.
 
-For the unmodified block-5 suffix and natural block 6, report the number/rate of alert rows, missingness, score distribution and ground-truth status. Do not label these rates as false positives.
+For the unmodified block-5 suffix and natural block 6, report total alerts, score-only alerts, missingness-only alerts, alert rates, score coverage, missingness, score distributions and ground-truth status. Do not label these rates as false positives.
 
 ## Explanation artefacts
 
