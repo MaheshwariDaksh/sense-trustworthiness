@@ -28,7 +28,7 @@ How robust are occupancy-estimation models and sensor-stream monitors to missing
 ## Verification
 
 - Historical local verification: 45 tests passed in the Windows research workspace on 21 December 2026 (exit code 0). This count predates the closeout regression tests and is not the current suite count.
-- Closeout CI verification: run [#17](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51339146984), for commit `479aa436c5e4d70485c37a1809e585da48b7056a`, completed successfully on Python 3.10, 3.11 and 3.12. Each job reported **52 tests passed** and Ruff **“All checks passed!”**.
+- Closeout CI verification: run [#19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51339754718), for commit `fe42298fef56caaa8a634a0af722b4f47d7931b2`, completed successfully on Python 3.10, 3.11 and 3.12. Each job reported **53 tests passed** and Ruff **“All checks passed!”**.
 - Python source, tests and scripts compiled in the original research workspace.
 - Dataset SHA-256: `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`.
 - Ruff was not installed in the earlier local Windows environment; the pre-closeout CI run provides the lint evidence for that baseline. The closeout changes require their own CI verification.

@@ -175,7 +175,7 @@ python scripts\run_adaptive_reference_study.py --data data\raw\Occupancy_Estimat
 
 ### Verification
 
-Closeout verification was completed in [GitHub Actions run #17](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51339146984) for commit `479aa436c5e4d70485c37a1809e585da48b7056a`: all jobs passed on Python 3.10, 3.11 and 3.12, with **52 tests passed in each job** and Ruff reporting **“All checks passed!”**.
+Closeout verification was completed in [GitHub Actions run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51339754718) for commit `fe42298fef56caaa8a634a0af722b4f47d7931b2`: all jobs passed on Python 3.10, 3.11 and 3.12, with **53 tests passed in each job** and Ruff reporting **“All checks passed!”**.
 
 ## Researcher's contribution and tooling
 
