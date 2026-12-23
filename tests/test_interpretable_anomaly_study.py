@@ -168,3 +168,106 @@ def test_end_to_end_study_writes_auditable_outputs_without_detector_labels(tmp_p
     assert (output / "learned_invariant_library.csv").exists()
     assert (output / "calibration_diagnostics.csv").exists()
     assert (output / "average_precision_heatmap.png").exists()
+
+
+def test_shared_missingness_rule_does_not_rewrite_continuous_detector_scores():
+    class FixedDetector:
+        def score_samples(self, frame):
+            return pd.DataFrame(
+                {
+                    "anomaly_score": [1.0, np.nan, 3.0],
+                    "threshold": [2.0, 2.0, 2.0],
+                    "score_alert": [False, False, True],
+                },
+                index=frame.index,
+            )
+
+    frame = pd.DataFrame({"sensor_a": [10.0, np.nan, 30.0]})
+
+    scored = study._score(FixedDetector(), frame)
+
+    assert scored["anomaly_score"].iloc[0] == 1.0
+    assert np.isnan(scored["anomaly_score"].iloc[1])
+    assert scored["anomaly_score"].iloc[2] == 3.0
+    assert scored["score_alert"].tolist() == [False, False, True]
+    assert scored["missingness_alert"].tolist() == [False, True, False]
+    assert scored["is_anomaly"].tolist() == [False, True, True]
+
+
+def test_missing_rows_are_excluded_from_continuous_score_ranking_metrics():
+    truth = np.array([False, True, True, False], dtype=bool)
+    scored = pd.DataFrame(
+        {
+            "anomaly_score": [0.1, np.nan, np.nan, 0.8],
+            "threshold": [0.5, 0.5, 0.5, 0.5],
+            "score_alert": [False, False, False, True],
+            "missingness_alert": [False, True, True, False],
+            "is_anomaly": [False, True, True, True],
+        }
+    )
+
+    result = study._episode_metrics(
+        method="fixture",
+        scenario="burst_dropout",
+        replicate=1,
+        seed=17,
+        affected=["sensor_a"],
+        onset=1,
+        truth=truth,
+        scored=scored,
+        interval_seconds=30.0,
+    )
+
+    assert np.isnan(result["roc_auc"])
+    assert np.isnan(result["average_precision"])
+    assert result["scoreable_rows"] == 2
+    assert result["score_coverage_rate"] == 0.5
+    assert result["missingness_alert_rate"] == 0.5
+    assert result["any_alert_intersects_intervention"] is True
+    assert result["first_alert_delay_seconds"] == 0.0
+
+
+def test_episode_summary_calls_any_overlap_a_hit_and_reports_alert_burden():
+    episodes = pd.DataFrame(
+        [
+            {
+                "method": "fixture",
+                "scenario": "light_step",
+                "any_alert_intersects_intervention": True,
+                "roc_auc": 0.8,
+                "average_precision": 0.7,
+                "precision": 0.8,
+                "recall": 0.6,
+                "f1": 0.6857,
+                "alert_rate": 0.25,
+                "pre_onset_alert_rate": 0.05,
+                "missingness_alert_rate": 0.0,
+                "score_coverage_rate": 1.0,
+                "first_alert_delay_seconds": 30.0,
+            },
+            {
+                "method": "fixture",
+                "scenario": "light_step",
+                "any_alert_intersects_intervention": False,
+                "roc_auc": 0.7,
+                "average_precision": 0.6,
+                "precision": 0.7,
+                "recall": 0.4,
+                "f1": 0.5091,
+                "alert_rate": 0.15,
+                "pre_onset_alert_rate": 0.10,
+                "missingness_alert_rate": 0.0,
+                "score_coverage_rate": 1.0,
+                "first_alert_delay_seconds": np.nan,
+            },
+        ]
+    )
+
+    summary = study._summarise_episodes(episodes).iloc[0]
+
+    assert summary["episode_hit_rate"] == 0.5
+    assert "detection_rate" not in summary.index
+    assert summary["alert_rate_median"] == 0.2
+    assert summary["pre_onset_alert_rate_median"] == 0.075
+    assert summary["score_coverage_rate_median"] == 1.0
+    assert summary["first_alert_delay_seconds_median"] == 30.0
