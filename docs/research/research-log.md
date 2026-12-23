@@ -136,4 +136,4 @@ Record the actual dataset audit and first clean-baseline results only after the 
 - Calibration windows overlap and are dependent; empirical quantiles do not provide formal statistical false-alarm control.
 - Only one room/dataset and four synthetic perturbations are studied. The synthetic stream is not a labelled field fault benchmark.
 - Final artifacts: `results-adaptive-reference-v2/`, protocol `adaptive-reference-protocol.md`, report `reports/adaptive-reference-report.md`; dataset SHA-256 matches `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`.
-- Verification: 45 tests passed; source/test/script compilation passed; Ruff unavailable locally.
+- Historical verification snapshot for this 21 December 2026 log entry: 45 tests passed and source/test/script compilation passed. Ruff was not installed in the local research environment at that checkpoint; the later pre-closeout CI baseline separately completed Ruff on Python 3.10, 3.11 and 3.12. This is not the test count or verification status for the closeout revision.
