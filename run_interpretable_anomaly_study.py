@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import platform
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +20,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import scipy
+import sklearn
 from sklearn.metrics import (
     average_precision_score,
     f1_score,
@@ -181,26 +184,38 @@ def _make_episode(
 
 
 def _score(detector: Any, stream: pd.DataFrame) -> pd.DataFrame:
+    """Keep continuous scores native; apply shared missingness as a separate alert."""
     result = detector.score_samples(stream)
-    # Make explicit missingness scores comparable across all methods. The model
-    # threshold is learned from a calibration stream without missing sensor cells.
     if "threshold" in result.columns:
         threshold = np.asarray(result["threshold"], dtype=float)
     else:
         threshold = np.full(len(result), float(detector.threshold_))
+
+    # Do not overwrite or inflate continuous scores for rows with missing inputs.
+    # Ranking metrics are computed only on rows with complete, finite scores.
     score = pd.to_numeric(result["anomaly_score"], errors="coerce").to_numpy(dtype=float)
-    score = np.nan_to_num(score, nan=0.0, posinf=np.finfo(float).max / 10.0)
-    missing = stream.isna().any(axis=1).to_numpy()
-    score[missing] = np.maximum(score[missing], threshold[missing] + 1.0)
-    is_anomaly = score > threshold
-    output = pd.DataFrame({
-        "anomaly_score": score,
-        "threshold": threshold,
-        "is_anomaly": is_anomaly,
-    }, index=stream.index)
+    if "score_alert" in result.columns:
+        score_alert = result["score_alert"].to_numpy(dtype=bool)
+    elif "invariant_alert" in result.columns:
+        score_alert = result["invariant_alert"].to_numpy(dtype=bool)
+    else:
+        score_alert = np.isfinite(score) & (score > threshold)
+
+    # One detector-agnostic binary policy is shared by all five methods. Its
+    # contribution is reported separately from the detector's native score.
+    missing_alert = stream.isna().any(axis=1).to_numpy(dtype=bool)
+    output = pd.DataFrame(
+        {
+            "anomaly_score": score,
+            "threshold": threshold,
+            "score_alert": score_alert,
+            "missingness_alert": missing_alert,
+            "is_anomaly": score_alert | missing_alert,
+        },
+        index=stream.index,
+    )
     for column in (
         "regime_id",
-        "missingness_alert",
         "invariant_alert",
         "alert_reason",
         "top_invariant_id",
@@ -226,12 +241,34 @@ def _episode_metrics(
     y_true = truth.astype(int)
     scores = scored["anomaly_score"].to_numpy(dtype=float)
     alerts = scored["is_anomaly"].to_numpy(dtype=bool)
-    auc = float(roc_auc_score(y_true, scores)) if len(np.unique(y_true)) == 2 else float("nan")
-    ap = float(average_precision_score(y_true, scores)) if len(np.unique(y_true)) == 2 else float("nan")
-    first_positive = int(np.flatnonzero(truth)[0])
-    detected_positions = np.flatnonzero(alerts & truth)
-    detected = bool(detected_positions.size)
-    delay_rows = int(detected_positions[0] - first_positive) if detected else None
+    score_alerts = scored["score_alert"].to_numpy(dtype=bool)
+    missing_alerts = scored["missingness_alert"].to_numpy(dtype=bool)
+
+    # Continuous ranking metrics use complete, finite-score rows only. Missing
+    # rows are evaluated by the separate shared binary missingness policy.
+    scoreable = np.isfinite(scores) & ~missing_alerts
+    scoreable_truth = y_true[scoreable]
+    scoreable_scores = scores[scoreable]
+    has_both_classes = len(np.unique(scoreable_truth)) == 2
+    auc = (
+        float(roc_auc_score(scoreable_truth, scoreable_scores))
+        if has_both_classes
+        else float("nan")
+    )
+    ap = (
+        float(average_precision_score(scoreable_truth, scoreable_scores))
+        if has_both_classes
+        else float("nan")
+    )
+
+    positive_positions = np.flatnonzero(truth)
+    if positive_positions.size == 0:
+        raise ValueError("An intervention episode must contain at least one positive row")
+    first_positive = int(positive_positions[0])
+    overlap_positions = np.flatnonzero(alerts & truth)
+    hit = bool(overlap_positions.size)
+    delay_rows = int(overlap_positions[0] - first_positive) if hit else None
+
     return {
         "method": method,
         "scenario": scenario,
@@ -240,16 +277,28 @@ def _episode_metrics(
         "affected_channels": ",".join(affected),
         "onset_position": int(onset),
         "fault_positive_rows": int(truth.sum()),
+        "scoreable_rows": int(scoreable.sum()),
+        "score_coverage_rate": float(scoreable.mean()),
         "roc_auc": auc,
         "average_precision": ap,
         "precision": float(precision_score(y_true, alerts, zero_division=0)),
         "recall": float(recall_score(y_true, alerts, zero_division=0)),
         "f1": float(f1_score(y_true, alerts, zero_division=0)),
         "alert_rate": float(alerts.mean()),
+        "score_alert_rate": float(score_alerts.mean()),
+        "missingness_alert_rate": float(missing_alerts.mean()),
         "pre_onset_alert_rate": float(alerts[:first_positive].mean()) if first_positive else 0.0,
-        "detected_after_onset": detected,
-        "detection_delay_rows": delay_rows,
-        "detection_delay_seconds": (float(delay_rows) * interval_seconds if delay_rows is not None else None),
+        "pre_onset_score_alert_rate": (
+            float(score_alerts[:first_positive].mean()) if first_positive else 0.0
+        ),
+        "pre_onset_missingness_alert_rate": (
+            float(missing_alerts[:first_positive].mean()) if first_positive else 0.0
+        ),
+        "any_alert_intersects_intervention": hit,
+        "first_alert_delay_rows": delay_rows,
+        "first_alert_delay_seconds": (
+            float(delay_rows) * interval_seconds if delay_rows is not None else None
+        ),
     }
 
 
@@ -260,9 +309,25 @@ def _summarise_episodes(episodes: pd.DataFrame) -> pd.DataFrame:
             "method": method,
             "scenario": scenario,
             "replicates": int(len(group)),
-            "detection_rate": float(group["detected_after_onset"].mean()),
+            # An episode hit only means at least one alert overlaps the injected
+            # interval. It is not a sustained-detection rate or a recall measure.
+            "episode_hit_rate": float(group["any_alert_intersects_intervention"].mean()),
         }
-        for metric in ("roc_auc", "average_precision", "precision", "recall", "f1", "detection_delay_seconds"):
+        for metric in (
+            "roc_auc",
+            "average_precision",
+            "precision",
+            "recall",
+            "f1",
+            "alert_rate",
+            "score_alert_rate",
+            "missingness_alert_rate",
+            "pre_onset_alert_rate",
+            "pre_onset_score_alert_rate",
+            "pre_onset_missingness_alert_rate",
+            "score_coverage_rate",
+            "first_alert_delay_seconds",
+        ):
             values = pd.to_numeric(group[metric], errors="coerce").dropna()
             row[f"{metric}_median"] = float(values.median()) if not values.empty else None
             row[f"{metric}_q25"] = float(values.quantile(0.25)) if not values.empty else None
@@ -287,7 +352,11 @@ def _normal_stream_summary(detectors: dict[str, Any], streams: dict[str, pd.Data
                 "rows": int(len(stream)),
                 "observed_missing_cells": int(stream.isna().sum().sum()),
                 "alert_rows": int(scored["is_anomaly"].sum()),
+                "score_alert_rows": int(scored["score_alert"].sum()),
+                "missingness_alert_rows": int(scored["missingness_alert"].sum()),
                 "alert_rate": float(scored["is_anomaly"].mean()),
+                "score_alert_rate": float(scored["score_alert"].mean()),
+                "missingness_alert_rate": float(scored["missingness_alert"].mean()),
                 "median_score": float(scored["anomaly_score"].median()),
                 "p95_score": float(scored["anomaly_score"].quantile(0.95)),
                 "maximum_score": float(scored["anomaly_score"].max()),
@@ -475,9 +544,22 @@ def run_study(
         row: dict[str, Any] = {
             "method": method, "threshold_quantile": float(quantile),
             "replicates": int(len(group)),
-            "detection_rate": float(group["detected_after_onset"].mean()),
+            "episode_hit_rate": float(group["any_alert_intersects_intervention"].mean()),
         }
-        for metric in ("average_precision", "precision", "recall", "f1", "pre_onset_alert_rate", "detection_delay_seconds"):
+        for metric in (
+            "average_precision",
+            "precision",
+            "recall",
+            "f1",
+            "alert_rate",
+            "score_alert_rate",
+            "missingness_alert_rate",
+            "pre_onset_alert_rate",
+            "pre_onset_score_alert_rate",
+            "pre_onset_missingness_alert_rate",
+            "score_coverage_rate",
+            "first_alert_delay_seconds",
+        ):
             values = pd.to_numeric(group[metric], errors="coerce").dropna()
             row[f"{metric}_median"] = float(values.median()) if not values.empty else None
             row[f"{metric}_q25"] = float(values.quantile(0.25)) if not values.empty else None
@@ -522,6 +604,14 @@ def run_study(
 
     audit = {
         "study_title": "Interpretable anomaly detection in multivariate occupancy sensor streams",
+        "environment": {
+            "python": platform.python_version(),
+            "numpy": np.__version__,
+            "pandas": pd.__version__,
+            "scikit_learn": sklearn.__version__,
+            "scipy": scipy.__version__,
+            "matplotlib": matplotlib.__version__,
+        },
         "dataset_source": "UCI Room Occupancy Estimation, DOI 10.24432/C5P605",
         "dataset_sha256": _sha256(data_path),
         "rows": int(len(bundle.features)),
@@ -558,11 +648,13 @@ def run_study(
             },
         },
         "missingness_policy": (
-            "A shared detector-agnostic row-level rule flags any row with at least one "
-            "missing sensor cell. The common rule is also reflected in the score column "
-            "for matched episode metrics; therefore burst-dropout results assess the "
-            "shared missingness rule and are not a discriminating comparison of the "
-            "five underlying anomaly scorers."
+            "A shared detector-agnostic binary rule flags any row with at least one "
+            "missing sensor cell. This rule is kept separate from each method's native "
+            "continuous anomaly score. Continuous ranking metrics exclude rows with "
+            "missing sensor inputs or non-finite native scores; binary precision, recall "
+            "and F1 include the shared missingness alert. The burst-dropout scenario "
+            "therefore evaluates the common missingness rule rather than discriminating "
+            "among the five underlying continuous anomaly scorers."
         ),
         "synthetic_scenarios": list(SCENARIOS),
         "synthetic_replicates_per_scenario": int(replicates),
