@@ -143,10 +143,36 @@ def test_end_to_end_study_writes_auditable_outputs_without_detector_labels(tmp_p
     assert manifest["synthetic_replicates_per_scenario"] == 2
     assert "Room_Occupancy_Count" not in manifest["sensor_features"]
     assert manifest["target_policy"].startswith("Occupancy labels are never passed")
+    assert {
+        "python",
+        "numpy",
+        "pandas",
+        "scikit_learn",
+        "scipy",
+        "matplotlib",
+    }.issubset(manifest["environment"])
+    assert "Continuous ranking metrics exclude rows" in manifest["missingness_policy"]
 
     episodes = pd.read_csv(output / "synthetic_episode_metrics.csv")
     assert len(episodes) == 5 * len(study.SCENARIOS) * 2
     assert set(episodes["method"]) == set(manifest["methods"])
+    assert "any_alert_intersects_intervention" in episodes.columns
+    assert "score_alert_rate" in episodes.columns
+    assert "missingness_alert_rate" in episodes.columns
+    assert "detected_after_onset" not in episodes.columns
+
+    summary = pd.read_csv(output / "synthetic_method_summary.csv")
+    assert "episode_hit_rate" in summary.columns
+    assert "detection_rate" not in summary.columns
+    assert "alert_rate_median" in summary.columns
+    assert "pre_onset_alert_rate_median" in summary.columns
+
+    threshold_summary = pd.read_csv(output / "threshold_sensitivity_summary.csv")
+    assert "episode_hit_rate" in threshold_summary.columns
+    assert "alert_rate_median" in threshold_summary.columns
+
+    natural_summary = pd.read_csv(output / "natural_stream_alert_summary.csv")
+    assert {"score_alert_rows", "missingness_alert_rows"}.issubset(natural_summary.columns)
 
     threshold = pd.read_csv(output / "threshold_sensitivity.csv")
     assert set(threshold["threshold_quantile"]) == {0.90, 0.95, 0.99}
@@ -240,8 +266,11 @@ def test_episode_summary_calls_any_overlap_a_hit_and_reports_alert_burden():
                 "recall": 0.6,
                 "f1": 0.6857,
                 "alert_rate": 0.25,
-                "pre_onset_alert_rate": 0.05,
+                "score_alert_rate": 0.25,
                 "missingness_alert_rate": 0.0,
+                "pre_onset_alert_rate": 0.05,
+                "pre_onset_score_alert_rate": 0.05,
+                "pre_onset_missingness_alert_rate": 0.0,
                 "score_coverage_rate": 1.0,
                 "first_alert_delay_seconds": 30.0,
             },
@@ -255,8 +284,11 @@ def test_episode_summary_calls_any_overlap_a_hit_and_reports_alert_burden():
                 "recall": 0.4,
                 "f1": 0.5091,
                 "alert_rate": 0.15,
-                "pre_onset_alert_rate": 0.10,
+                "score_alert_rate": 0.05,
                 "missingness_alert_rate": 0.0,
+                "pre_onset_alert_rate": 0.10,
+                "pre_onset_score_alert_rate": 0.10,
+                "pre_onset_missingness_alert_rate": 0.0,
                 "score_coverage_rate": 1.0,
                 "first_alert_delay_seconds": np.nan,
             },
