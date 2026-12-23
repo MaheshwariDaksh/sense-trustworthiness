@@ -162,13 +162,13 @@ def test_end_to_end_study_writes_auditable_outputs_without_detector_labels(tmp_p
     assert "detected_after_onset" not in episodes.columns
 
     summary = pd.read_csv(output / "synthetic_method_summary.csv")
-    assert "episode_hit_rate" in summary.columns
+    assert "episode_overlap_rate" in summary.columns
     assert "detection_rate" not in summary.columns
     assert "alert_rate_median" in summary.columns
     assert "pre_onset_alert_rate_median" in summary.columns
 
     threshold_summary = pd.read_csv(output / "threshold_sensitivity_summary.csv")
-    assert "episode_hit_rate" in threshold_summary.columns
+    assert "episode_overlap_rate" in threshold_summary.columns
     assert "alert_rate_median" in threshold_summary.columns
 
     natural_summary = pd.read_csv(output / "natural_stream_alert_summary.csv")
@@ -250,7 +250,7 @@ def test_missing_rows_are_excluded_from_continuous_score_ranking_metrics():
     assert result["score_coverage_rate"] == 0.5
     assert result["missingness_alert_rate"] == 0.5
     assert result["any_alert_intersects_intervention"] is True
-    assert result["first_alert_delay_seconds"] == 0.0
+    assert result["first_overlap_delay_seconds"] == 0.0
 
 
 def test_episode_summary_calls_any_overlap_a_hit_and_reports_alert_burden():
@@ -272,7 +272,7 @@ def test_episode_summary_calls_any_overlap_a_hit_and_reports_alert_burden():
                 "pre_onset_score_alert_rate": 0.05,
                 "pre_onset_missingness_alert_rate": 0.0,
                 "score_coverage_rate": 1.0,
-                "first_alert_delay_seconds": 30.0,
+                "first_overlap_delay_seconds": 30.0,
             },
             {
                 "method": "fixture",
@@ -290,16 +290,16 @@ def test_episode_summary_calls_any_overlap_a_hit_and_reports_alert_burden():
                 "pre_onset_score_alert_rate": 0.10,
                 "pre_onset_missingness_alert_rate": 0.0,
                 "score_coverage_rate": 1.0,
-                "first_alert_delay_seconds": np.nan,
+                "first_overlap_delay_seconds": np.nan,
             },
         ]
     )
 
     summary = study._summarise_episodes(episodes).iloc[0]
 
-    assert summary["episode_hit_rate"] == 0.5
+    assert summary["episode_overlap_rate"] == 0.5
     assert "detection_rate" not in summary.index
     assert summary["alert_rate_median"] == 0.2
     assert summary["pre_onset_alert_rate_median"] == 0.075
     assert summary["score_coverage_rate_median"] == 1.0
-    assert summary["first_alert_delay_seconds_median"] == 30.0
+    assert summary["first_overlap_delay_seconds_median"] == 30.0
