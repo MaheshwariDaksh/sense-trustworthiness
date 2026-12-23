@@ -1,7 +1,7 @@
 # Project Status — Final Exploratory Research Release
 
-**Snapshot date:** 23 December 2026  
-**Status:** Five connected exploratory investigations completed; further independent data and field validation required.
+**Snapshot date:** 24 December 2026  
+**Status:** Six connected exploratory investigations completed; independent site validation and verified sensor-fault labels remain outstanding.
 
 ## Research question
 
@@ -14,6 +14,7 @@ How robust are occupancy-estimation models and sensor-stream monitors to missing
 3. **Targeted light sensitivity:** outcome-conditioned downward ramps on three light channels in validation; joint 2-SD perturbation sharply reduces class-3 recall.
 4. **Label-blind monitoring:** fixed sensor-only rolling Wasserstein monitor; v1 and v1.1 protocol comparisons; global vs targeted channel monitor.
 5. **Adaptive-reference comparison:** fixed, guarded-adaptive and unguarded policies; Q90/Q95/Q99 calibration and four synthetic shifts at Q95.
+6. **Interpretable label-blind anomaly comparison:** robust z-score, Isolation Forest, PCA reconstruction and global/three-regime pairwise-invariant monitors; 10 seeded placements across seven synthetic intervention types; separate continuous-score and shared missingness evaluation.
 
 ## Core results
 
@@ -24,14 +25,17 @@ How robust are occupancy-estimation models and sensor-stream monitors to missing
 - In a label-aligned validation light-shift sensitivity diagnostic, the joint 2-SD downward shift reduced class-3 recall to 78.5% LR, 24.4% RF, 76.4% missingness-augmented LR.
 - Label-blind global monitoring was conservative; targeted monitoring detected some large upward shifts but not all channels/directions.
 - At Q95, fixed and most conservative guarded adaptive reference each detected all four tested synthetic shifts with no pre-onset alert; unguarded adaptive missed all four. The adaptive policy did not outperform fixed monitoring in this limited test.
+- Supplementary unsupervised study: 955 reference rows (blocks 1–3), 1,702 calibration rows (first 70% of block 5), 730 unverified block-5 control-candidate rows and 1,915 block-6 natural-stream rows.
+- Pairwise global Q99 monitor: for the synthetic light step, median AP 0.847, precision 0.873, recall 0.842 and F1 0.874; its observed alert burden was 28.2% on the control candidate and 10.4% on block 6.
+- Three-regime pairwise monitor: observed alert burdens fell to 6.0% and 4.0%, but median light-step recall was 0.080 and other injected changes were often missed or overlapped only after long delays. One learned regime had no calibration observations and used the global threshold fallback.
+- The supplementary study's episode overlap rate means any alert intersects an injected interval; it is not sustained detection. Its missingness rule is kept separate from native continuous scores; ranking metrics exclude missing/non-finite rows.
 
 ## Verification
 
-- Historical local verification: 45 tests passed in the Windows research workspace on 21 December 2026 (exit code 0). This count predates the closeout regression tests and is not the current suite count.
-- Closeout CI verification: run [#19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51339754718), for commit `fe42298fef56caaa8a634a0af722b4f47d7931b2`, completed successfully on Python 3.10, 3.11 and 3.12. Each job reported **53 tests passed** and Ruff **“All checks passed!”**.
-- Python source, tests and scripts compiled in the original research workspace.
-- Dataset SHA-256: `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`.
-- Ruff was not installed in the earlier local Windows environment; the pre-closeout CI run provides the lint evidence for that baseline. The closeout changes require their own CI verification.
+- Closeout quality matrix: **72 tests passed** on each of Python 3.10, 3.11 and 3.12, with Ruff reporting “All checks passed!” in each job. The current PR head has its own successful push and pull-request workflow runs.
+- Full-data supplementary benchmark: [run #15](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51403707157) completed successfully, including the complete test suite, Ruff, checksum-verified dataset download, 10-replicate analysis and result publication.
+- Analysed dataset SHA-256: `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`.
+- Supplementary benchmark runtime: Python 3.12.16, NumPy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, SciPy 1.18.1 and Matplotlib 3.11.2. This is the captured environment for that run, not a lockfile for the historical experiments.
 
 ## Limitations
 
@@ -40,6 +44,10 @@ Single room, controlled occupancy range 0–3, class imbalance, temporal depende
 ## Files
 
 - Main report: `reports/technical-research-report.md`
+- Supplementary anomaly report: `reports/interpretable-anomaly-study-report.md`
+- Research fit: `docs/research/rc-trust-research-alignment.md`
+- Supplementary protocol: `docs/research/interpretable-anomaly-protocol.md`
+- Supplementary outputs: `results-interpretable-anomaly-v1/`
 - Application statement: `docs/application/rc-trust-research-statement.md`
 - Final protocol: `docs/research/final-study-protocol.md`
 - Reproduction: `docs/reproducibility.md`

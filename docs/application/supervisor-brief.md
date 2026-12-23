@@ -12,7 +12,7 @@ This interest grew from my part-time work with building-automation telemetry, us
 
 ## Independent research and evidence
 
-I developed an exploratory, reproducible study using the UCI Room Occupancy Estimation dataset: 10,129 observations from one room and 15 measured sensor channels. I audited the data, formed chronological blocks, compared Logistic Regression and Random Forest baselines, tested simulated missingness and perturbations, implemented a label-blind rolling distribution monitor, and compared fixed, guarded-adaptive and unguarded-adaptive references.
+I developed an exploratory, reproducible study using the UCI Room Occupancy Estimation dataset: 10,129 observations from one room and 15 measured sensor channels. I audited the data, formed chronological blocks, compared Logistic Regression and Random Forest baselines, tested simulated missingness and perturbations, implemented a label-blind rolling distribution monitor, and compared fixed, guarded-adaptive and unguarded-adaptive references. A supplementary study now compares robust z-score, Isolation Forest, PCA reconstruction and global/three-regime pairwise-invariant monitors using a shared chronological reference/calibration protocol.
 
 Selected results:
 
@@ -20,6 +20,7 @@ Selected results:
 - **Lighting sensitivity:** A validation-only, outcome-conditioned joint 2-SD downward shift across three light channels reduced class-3 recall to 78.5%, 24.4% and 76.4% for Logistic Regression, Random Forest and missingness-augmented Logistic Regression, respectively. This is a label-aligned sensitivity test, not prospective fault detection.
 - **Label-blind monitoring:** The tested global 15-channel monitor missed the tested light-only shifts. A targeted light-group monitor detected some large upward shifts, but sensitivity varied by channel and direction, with long delays.
 - **Adaptive references:** At Q95, fixed and conservative guarded monitoring detected all four selected synthetic shifts; the unguarded negative control detected none. The guarded policy matched, but did not outperform, the fixed monitor in this small experiment.
+- **Interpretable anomaly comparison:** the global pairwise monitor reached median F1 0.874 on a selected synthetic light step, but flagged 28.2% of the unverified control candidate and 10.4% of the natural block-6 stream. The three-regime variant reduced those observed alert burdens to 6.0% and 4.0%, but had light-step recall 0.080 and one regime with no calibration observations. This is a sensitivity/alert-burden trade-off, not a validated detector result.
 
 ## Limitations and proposed research
 
@@ -27,7 +28,7 @@ This is a single-room exploratory study with short monitoring streams and select
 
 My first preference is **Data Science and Data Engineering**, led by [Prof. Emmanuel Müller](https://rc-trust.ai/about/scientists/emmanuel-mueller), given its relevance to time series, data streams, concept drift and uncertainty. I would also value [Prof. Markus Pauly's group](https://rc-trust.ai/groups/mathematical-statistics-and-applications-in-industry) for its statistical perspective.
 
-A focused internship question could be: *How should label-blind multivariate monitoring be calibrated on temporally dependent streams to detect persistent changes, quantify uncertainty and avoid unsafe reference adaptation?* I would be interested in comparing fixed, grouped or multivariate thresholds and guarded updates on independent streams, measuring missed detections, false alarms, detection delays and reference movement.
+A focused internship question could be: *How can interpretable, label-blind anomaly evidence be combined with state-transition-aware stream monitoring so that legitimate regime changes are distinguished from persistent anomalies, while alert burden and uncertainty remain measurable?* I would be interested in comparing fixed, grouped or multivariate thresholds and guarded updates on independent streams, measuring missed detections, false alarms, detection delays and reference movement.
 
 I can contribute Python experimentation, data auditing, baseline modelling, evaluation scripts, automated tests and careful documentation while strengthening my statistical methods under supervision.
 
@@ -35,4 +36,4 @@ I can contribute Python experimentation, data auditing, baseline modelling, eval
 
 I formulated the research questions, directed the chronological evaluation design and experimental iterations, inspected outputs, assessed whether conclusions were supported, and maintained the documentation and tests. AI-assisted coding and review tools were used; I do not claim every line of code was manually authored by me.
 
-**Further reading:** [Research showcase](../research-showcase.md) · [Technical report](../../reports/technical-research-report.md) · [Project abstract](project-abstract.md) · [Research statement draft](rc-trust-research-statement.md)
+**Further reading:** [Research showcase](../research-showcase.md) · [Main technical report](../../reports/technical-research-report.md) · [Interpretable anomaly report](../../reports/interpretable-anomaly-study-report.md) · [RC Trust research alignment](../research/rc-trust-research-alignment.md) · [Project abstract](project-abstract.md) · [Research statement draft](rc-trust-research-statement.md)

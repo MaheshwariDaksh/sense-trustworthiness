@@ -1,9 +1,9 @@
 # Research Showcase: Trustworthy Occupancy Sensor Streams
 
-**A reproducible undergraduate study of model robustness, temporal distribution shift, label-blind monitoring, and adaptive-reference contamination.**
+**A reproducible undergraduate study of model robustness, temporal distribution shift, adaptive-reference contamination, and interpretable unsupervised anomaly scoring.**
 
 **Researcher:** Daksh P. Maheshwari · Undergraduate, Computer Science and Design · Singapore University of Technology and Design  
-**Status:** Exploratory, single-room research prototype. Not peer-reviewed, not a validated fault detector, and not a production monitoring system.
+**Status:** Exploratory, single-room research programme with a supplementary unsupervised anomaly comparison. Not peer-reviewed, not a validated fault detector, and not a production monitoring system.
 
 [Repository homepage](../README.md) · [Technical report](../reports/technical-research-report.md) · [Project status](PROJECT_STATUS.md) · [Reproducibility guide](reproducibility.md)
 
@@ -189,9 +189,23 @@ The repository includes experiment scripts, automated tests, protocols, saved ou
 - [Reproducibility guide](reproducibility.md)
 - [Project abstract](application/project-abstract.md)
 
-Closeout verification was completed in [GitHub Actions run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51339754718) for commit `fe42298fef56caaa8a634a0af722b4f47d7931b2`: all jobs passed on Python 3.10, 3.11 and 3.12, with **53 tests passed in each job** and Ruff reporting **“All checks passed!”**.
+The quality matrix passed **72 tests** on each of Python 3.10, 3.11 and 3.12, with Ruff clean in each job. The full-data supplementary anomaly benchmark also completed successfully in [GitHub Actions run #15](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51403707157). See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for current branch and pull-request runs.
 
-## 11. Research contribution and tooling disclosure
+## 11. Investigation E — interpretable, label-blind anomaly scoring
+
+A supplementary study asks whether human-readable relationships between sensor channels can provide useful anomaly evidence without occupancy labels. It compares five methods fitted to the same chronology: robust z-score, Isolation Forest, PCA reconstruction error, a global pairwise affine-invariant monitor, and a three-regime pairwise variant.
+
+The study uses blocks 1–3 (955 rows) for reference fitting, the first 70% of block 5 (1,702 rows) for empirical threshold calibration, the remaining block-5 suffix (730 rows) as an unverified control candidate, and block 6 (1,915 rows) as a natural stream with unknown fault status. It uses 10 seeded onset placements across seven synthetic interventions. Occupancy labels are not passed to the detectors, clustering or calibration.
+
+The global pairwise monitor performs strongly on the selected synthetic light-step scenario at Q99 (median AP 0.847, precision 0.873, recall 0.842 and F1 0.874), but its alert burden is high: 28.2% of the block-5 suffix and 10.4% of block 6 are flagged. The three-regime variant reduces those observed alert burdens to 6.0% and 4.0%, respectively, but its light-step recall is only 0.080 and it often overlaps other injected intervals late. One of its regimes had no calibration observations and used the global threshold fallback, exposing a calibration weakness.
+
+The evaluation keeps the shared binary missingness policy separate from native continuous detector scores. ROC-AUC and average precision exclude rows with missing inputs or non-finite scores. The reported *episode overlap rate* means only that an alert touches the injected interval; it is not a sustained-detection rate or operational response guarantee.
+
+**Interpretation:** pairwise relationships can provide traceable residual evidence, but the global model's alert burden and the regime model's calibration/recall failures are substantial. The study is an independently implemented lightweight baseline, not a reproduction of SYRAN, DEAN or STAD and not evidence of physical sensor-fault diagnosis.
+
+Read the [full interpretable anomaly study report](../reports/interpretable-anomaly-study-report.md), [predeclared protocol](research/interpretable-anomaly-protocol.md), [research-alignment note](research/rc-trust-research-alignment.md) and [regenerated results](../results-interpretable-anomaly-v1/).
+
+## 12. Research contribution and tooling disclosure
 
 I formulated the research questions, directed the chronological evaluation design and experimental iterations, inspected the dataset and saved outputs, assessed whether conclusions were supported by the evidence, and maintained the reproducibility documentation and test suite. AI-assisted coding and review tools were used during implementation. The project does not claim that every line of code was manually authored by the researcher.
 
