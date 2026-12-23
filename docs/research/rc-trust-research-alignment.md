@@ -1,0 +1,59 @@
+# Research alignment: interpretable and trustworthy anomaly detection
+
+**Purpose.** This note maps the public research agenda of the two RC Trust groups most relevant to this project to concrete, verifiable design choices. It is an independent fit analysis, not evidence that either professor requested, endorsed, or supervised this project.
+
+## What the groups publicly work on
+
+### Emmanuel Müller — Data Science and Data Engineering
+
+The Chair of Data Science and Data Engineering describes work in data mining and machine learning for high-dimensional data, complex graphs, time series and data streams. Its publicly stated topics include explainable and trustworthy anomaly detection, verifiable predictive analytics, unsupervised learning and the extraction of interpretable structure from complex data.
+
+Relevant publications give this project a more precise direction than generic “concept drift detection”:
+
+- **SYRAN (2026), _Unsupervised Symbolic Anomaly Detection_.** The work studies interpretable symbolic relationships and uses deviations from learned relationships as anomaly evidence. This project does not reproduce SYRAN or reuse its source code; it tests a deliberately simpler pairwise affine-invariant baseline.
+- **DEAN (2025), _Unsupervised Surrogate Anomaly Detection_.** The work makes evaluation quality, robustness and method design important research questions. This project responds by comparing against established unsupervised baselines under a shared data split and by reporting threshold sensitivity rather than only a best-looking result.
+- **Verifiable knowledge discovery.** A useful anomaly score should be inspectable by a person: which relation was violated, what the learned relation expected, what was observed, and how large the residual became.
+
+Official sources:
+- [Chair of Data Science and Data Engineering](https://ls9-www.cs.tu-dortmund.de/)
+- [RC Trust profile: Emmanuel Müller](https://rc-trust.ai/about/scientists/emmanuel-mueller)
+- [SYRAN preprint](https://arxiv.org/abs/2603.17575)
+- [DEAN preprint](https://arxiv.org/abs/2504.20733)
+
+### Markus Pauly — Mathematical Statistics and Applications in Industry
+
+The Chair of Mathematical Statistics and Applications in Industry lists resampling, semi- and non-parametric methods, statistical learning, multivariate and repeated-measures analysis, and time-series analysis among its research interests.
+
+The statistical connection here is methodological: chronological separation of reference, calibration and evaluation periods; repeated intervention placements; matched method comparisons; threshold sensitivity; and distribution summaries across repetitions. The repeated synthetic placements are not independent buildings or independent field samples, so their interquartile ranges are descriptive robustness summaries, not population confidence intervals.
+
+Official sources:
+- [Chair profile and research interests: Markus Pauly](https://msind.statistik.tu-dortmund.de/en/chair/team/markus-pauly/)
+- [Chair of Mathematical Statistics and Applications in Industry](https://msind.statistik.tu-dortmund.de/)
+
+## How this project turns those themes into evidence
+
+| Research theme | Project decision | Evidence produced |
+|---|---|---|
+| Explainable anomaly detection | Learn a bounded library of robust pairwise affine sensor relationships | learned_invariant_library.csv; equation, observed value, expected value and standardized residual in incident_explanation_example.csv |
+| Label-blind discovery | No occupancy labels are passed to any detector, regime model or threshold-fitting routine | Detector APIs accept sensor feature frames only; label policy recorded in the run manifest |
+| Multivariate streams | Compare global pairwise invariants with unsupervised three-regime invariant libraries | Per-regime libraries, cluster assignments and calibration diagnostics |
+| Verifiable benchmarking | Compare invariant methods with robust z-score, Isolation Forest and PCA reconstruction error | Matched reference/calibration protocol and per-episode metrics |
+| Statistical robustness | Repeat seeded placements and report medians and interquartile ranges | Ten placements per scenario; q25/median/q75 summaries |
+| Hyperparameter sensitivity | Evaluate Q90, Q95 and Q99 thresholds for every method on matched light-step episodes | threshold_sensitivity.csv and threshold_sensitivity_summary.csv |
+| Time-series integrity | Hold out a later chronological block and avoid using the previously inspected block 8 | Explicit reference/calibration/control/natural-block manifest |
+
+## Deliberate scientific boundaries
+
+1. The learned affine relationships are **predictive regularities in this dataset**, not causal or physical laws. A relation can break because of occupancy, environment, device behaviour, calibration, acquisition or other legitimate changes.
+2. The three “regimes” are unsupervised clusters of the reference features. They are not known occupancy states, and they must not be described as recovered physical operating modes.
+3. Synthetic faults supply known intervention masks for controlled sensitivity analysis. They are not physical fault labels and do not estimate natural fault prevalence.
+4. The block-5 suffix is an unmodified control candidate, not a verified healthy period. Block 6 has unknown fault status. Their alert rates are descriptive, not false-positive rates.
+5. The dataset is one room and one released CSV. The later block 8 was already examined in previous exploratory work and is excluded from this new study. No cross-building generalisation is established.
+6. Empirical quantiles on temporally dependent observations do not constitute formal false-alarm guarantees.
+7. This project is an independently implemented baseline and evaluation exercise. It is not a reproduction of SYRAN, DEAN or another group’s software; it makes no state-of-the-art or novelty claim.
+
+## Appropriate research question
+
+**Can a small, human-readable library of cross-sensor relationships provide useful label-blind anomaly evidence in a chronological building-sensor stream, and how does its sensitivity, alert burden and explanation quality compare with standard unsupervised baselines under controlled perturbations?**
+
+This is a question the available data can investigate. It is narrower—and more defensible—than claiming to solve physical sensor-fault diagnosis.
