@@ -1,0 +1,8 @@
+method,regime_id,threshold_quantile,threshold,calibration_rows,calibration_scoreable_rows,invariant_count,used_global_library_fallback
+robust_z,0,0.99,7.952000000000077,1702,1702,0,False
+isolation_forest,0,0.99,0.5963520747910899,1702,1702,0,False
+pca_reconstruction,0,0.99,0.8480622952857306,1702,1702,0,False
+pairwise_invariant_global,0,0.99,6.575386862806475,1702,1702,28,False
+pairwise_invariant_regime3,0,0.99,9.578962457039522,1702,1702,24,False
+pairwise_invariant_regime3,1,0.99,188.69774916936925,1702,1702,16,False
+pairwise_invariant_regime3,2,0.99,188.69774916936925,1702,1702,27,False
