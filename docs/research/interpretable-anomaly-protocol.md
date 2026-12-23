@@ -26,6 +26,10 @@ For an invariant y ≈ a x + b, the residual is r = y - (a x + b). The score is 
 
 The pairwise approach is an independent lightweight baseline, not a SYRAN or DEAN reproduction. Equations are statistical dependencies, not causal or physical laws.
 
+### Shared missingness policy
+
+For matched scoring, all five methods receive the same detector-agnostic rule: a row with any missing sensor cell is flagged. The shared rule is applied after each method's score calculation and reflected in the common score field. Consequently, the burst-dropout scenario primarily evaluates this common missingness policy; it must not be presented as evidence that the pairwise invariant method outperforms the other anomaly scorers on missingness.
+
 ## Calibration and threshold sensitivity
 
 The primary threshold is the Q99 empirical quantile of scores from the held-out calibration chronology. Threshold sensitivity is reported at Q90, Q95 and Q99 for all five methods, using matched light-step interventions and identical intervention seeds/onset placements. The threshold sensitivity analysis is not used to select and re-report a best-performing model.
