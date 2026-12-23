@@ -1,10 +1,15 @@
 import hashlib
+import importlib.util
 import sys
 from pathlib import Path
 
 import pytest
 
-from scripts import download_dataset
+SCRIPT_PATH = Path(__file__).resolve().parents[1] / "scripts" / "download_dataset.py"
+SPEC = importlib.util.spec_from_file_location("download_dataset", SCRIPT_PATH)
+assert SPEC is not None and SPEC.loader is not None
+download_dataset = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(download_dataset)
 
 
 CSV_BYTES = b"Date,Time,S1_Temp\n2017/12/22,10:00:00,25.0\n"
