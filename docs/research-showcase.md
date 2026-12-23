@@ -189,7 +189,7 @@ The repository includes experiment scripts, automated tests, protocols, saved ou
 - [Reproducibility guide](reproducibility.md)
 - [Project abstract](application/project-abstract.md)
 
-The pre-closeout baseline (commit `b263b54a30a1444f53e2650d28b593575fdc8063`) completed GitHub Actions quality checks on Python 3.10, 3.11 and 3.12, including pytest and Ruff steps. This is a historical baseline, not verification of the checksum-guard changes in this branch. See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for current runs.
+Closeout verification was completed in [GitHub Actions run #17](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51339146984) for commit `479aa436c5e4d70485c37a1809e585da48b7056a`: all jobs passed on Python 3.10, 3.11 and 3.12, with **52 tests passed in each job** and Ruff reporting **“All checks passed!”**.
 
 ## 11. Research contribution and tooling disclosure
 
