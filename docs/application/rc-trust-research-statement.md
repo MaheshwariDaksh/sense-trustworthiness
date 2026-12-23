@@ -44,4 +44,7 @@ I formulated the research questions, directed the chronological evaluation desig
 ## References
 
 - Singh, A., & Chaudhari, S. (2018). *Room Occupancy Estimation*. UCI Machine Learning Repository. https://doi.org/10.24432/C5P605.
-- Li, B., & Müller, E. (2024). *State-transition-aware anomaly detection under concept drifts*. Data & Knowledge Engineering, 154. (See the [RC Trust researcher profile](https://rc-trust.ai/about/scientists/emmanuel-mueller) for the group's selected publications.)
+- Hossain, M. M., Katzke, T., Klüttermann, S., & Müller, E. (2026). *Unsupervised Symbolic Anomaly Detection (SYRAN)*. arXiv:2603.17575. https://arxiv.org/abs/2603.17575.
+- Klüttermann, S., Katzke, T., & Müller, E. (2025). *Unsupervised Surrogate Anomaly Detection (DEAN)*. arXiv:2504.20733. https://arxiv.org/abs/2504.20733.
+- Klüttermann, S., Gupta, S., & Müller, E. (2025). *Evaluating Anomaly Detection Algorithms: The Role of Hyperparameters and Standardized Benchmarks*. IEEE DSAA 2025. https://doi.org/10.1109/DSAA65442.2025.11247988.
+- Li, B., Gupta, S., & Müller, E. (2024). *State-transition-aware anomaly detection under concept drifts*. Data & Knowledge Engineering, 154, 102365. https://doi.org/10.1016/j.datak.2024.102365.
