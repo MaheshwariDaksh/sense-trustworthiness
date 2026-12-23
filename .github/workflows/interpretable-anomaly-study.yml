@@ -15,7 +15,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: interpretable-anomaly-study-${{ github.ref }}
+  group: interpretable-anomaly-study-research-closeout
   cancel-in-progress: false
 
 jobs:
@@ -26,7 +26,7 @@ jobs:
       - name: Check out research branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: refs/heads/research-closeout/checksum-guard
           fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -64,7 +64,7 @@ jobs:
           git add -A src/sensor_trust/invariants.py src/sensor_trust/anomaly_baselines.py run_interpretable_anomaly_study.py tests/test_invariants.py tests/test_anomaly_baselines.py tests/test_interpretable_anomaly_study.py results-interpretable-anomaly-v1 tooling/research-extension.zip
           if ! git diff --cached --quiet; then
             git commit -m "research: publish interpretable anomaly research implementation and results"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            git push origin HEAD:refs/heads/research-closeout/checksum-guard
           else
             echo "No generated research changes to publish."
           fi
