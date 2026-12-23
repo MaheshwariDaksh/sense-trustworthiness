@@ -1,8 +1,8 @@
 """Run the interpretable, label-blind sensor anomaly study on the UCI dataset.
 
-The script uses occupancy labels only in the dataset loader's bundle object for
-chronological post-hoc context; labels are never passed to any detector or used
-to select thresholds, regimes, or invariant equations.
+This runner uses the sensor feature frame and timestamps only. Occupancy labels
+are not accessed, passed to detectors, or used for fitting, regime discovery,
+threshold calibration, synthetic intervention design, or scoring.
 """
 
 from __future__ import annotations
@@ -401,8 +401,16 @@ def run_study(
                     "regime_id": int(regime_id),
                     "threshold_quantile": detector.threshold_quantile,
                     "threshold": float(threshold),
-                    "calibration_rows": int(len(detector.calibration_scores_)),
-                    "calibration_scoreable_rows": int(detector.calibration_scores_["invariant_score"].notna().sum()),
+                    "calibration_rows_total": int(len(detector.calibration_scores_)),
+                    "calibration_rows_in_regime": int(
+                        (detector.calibration_scores_["regime_id"] == regime_id).sum()
+                    ),
+                    "calibration_scoreable_rows_in_regime": int(
+                        (
+                            (detector.calibration_scores_["regime_id"] == regime_id)
+                            & detector.calibration_scores_["invariant_score"].notna()
+                        ).sum()
+                    ),
                     "invariant_count": int(len(detector.regime_invariants_[regime_id])),
                     "used_global_library_fallback": bool(detector.regime_fallbacks_[regime_id]),
                 })
@@ -535,6 +543,27 @@ def run_study(
         "methods": list(detectors.keys()),
         "primary_threshold_quantile": 0.99,
         "threshold_sensitivity_quantiles": [0.90, 0.95, 0.99],
+        "method_settings": {
+            "robust_z": {"score": "maximum absolute robust z-score"},
+            "isolation_forest": {"n_estimators": 300, "random_state": 42},
+            "pca_reconstruction": {"retained_variance": 0.90},
+            "pairwise_invariant_global": {
+                "min_abs_spearman": 0.35, "max_invariants": 32,
+                "max_pairs_per_feature": 4, "regimes": 1,
+            },
+            "pairwise_invariant_regime3": {
+                "min_abs_spearman": 0.35, "max_invariants": 32,
+                "max_pairs_per_feature": 4, "regimes": 3,
+                "min_regime_rows": 80, "min_calibration_rows": 25,
+            },
+        },
+        "missingness_policy": (
+            "A shared detector-agnostic row-level rule flags any row with at least one "
+            "missing sensor cell. The common rule is also reflected in the score column "
+            "for matched episode metrics; therefore burst-dropout results assess the "
+            "shared missingness rule and are not a discriminating comparison of the "
+            "five underlying anomaly scorers."
+        ),
         "synthetic_scenarios": list(SCENARIOS),
         "synthetic_replicates_per_scenario": int(replicates),
         "synthetic_seed_values": seed_values,
