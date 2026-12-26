@@ -98,7 +98,9 @@ A targeted validation experiment applied synthetic downward ramps to `S1_Light`,
 | Random Forest | 79.2% | 24.4% |
 | Missingness-augmented Logistic Regression | 99.2% | 76.4% |
 
-Each shifted value is the mean across onset-placement seeds 17, 31 and 47, with population SD (`ddof=0`); each placement contains 130 class-3 validation rows. The fitted models are held fixed (random state 42), so this spread describes onset-placement sensitivity, not retraining variability or a confidence interval. The run-level correct counts are LR 101/130, 105/130 and 100/130; RF 29/130, 38/130 and 28/130; augmented LR 98/130, 107/130 and 93/130.\n\n![Class-3 recall under lighting interventions](results-lighting-sensitivity/figures/class3_recall_by_lighting_intervention.png)
+Each shifted value is the mean across onset-placement seeds 17, 31 and 47, with population SD (`ddof=0`); each placement contains 130 class-3 validation rows. The fitted models are held fixed (random state 42), so this spread describes onset-placement sensitivity, not retraining variability or a confidence interval. The run-level correct counts are LR 101/130, 105/130 and 100/130; RF 29/130, 38/130 and 28/130; augmented LR 98/130, 107/130 and 93/130.
+
+![Class-3 recall under lighting interventions](results-lighting-sensitivity/figures/class3_recall_by_lighting_intervention.png)
 
 **Interpretation boundary:** This intervention was deliberately aligned to the validation class-3 interval using labels. It is an outcome-conditioned sensitivity diagnostic, not a prospective label-blind fault-detection test. It does not prove that lighting drift caused the later-block failure.
 
@@ -130,7 +132,9 @@ The conservative guarded policy matched the fixed monitor's detections and delay
 
 ![Q95 reference movement](results-adaptive-reference-v2/figures/reference_movement_q95.png)
 
-The adaptive updater consumes a non-overlapping chunk after each score window. If a feature fails its update gate for that chunk, those observations are discarded for adaptation; they are not queued and cannot be absorbed by a later passing update. `score()` and `score_adaptive()` validate timestamp order but form windows by row position and do not split at timestamp gaps. The supplied research scripts pass contiguous recording blocks separately; callers should do the same.\n\nNo sustained alert episodes occurred on the one block-5 control candidate or on natural block 6 at the tested thresholds. These are **zero observed episodes in two limited streams**, not an estimated false-positive rate: the control candidate is not verified fault-free, the natural stream's fault status is unknown, and overlapping windows are dependent.
+The adaptive updater consumes a non-overlapping chunk after each score window. If a feature fails its update gate for that chunk, those observations are discarded for adaptation; they are not queued and cannot be absorbed by a later passing update. `score()` and `score_adaptive()` validate timestamp order but form windows by row position and do not split at timestamp gaps. The supplied research scripts pass contiguous recording blocks separately; callers should do the same.
+
+No sustained alert episodes occurred on the one block-5 control candidate or on natural block 6 at the tested thresholds. These are **zero observed episodes in two limited streams**, not an estimated false-positive rate: the control candidate is not verified fault-free, the natural stream's fault status is unknown, and overlapping windows are dependent.
 
 See the [adaptive-reference report](reports/adaptive-reference-report.md) and [protocol](docs/research/adaptive-reference-protocol.md).
 
