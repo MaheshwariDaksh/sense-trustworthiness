@@ -2,6 +2,8 @@
 
 > **For agentic workers:** Use the host's available task-by-task implementation workflow. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **Execution status: Completed on 26 December 2026.** The checklist below is preserved as the original implementation plan; it is not a list of remaining tasks. See [the final research release closeout record](../research/release-closeout-record.md) for the acceptance evidence, verification results and remaining scientific limitations.
+
 **Goal:** Close the existing occupancy-sensor-stream project as a reproducible, evidence-bounded exploratory research release without adding new experiments or overstating validation.
 
 **Architecture:** Keep the existing analysis outputs and scientific conclusions frozen. First harden the UCI downloader so the analysed dataset checksum is enforced before any write; then reconcile the research-facing documentation; finally run a repository-wide integrity review and verify the updated GitHub Actions matrix.
