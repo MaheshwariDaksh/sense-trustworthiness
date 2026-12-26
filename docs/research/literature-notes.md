@@ -46,6 +46,19 @@ Independent cell masking is only one missingness mechanism. It should not be con
 
 These works reinforce that benchmark design and anomaly definitions affect conclusions. Our current study evaluates occupancy-model robustness under defined synthetic interventions; it does not claim validated fault detection.
 
+## Arithmetic data invariants and conformance constraints
+
+**Fariha, A., Tiwari, A., Radhakrishna, A., Gulwani, S., & Meliou, A. (2021).** Conformance Constraint Discovery: Measuring Trust in Data-Driven Systems. *Proceedings of the 2021 ACM SIGMOD International Conference on Management of Data*, 499–512. DOI: [10.1145/3448016.3452795](https://doi.org/10.1145/3448016.3452795).
+
+The paper develops data invariants that represent approximate arithmetic relationships among numerical attributes and quantify tuple-level violations, including for trusted machine learning and data-drift applications. The repository's pairwise affine residuals are a restricted two-variable baseline in this broader family; the project makes no novelty claim for arithmetic consistency checks or constraint discovery.
+
+## Drift-aware anomaly detection in building-management systems
+
+**Le, T. L. T., Tan, H. C., Ng, Z. W., Kalbarczyk, Z., Yau, D. K. Y., Mashima, D., & Lou, X. (2026).** Drift-Aware Online Anomaly Detection in Smart Buildings via Temporal Variational Autoencoder Gradient Profile. *Proceedings of the 17th ACM International Conference on Future and Sustainable Energy Systems (e-Energy '26)*, 272–283. DOI: [10.1145/3744255.3811742](https://doi.org/10.1145/3744255.3811742).
+
+The study uses a temporal convolutional VAE and gradient-profile clustering to distinguish normal operation, normal drift and attacks, followed by selective online updates. Its manually labelled BMS telemetry comes from one office and two meeting rooms in a 16-storey facility and includes AHU, damper/airflow, valve/setpoint and chilled-water pump variables. Table 2 reports non-zero contamination under selective updates and contamination rates close to full updating; selective-update F2 is slightly lower in L14-MR2 (0.701 vs 0.709). The clearer performance contrast is with no updating. This is a useful related method, but its HVAC operating conditions and labelled attack setting differ from this single-room, no-HVAC occupancy dataset.
+
+
 ## Limitations we must explicitly state
 
 1. One room and one deployment; no independent building-level generalisation.
