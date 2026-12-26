@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from sensor_trust.drift import LabelBlindDistributionMonitor
+from sensor_trust.drift import LabelBlindDistributionMonitor, _window_starts
 
 
 def _fitted_monitor():
@@ -103,3 +103,39 @@ def test_adaptive_scoring_validates_adaptation_configuration(kwargs, message):
 
     with pytest.raises(ValueError, match=message):
         monitor.score_adaptive(stream, **kwargs)
+
+
+
+def test_rejected_adaptive_chunk_is_discarded_not_retried_in_later_update():
+    monitor, _ = _fitted_monitor()
+    rng = np.random.default_rng(10)
+    stream = pd.DataFrame({
+        "light": np.concatenate([np.full(20, 250.0), rng.normal(100.0, 5.0, 40)]),
+        "co2": rng.normal(450.0, 20.0, 60),
+    })
+
+    scored = monitor.score_adaptive(
+        stream,
+        update_gate_fraction=0.75,
+        update_policy="guarded",
+    )
+    gate = 0.75 * monitor.feature_thresholds_["light"]
+    rejected = scored.iloc[0]
+    later_normal = scored.iloc[2]
+
+    assert rejected["score__light"] > gate
+    assert "light" not in rejected["reference_updated_features"].split(",")
+    assert later_normal["score__light"] <= gate
+    assert "light" in later_normal["reference_updated_features"].split(",")
+    assert scored["update_chunk_start_position"].tolist() == [0, 20, 30, 40, 50]
+    assert scored["update_chunk_end_position"].tolist() == [19, 29, 39, 49, 59]
+    assert scored["new_observations_used"].tolist() == [20, 10, 10, 10, 10]
+
+
+def test_window_starts_include_one_end_aligned_window_for_calibration_size():
+    starts = _window_starts(1702, window_size=60, step_size=15)
+
+    assert len(starts) == 111
+    assert starts[-2:] == [1635, 1642]
+    assert starts[-1] - starts[-2] == 7
+    assert 60 - (starts[-1] - starts[-2]) == 53
