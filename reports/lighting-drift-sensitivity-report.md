@@ -2,6 +2,7 @@
 
 **Research project:** Trustworthy Sensor Analytics Under Sensor Drift and Data Loss  
 **Prepared:** 20 December 2026  
+**Updated:** 27 December 2026  
 **Dataset:** UCI Room Occupancy Estimation, DOI [10.24432/C5P605](https://doi.org/10.24432/C5P605)  
 **Dataset SHA-256:** `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`
 
