@@ -28,7 +28,8 @@ The distinction between a *change in sensor distribution* and a *physical sensor
 |---|---|
 | Dataset | UCI Room Occupancy Estimation |
 | Dataset size | 10,129 observations from one 6 m × 4.6 m room |
-| Measured inputs | 15 sensor channels: temperature, light, sound, CO₂ and passive-infrared motion |\n| Acquisition setting | Seven sensor nodes plus one edge/receiving node; approximately 30-second sampling; no HVAC operating during collection |
+| Measured inputs | 15 sensor channels: temperature, light, sound, CO₂ and passive-infrared motion |
+| Acquisition setting | Seven sensor nodes plus one edge/receiving node; approximately 30-second sampling; no HVAC operating during collection |
 | Target | Occupancy count, represented by four classes |
 | Chronology | Blocks begin when adjacent timestamps differ by strictly more than 120 seconds |
 | Supervised baselines | Logistic Regression and Random Forest, with majority and missingness-augmented comparisons |
