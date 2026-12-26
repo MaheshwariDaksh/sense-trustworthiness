@@ -72,7 +72,7 @@ python scripts\run_adaptive_reference_study.py `
   --output-dir results-adaptive-reference-v2
 ```
 
-The bundled result folders retain the outputs used in the final report. The detector uses sensor data and timestamps only; post-hoc label audit files are not detector inputs.
+The bundled result folders retain the outputs used in the final report. The detector uses sensor data and timestamps only; post-hoc label audit files are not detector inputs. The adaptive protocol's 1,702-row calibration prefix produces 111 windows because the final window is end-aligned: after regular starts through row 1,635, a final start at row 1,642 is appended (53/60 overlap with the preceding window). The score APIs use row-position windows and do not split at timestamp gaps; run them on one contiguous recording block per call.
 
 ## Finite-state transition diagnostic pilot
 
@@ -89,7 +89,7 @@ The first 60-observation pilot is retained in `results-state-transition-v1/`; th
 
 - The 120-second gap segmentation rule is a project heuristic.
 - The test split has already been examined. Re-running is for reproducibility, not for claiming a pristine holdout.
-- Overlapping windows are dependent; empirical quantiles do not provide formal false-alarm guarantees.
+- Overlapping windows are dependent; empirical quantiles do not provide formal false-alarm guarantees. For adaptive-reference calibration (1,702 rows, 60-row windows, 15-row stride), 110 regular starts are followed by an end-aligned final start, giving 111 windows; the final overlap is 53/60 rows.\n- `score()` and `score_adaptive()` validate timestamp order but do not split at timestamp gaps. Pass one contiguous analytical recording block per call. A feature chunk rejected by the adaptive update gate is discarded rather than deferred to a later passing window.
 - Random seeds for the stress experiments are saved in run manifests.
 - The scope, verification record and scientific acceptance boundaries are summarised in [the research release closeout record](research/release-closeout-record.md).
 - Results may vary slightly across library versions and platform builds. Keep manifests and exact outputs together.
