@@ -27,8 +27,8 @@ The distinction between a *change in sensor distribution* and a *physical sensor
 | Element | Design |
 |---|---|
 | Dataset | UCI Room Occupancy Estimation |
-| Dataset size | 10,129 observations from one room |
-| Measured inputs | 15 sensor channels: temperature, light, sound, CO₂ and passive-infrared motion |
+| Dataset size | 10,129 observations from one 6 m × 4.6 m room |
+| Measured inputs | 15 sensor channels: temperature, light, sound, CO₂ and passive-infrared motion |\n| Acquisition setting | Seven sensor nodes plus one edge/receiving node; approximately 30-second sampling; no HVAC operating during collection |
 | Target | Occupancy count, represented by four classes |
 | Chronology | Blocks begin when adjacent timestamps differ by strictly more than 120 seconds |
 | Supervised baselines | Logistic Regression and Random Forest, with majority and missingness-augmented comparisons |
@@ -36,7 +36,7 @@ The distinction between a *change in sensor distribution* and a *physical sensor
 | Adaptive comparison | Fixed, guarded-adaptive and unguarded-adaptive references |
 | Reproducibility | Code, tests, protocols, run manifests, CSV outputs and figures |
 
-Dataset source: [Singh and Chaudhari, Room Occupancy Estimation, UCI Machine Learning Repository](https://doi.org/10.24432/C5P605). The dataset is separately licensed under CC BY 4.0; the repository's MIT software licence does not replace its attribution requirements.
+Dataset source: [Singh and Chaudhari, Room Occupancy Estimation, UCI Machine Learning Repository](https://doi.org/10.24432/C5P605). The dataset is separately licensed under CC BY 4.0; the repository's MIT software licence does not replace its attribution requirements. This is a single-room, controlled non-HVAC dataset; it is not a test of sensor monitoring on an operating HVAC installation.
 
 ## 3. Evaluation design and data boundaries
 
