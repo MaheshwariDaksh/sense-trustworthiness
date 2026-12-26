@@ -9,8 +9,7 @@ venv/
 *.egg-info/
 build/
 dist/
-data/raw/*.csv
-data/raw/*.sha256
+data/raw/
 results/*.csv
 results/*.json
 results/figures/*.png

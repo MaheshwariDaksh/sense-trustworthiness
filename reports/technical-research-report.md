@@ -1,6 +1,6 @@
 # Trustworthy Occupancy Sensor Streams: Robustness, Temporal Shift, and Label-Blind Monitoring
 
-**Research report · initially prepared 21 December 2026; updated 24 December 2026**  
+**Research report · initially prepared 21 December 2026; updated 26 December 2026**  
 **Author:** Daksh P. Maheshwari, undergraduate, Singapore University of Technology and Design  
 **Project status:** Exploratory, reproducible single-room case study; not a validated deployment system.
 
@@ -242,6 +242,8 @@ A supplementary interpretable, label-blind anomaly study is documented separatel
 The finite-state transition diagnostic is documented separately in `reports/state-transition-diagnostic-report.md` with its protocol in `docs/research/state-transition-study-protocol.md` and the retained v1/v2 outputs in `results-state-transition-v1/` and `results-state-transition-v2/`. The v2 reference produced state support counts of 61, 1 and 1, and only 0–1 of 10 selected placements per scenario triggered a candidate alert at onset. This is preserved as a negative exploratory result, not a successful detector or a reproduction of STAD.
 
 AI-assisted coding and review tools were used during project implementation. The author directed the research questions and protocol iterations, ran and checked the experiments, examined the generated evidence, and verified the software test suite. The repository avoids representing the project as entirely hand-coded or as a published peer-reviewed study.
+
+The final scope, checksum/reproducibility controls and verified release evidence are recorded in the [research release closeout record](../docs/research/release-closeout-record.md).
 
 ## References
 

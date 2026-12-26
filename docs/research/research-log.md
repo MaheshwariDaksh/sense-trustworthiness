@@ -33,9 +33,7 @@
 - Need obtain the official CSV, run the true audit, inspect per-day class coverage and confirm the day split is viable.
 - If the latest day lacks meaningful label support, revisit the evaluation design and clearly document the revised protocol before reading model results.
 
-## Next entry
-
-Record the actual dataset audit and first clean-baseline results only after the official dataset has been loaded and the experiment run end-to-end.
+> The kickoff blockers above are a historical snapshot; the official dataset was subsequently audited and analysed in the entries below.
 
 
 ## 20 December 2026 — First real-data experiment reviewed
@@ -162,3 +160,20 @@ Record the actual dataset audit and first clean-baseline results only after the 
 - Full-data benchmark run [#15](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51403707157) completed successfully, including tests, Ruff, checksum-verified download, 10-replicate study and result publication.
 - Latest quality matrix at the closeout report commit completed 72 tests on each of Python 3.10, 3.11 and 3.12 with Ruff clean. The generated benchmark environment was Python 3.12.16, NumPy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, SciPy 1.18.1 and Matplotlib 3.11.2.
 - Remaining limits: one room; no physical fault labels or independent buildings; unverified control and unknown natural-stream status; no persistent online detector or formal false-alarm calibration.
+
+## 24 December 2026 — Finite-state transition diagnostic pilot
+
+- Added a deliberately lightweight, label-blind reference-only state-transition diagnostic motivated by the Chair's public work on state-aware stream analysis. It is not a reproduction of STAD.
+- Preserved both pilot versions. The 60-row v1 reference had 15 windows and state support 13/1/1. The post-pilot exploratory 15-row v2 configuration had 63 windows but support 61/1/1; its observed transition graph remained sparse.
+- Across four synthetic intervention families with ten placements each, candidate alerts at onset occurred in 0/10 single-sensor placements and 1/10 placements for each light-group scenario. The result is retained as a negative exploratory finding, not detector success.
+- In the unverified block-5 control candidate, 2 of 48 windows were candidate alerts; in block 6, 1 of 127. Neither stream has verified fault ground truth, so these are not field false-alarm rates.
+- The full-data workflow [#19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029) completed its tests, Ruff, checksum-verified UCI download, both supplementary studies, output upload and result publication. The resulting outputs were merged to `main`.
+
+## 26 December 2026 — Bounded research release closeout
+
+- Rechecked the approved scope: close the existing single-room exploratory study; do not add another dataset, new detector, synthetic scenarios or threshold tuning.
+- Verified the downloader pins the analysed UCI CSV hash `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`, rejects a mismatch before writing, and keeps `--force` separate from `--allow-dataset-version-change`. Seven focused downloader tests cover the checksum and permission cases.
+- Reconciled the README, project status, research showcase, reproducibility guide and active technical report. The old report outline is explicitly archived; its remaining template prompt is no longer presented as an instruction.
+- The latest completed main-branch quality matrix at this closeout, [run #98](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51420014209), passed 80 tests on each of Python 3.10, 3.11 and 3.12; Ruff passed in all jobs.
+- The historical 21 December Windows run (45 tests; Ruff unavailable locally at that checkpoint) is retained as historical evidence and not conflated with the later CI matrix.
+- No new scientific claims are introduced. The project remains limited to one room, synthetic sensor perturbations, unknown natural-stream fault status, no physical fault labels and no independent building validation. These are scientific limitations, not incomplete tasks within the defined release.
