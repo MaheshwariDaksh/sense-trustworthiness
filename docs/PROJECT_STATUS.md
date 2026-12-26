@@ -1,7 +1,7 @@
 # Project Status — Final Exploratory Research Release
 
-**Snapshot date:** 24 December 2026  
-**Status:** Six established exploratory investigations plus one negative-result state-transition pilot completed; independent site validation and verified sensor-fault labels remain outstanding.
+**Snapshot date:** 26 December 2026  
+**Status:** The bounded exploratory research release is closed as of 26 December 2026. Independent site validation and verified sensor-fault labels remain outside the available evidence.
 
 ## Research question
 
@@ -37,8 +37,9 @@ How robust are occupancy-estimation models and sensor-stream monitors to missing
 
 ## Verification
 
-- The latest post-merge main-branch quality run [#90](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51412758679) completed successfully on commit `eb820c4066fc0eea2b79097302fe93ecb88bd6c5`: **80 tests passed** on Python 3.10, 3.11 and 3.12, and Ruff reported “All checks passed!” in all three jobs.
-- The full-data sensor-stream research workflow [#19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029) completed successfully on the state-transition research branch before merge. It ran the complete test suite and Ruff, downloaded and checksum-verified the UCI dataset, executed both supplementary analyses, uploaded the generated outputs and published the result files. The resulting supplementary output directories are included on `main`.
+- The latest completed main-branch quality matrix at this closeout, [run #98](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51420014209), passed **80 tests on each of Python 3.10, 3.11 and 3.12**, and Ruff passed in all three jobs. It verifies commit `956757201882436b5605734b23ad0aa0016658ac`.
+- Historical local Windows verification on 21 December 2026 recorded **45 tests passed** and successful source/test/script compilation. Ruff was not installed in that earlier local environment; that result is a historical checkpoint, not the current verification gate.
+- The full-data sensor-stream research workflow [#19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029) completed successfully on the state-transition research branch before merge. Its test, Ruff, checksum-verified UCI download, interpretable anomaly study, finite-state transition study, artifact upload and result-publication steps all completed successfully. The generated supplementary outputs are included on `main`.
 - The exact analysed dataset SHA-256 is `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`.
 - The supplementary benchmark environment was Python 3.12.16, NumPy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, SciPy 1.18.1 and Matplotlib 3.11.2. This is the captured environment for that run, not a lockfile for all historical experiments.
 
@@ -60,5 +61,6 @@ Single room, controlled occupancy range 0–3, class imbalance, temporal depende
 - Application statement: `docs/application/rc-trust-research-statement.md`
 - Final protocol: `docs/research/final-study-protocol.md`
 - Reproduction: `docs/reproducibility.md`
+- Final release closeout record: `docs/research/release-closeout-record.md`
 - GitHub publishing: `GITHUB_SETUP.md`
 - Saved outputs: `results-baseline/`, `results-block8-forensics/`, `results-lighting-sensitivity/`, `results-label-blind-drift-v1/`, `results-label-blind-drift-v1.1/`, and `results-adaptive-reference-v2/`.
