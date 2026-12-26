@@ -7,7 +7,7 @@
 
 ## Executive summary
 
-A focused sensitivity experiment shows that the three light channels are substantially more disruptive when shifted downward together than when shifted individually. At a requested 2-training-standard-deviation downward ramp on `S1_Light`, `S2_Light` and `S3_Light`, class-3 recall fell from clean-validation levels of **1.000 to 0.7846** for Logistic Regression, **0.7923 to 0.2436** for Random Forest, and **0.9923 to 0.7641** for missingness-augmented Logistic Regression.
+A focused sensitivity experiment shows that the three light channels are substantially more disruptive when shifted downward together than when shifted individually. At a requested 2-training-standard-deviation downward ramp on `S1_Light`, `S2_Light` and `S3_Light`, class-3 recall fell from clean-validation levels of **100.00% to 78.46% ± 1.66 percentage points** for Logistic Regression, **79.23% to 24.36% ± 3.46 pp** for Random Forest, and **99.23% to 76.41% ± 4.46 pp** for missingness-augmented Logistic Regression. Shifted values are means ± population SD across three onset placements.
 
 On true class-3 observations, the combined 2-SD intervention changed the predicted class for **21.5%**, **54.9%** and **22.8%** of rows respectively. Mean probability total-variation change on those class-3 rows was **0.323**, **0.555** and **0.316**. The effect is considerably larger than most single-channel interventions.
 
@@ -77,7 +77,7 @@ The all-three intervention is the clearest degradation case. The single-channel 
 | Random Forest | 0.7923 | 0.7795 | 0.7487 | 0.2436 | 0.6215 | 54.9% | 0.555 |
 | Missingness-augmented Logistic Regression | 0.9923 | 0.9923 | 0.9769 | 0.7641 | 0.8003 | 22.8% | 0.316 |
 
-The combined 2-SD condition also changed approximately 8.4%–8.9% of predictions across all validation rows, but the effect was much more concentrated on true class-3 observations. For Logistic Regression, macro-F1 rose from 0.7621 to 0.8078 even though class-3 recall fell from 1.0000 to 0.7846; the aggregate score therefore obscures a material class-specific loss. The class-3 probability total-variation measure is the mean, over true class-3 rows, of one-half the L1 distance between the clean and perturbed class-probability vectors.
+The combined 2-SD condition was repeated with onset-placement seeds 17, 31 and 47. The models were fitted once with fixed random state 42; the seeds vary onset positions and do not represent three retraining runs. Each run has class-3 support 130. The correct class-3 predictions by seed were LR **101, 105, 100**; RF **29, 38, 28**; augmented LR **98, 107, 93** (each out of 130). The reported SD is the population SD (`ddof=0`) across these three recalls. It is not a confidence interval and does not represent variation across model fits. The clean counts are taken directly from `clean_validation_metrics.csv`, not inferred from rounded percentages.\n\nThe combined 2-SD condition also changed approximately 8.4%–8.9% of predictions across all validation rows, but the effect was much more concentrated on true class-3 observations. For Logistic Regression, macro-F1 rose from 0.7621 to 0.8078 even though class-3 recall fell from 1.0000 to 0.7846; the aggregate score therefore obscures a material class-specific loss. The class-3 probability total-variation measure is the mean, over true class-3 rows, of one-half the L1 distance between the clean and perturbed class-probability vectors.
 
 ### 3.4 What this says about individual sensors
 
