@@ -47,9 +47,9 @@ The final finite-state pilot remains a negative exploratory result: the v2 refer
 
 [Workflow run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029) completed successfully on the state-transition research branch before merge. Its steps for the complete test suite, Ruff, checksum-verified dataset download, interpretable anomaly study, finite-state transition study, output artifact upload and result publication all completed successfully. The generated result directories are included on `main`.
 
-### Main-branch quality matrix before the final documentation-only closeout
+### Main-branch quality matrix at the start of this correction cycle
 
-[GitHub Actions run #98](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51420014209) completed successfully on commit `956757201882436b5605734b23ad0aa0016658ac`:
+[GitHub Actions run #116](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51941111488) completed successfully on base commit `5ab4044f45f961ccaeeeece10472f7158ca6e4cc`. It is historical baseline evidence; it does not verify the subsequent correction-branch changes:
 
 | Python | Pytest | Ruff |
 |---|---:|---|
