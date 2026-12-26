@@ -72,11 +72,11 @@ The all-three intervention is the clearest degradation case. The single-channel 
 
 ### 3.3 Combined downward lighting shift
 
-| Model | Clean recall | 0.5 SD | 1.0 SD | 2.0 SD | Macro-F1 at 2 SD | Class-3 prediction-flip rate at 2 SD | Class-3 mean probability TV at 2 SD |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Logistic Regression | 1.0000 | 1.0000 | 1.0000 | 0.7846 | 0.8078 | 21.5% | 0.323 |
-| Random Forest | 0.7923 | 0.7795 | 0.7487 | 0.2436 | 0.6215 | 54.9% | 0.555 |
-| Missingness-augmented Logistic Regression | 0.9923 | 0.9923 | 0.9769 | 0.7641 | 0.8003 | 22.8% | 0.316 |
+| Model | Clean recall | 0.5 SD | 1.0 SD | 2.0 SD, mean ± population SD | Clean-to-shift drop | Macro-F1 at 2 SD | Class-3 prediction-flip rate at 2 SD | Class-3 mean probability TV at 2 SD |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Logistic Regression | 100.00% | 100.00% | 100.00% | **78.46% ± 1.66 pp** | **21.54 pp** | 0.8078 | 21.5% | 0.323 |
+| Random Forest | 79.23% | 77.95% | 74.87% | **24.36% ± 3.46 pp** | **54.87 pp** | 0.6215 | 54.9% | 0.555 |
+| Missingness-augmented Logistic Regression | 99.23% | 99.23% | 97.69% | **76.41% ± 4.46 pp** | **22.82 pp** | 0.8003 | 22.8% | 0.316 |
 
 The combined 2-SD condition was repeated with onset-placement seeds 17, 31 and 47. The models were fitted once with fixed random state 42; the seeds vary onset positions and do not represent three retraining runs. Each run has class-3 support 130. The correct class-3 predictions by seed were LR **101, 105, 100**; RF **29, 38, 28**; augmented LR **98, 107, 93** (each out of 130). The reported SD is the population SD (`ddof=0`) across these three recalls. It is not a confidence interval and does not represent variation across model fits. The clean counts are taken directly from `clean_validation_metrics.csv`, not inferred from rounded percentages.
 
