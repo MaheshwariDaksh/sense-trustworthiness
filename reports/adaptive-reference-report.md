@@ -12,6 +12,10 @@ At Q95, the fixed monitor detected all four controlled synthetic shifts. The con
 
 No sustained alert episodes occurred on the unmodified block-5 suffix or natural block 6 at the tested thresholds/policies. This is not a measured deployment false-alarm rate: the suffix is not verified fault-free, block 6 has unknown fault status, and each is a single chronological stream. Adaptive references nonetheless moved by up to about 3 training standard deviations on block 6, showing that quiet alert output can coexist with substantial baseline movement.
 
+## Related work and comparison boundary
+
+Le et al. (e-Energy 2026) describe a smart-building anomaly-detection approach that uses a temporal convolutional variational autoencoder and clustering of gradient profiles to separate normal operation, normal drift and attacks, with selective online updating. Their labelled building air-handling data and attack scenarios are different from this single-room dataset, which had no HVAC operating and has no verified physical fault labels. Their Table 2 reports non-zero contamination under selective updating. Selective and full updates are close on the reported contamination values (0.54% vs 0.55%, 2.81% vs 3.10%, and 0.29% vs 0.35%); the clearer gain is over not updating. Accordingly, that paper should not be cited as evidence that update gating greatly outperforms unrestricted updating or makes contamination-free adaptation possible. [Le et al. (2026)](https://doi.org/10.1145/3744255.3811742).
+
 ## Data and protocol
 
 The SHA-256 matches the previously audited UCI CSV. Recording blocks are timestamp-derived using a strict gap greater than 120 seconds; they are analytical blocks, not ground-truth session labels.
