@@ -59,7 +59,12 @@ The realized maximum shift is recorded in training-standard-deviation units. Ada
 
 Report sustained alert episodes, pre-onset alert episodes, detection delay from the injected onset to the end of the first sustained-alert window, and maximum/final reference movement in training-SD units. Lower alert counts are not automatically better: a monitor can appear quiet because an adaptive reference has absorbed the shift.
 
-## Timestamp gaps and call boundaries\n\nThe scoring methods form windows by row position and validate that supplied timestamps are ordered; they do not automatically split a call at a large timestamp gap. Each invocation must therefore contain one contiguous recording block. The research scripts pass the analytical blocks separately. Concatenating multiple blocks and scoring them in one call could create windows that cross recording gaps and is outside this protocol.\n\n## Limitations\n
+## Timestamp gaps and call boundaries
+
+The scoring methods form windows by row position and validate that supplied timestamps are ordered; they do not automatically split a call at a large timestamp gap. Each invocation must therefore contain one contiguous recording block. The research scripts pass the analytical blocks separately. Concatenating multiple blocks and scoring them in one call could create windows that cross recording gaps and is outside this protocol.
+
+## Limitations
+
 - Only one room and one dataset are studied.
 - Four synthetic scenarios do not span the full space of sensor faults or benign environmental changes.
 - Synthetic shift directions are chosen using unlabelled sensor statistics from the control suffix; this is a controlled sensitivity benchmark, not a naturally occurring fault study.
