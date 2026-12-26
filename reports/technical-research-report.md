@@ -1,6 +1,6 @@
 # Trustworthy Occupancy Sensor Streams: Robustness, Temporal Shift, and Label-Blind Monitoring
 
-**Research report · initially prepared 21 December 2026; updated 26 December 2026**  
+**Research report · initially prepared 21 December 2026; updated 27 December 2026**  
 **Author:** Daksh P. Maheshwari, undergraduate, Singapore University of Technology and Design  
 **Project status:** Exploratory, reproducible single-room case study; not a validated deployment system.
 
@@ -14,7 +14,7 @@ A further, deliberately modest finite-state transition pilot tested whether the 
 
 The strongest finding is a large temporal generalisation gap for the highest occupancy class. On the later chronological block, the class-3 recall was 3.48% for Logistic Regression, 1.00% for Random Forest, and 3.98% for a missingness-augmented Logistic Regression model. The majority-class baseline still achieved 85.62% accuracy, illustrating why accuracy alone is misleading under the dataset's class imbalance. The class-3 sensor distributions in the later block differed sharply from training, especially in the light channels and CO₂. This is evidence of a distribution shift, but not evidence that a sensor physically failed: legitimate environmental change, sensor calibration, acquisition differences, and label timing remain possible explanations.
 
-A deliberately outcome-conditioned validation experiment then showed that a simultaneous 2-training-standard-deviation downward perturbation to three light channels reduced class-3 recall from 100.0% to 78.5% for Logistic Regression, from 79.2% to 24.4% for Random Forest, and from 99.2% to 76.4% for the missingness-augmented model. This is a sensitivity diagnostic aligned to the validation class-3 interval, not a prospective fault-detection test.
+A deliberately outcome-conditioned validation experiment then showed that a simultaneous 2-training-standard-deviation downward perturbation to three light channels reduced class-3 recall to **78.46% ± 1.66 pp** for Logistic Regression, **24.36% ± 3.46 pp** for Random Forest, and **76.41% ± 4.46 pp** for the missingness-augmented model, compared with clean recalls of 100.00%, 79.23% and 99.23%. These are means ± population SD across three onset placements (seeds 17, 31 and 47) with models fitted once at random state 42; they are not confidence intervals or retraining variability. This is a sensitivity diagnostic aligned to the validation class-3 interval, not a prospective fault-detection test.
 
 The label-blind monitor used rolling sensor-only distribution scores. A global monitor was conservative and missed the tested light-only shifts; a targeted light-channel monitor detected some large upward shifts but was direction- and channel-dependent. In the adaptive-reference study, the most conservative guarded policy matched the fixed monitor on four synthetic shifts, while unguarded adaptation missed all four by absorbing the changes into its reference. No sustained alerts occurred on two short unmodified/natural streams, but these observations do not establish a field false-alarm rate; one stream is only a control candidate, and the natural stream's fault status is unknown.
 
@@ -189,6 +189,8 @@ At Q95, four sensor-only synthetic interventions were evaluated: a slow 4-SD S4-
 
 The detection delays for the fixed and most conservative guarded policies were 9,436 seconds for the slow S4-light ramp, 2,543 seconds for the abrupt S4-light step, 11,764 seconds for the slow S1-temperature ramp, and 2,084 seconds for the abrupt S1-temperature step. These are delays in this specific 30-second-sampled stream/window setup, not universal guarantees.
 
+A recent smart-building comparator is Le et al. (e-Energy 2026), who combine a temporal convolutional VAE with gradient-profile clustering to distinguish normal operation, normal drift and attacks, then update selectively. Their labelled air-handling and attack setting differs from this one-room, no-HVAC dataset. Table 2 reports non-zero contamination under selective updating, and selective and full updates have similar reported contamination rates; the clearer gain is over not updating. The paper therefore motivates drift-aware adaptation but does not establish that update gating greatly outperforms unrestricted updating or eliminates contamination.
+
 No sustained episodes occurred on the 46-window unmodified block-5 suffix or the 125-window natural block-6 stream across the tested policies at Q95. The suffix is not verified fault-free, and block 6 has unknown fault ground truth. These observations are not a statistical false-alarm guarantee. Further, adaptive references moved by up to approximately 3 training SD on block 6 under the more permissive and unguarded policies despite no sustained alert; this is a contamination risk. The conservative policy moved less, but it did not outperform the fixed monitor in the four tested synthetic cases.
 
 ![Synthetic alert episodes by adaptive policy](../results-adaptive-reference-v2/figures/synthetic_alert_episodes_q95.png)
@@ -255,8 +257,8 @@ The final scope, checksum/reproducibility controls and verified release evidence
 4. Gama, J., Žliobaitė, I., Bifet, A., Pechenizkiy, M., & Bouchachia, A. (2014). A survey on concept drift adaptation. *ACM Computing Surveys, 46*(4), Article 44. [https://doi.org/10.1145/2523813](https://doi.org/10.1145/2523813).
 5. Che, Z., Purushotham, S., Cho, K., Sontag, D., & Liu, Y. (2018). Recurrent Neural Networks for Multivariate Time Series with Missing Values. *Scientific Reports, 8*, 6085. [https://doi.org/10.1038/s41598-018-24271-9](https://doi.org/10.1038/s41598-018-24271-9).
 6. Wenig, P., Schmidl, S., & Papenbrock, T. (2022). TimeEval: A Benchmarking Toolkit for Time Series Anomaly Detection Algorithms. *Proceedings of the VLDB Endowment, 15*(12), 3678–3681. [https://doi.org/10.14778/3554821.3554873](https://doi.org/10.14778/3554821.3554873).
-7. Fariha, A., et al. (2021). Conformance Constraint Discovery: Measuring Trust in Data-Driven Systems. *Proceedings of the 2021 ACM SIGMOD International Conference on Management of Data*. [https://doi.org/10.1145/3448016.3452795](https://doi.org/10.1145/3448016.3452795).
-8. Le et al. (2026). Drift-Aware Online Anomaly Detection in Smart Buildings via Temporal Variational Autoencoder Gradient Profile. *ACM International Conference on Future Energy Systems (e-Energy 2026)*. [https://doi.org/10.1145/3744255.3811742](https://doi.org/10.1145/3744255.3811742).
+7. Fariha, A., Tiwari, A., Radhakrishna, A., Gulwani, S., & Meliou, A. (2021). Conformance Constraint Discovery: Measuring Trust in Data-Driven Systems. *Proceedings of the 2021 ACM SIGMOD International Conference on Management of Data*, 499–512. [https://doi.org/10.1145/3448016.3452795](https://doi.org/10.1145/3448016.3452795).
+8. Le, T. L. T., Tan, H. C., Ng, Z. W., Kalbarczyk, Z., Yau, D. K. Y., Mashima, D., & Lou, X. (2026). Drift-Aware Online Anomaly Detection in Smart Buildings via Temporal Variational Autoencoder Gradient Profile. *Proceedings of the 17th ACM International Conference on Future and Sustainable Energy Systems (e-Energy ’26)*, 272–283. [https://doi.org/10.1145/3744255.3811742](https://doi.org/10.1145/3744255.3811742).
 
 ---
 
