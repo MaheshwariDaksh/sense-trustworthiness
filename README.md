@@ -185,7 +185,7 @@ python run_state_transition_study.py --data data\raw\Occupancy_Estimation.csv --
 
 ### Verification
 
-The latest post-merge main-branch quality matrix, [run #90](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51412758679), passed **80 tests on each of Python 3.10, 3.11 and 3.12**, and Ruff passed in all three jobs. The full-data sensor-stream research workflow, [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029), completed on the state-transition research branch before merge: it verified the pinned UCI dataset, ran both supplementary analyses, uploaded outputs and published the regenerated result files. Those result directories are included on `main`. See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for subsequent runs.
+The latest completed main-branch quality matrix at this closeout, [run #98](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51420014209), passed **80 tests on each of Python 3.10, 3.11 and 3.12**, and Ruff passed in all three jobs. It verifies commit `956757201882436b5605734b23ad0aa0016658ac`. The full-data sensor-stream research workflow, [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029), completed on the state-transition research branch before merge: it verified the pinned UCI dataset, ran both supplementary analyses, uploaded outputs and published the regenerated result files. Those result directories are included on `main`. See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for subsequent runs.
 
 ## Researcher's contribution and tooling
 
@@ -230,6 +230,7 @@ The finite-state pilot further shows that this dataset does not provide enough s
 - [Final study protocol](docs/research/final-study-protocol.md)
 - [Dataset card](docs/research/dataset-card.md)
 - [Reproducibility guide](docs/reproducibility.md)
+- [Research release closeout record](docs/research/release-closeout-record.md)
 - [Research log](docs/research/research-log.md)
 - [RC Trust research statement draft](docs/application/rc-trust-research-statement.md)
 - [Short project abstract](docs/application/project-abstract.md)
