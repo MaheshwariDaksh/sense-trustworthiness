@@ -242,8 +242,8 @@ The run manifest records the dataset digest, chronological split sizes, sensor f
 4. Klüttermann, S., Katzke, T., & Müller, E. (2025). *Unsupervised Surrogate Anomaly Detection* (DEAN). arXiv:2504.20733. https://arxiv.org/abs/2504.20733.
 5. Li, B., Gupta, S., & Müller, E. (2024). State-transition-aware anomaly detection under concept drifts. *Data & Knowledge Engineering, 154*, 102365. https://doi.org/10.1016/j.datak.2024.102365.
 6. Klüttermann, S., Gupta, S., & Müller, E. (2025). Evaluating Anomaly Detection Algorithms: The Role of Hyperparameters and Standardized Benchmarks. *2025 IEEE International Conference on Data Science and Advanced Analytics*. https://doi.org/10.1109/DSAA65442.2025.11247988.
-7. Fariha, A., et al. (2021). Conformance Constraint Discovery: Measuring Trust in Data-Driven Systems. *Proceedings of the 2021 ACM SIGMOD International Conference on Management of Data*. https://doi.org/10.1145/3448016.3452795.
-8. Le et al. (2026). Drift-Aware Online Anomaly Detection in Smart Buildings via Temporal Variational Autoencoder Gradient Profile. *ACM International Conference on Future Energy Systems (e-Energy 2026)*. https://doi.org/10.1145/3744255.3811742.
+7. Fariha, A., Tiwari, A., Radhakrishna, A., Gulwani, S., & Meliou, A. (2021). Conformance Constraint Discovery: Measuring Trust in Data-Driven Systems. *Proceedings of the 2021 ACM SIGMOD International Conference on Management of Data*, 499–512. https://doi.org/10.1145/3448016.3452795.
+8. Le, T. L. T., Tan, H. C., Ng, Z. W., Kalbarczyk, Z., Yau, D. K. Y., Mashima, D., & Lou, X. (2026). Drift-Aware Online Anomaly Detection in Smart Buildings via Temporal Variational Autoencoder Gradient Profile. *Proceedings of the 17th ACM International Conference on Future and Sustainable Energy Systems (e-Energy ’26)*, 272–283. https://doi.org/10.1145/3744255.3811742.
 
 ---
 
