@@ -41,7 +41,7 @@ The question is intentionally narrower than physical sensor-fault diagnosis. The
 
 ## 3. Dataset and chronological protocol
 
-The study uses the UCI Room Occupancy Estimation dataset: 10,129 observations from one room, 15 measured sensor channels (temperature, light, sound, CO₂ and passive-infrared motion), and four occupancy-count labels. The raw CSV is not redistributed in this repository. It is downloaded using the checksum-guarded helper; the analysed file SHA-256 is:
+The study uses the UCI Room Occupancy Estimation dataset: 10,129 observations from one 6 m × 4.6 m room, 15 measured sensor channels (temperature, light, sound, CO₂ and passive-infrared motion), and four occupancy-count labels. The source testbed had seven sensor nodes and an edge/receiving node, sampled at approximately 30-second intervals; no HVAC system was operating during collection. The raw CSV is not redistributed in this repository. It is downloaded using the checksum-guarded helper; the analysed file SHA-256 is:
 
 `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`
 
