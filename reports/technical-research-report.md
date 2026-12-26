@@ -38,7 +38,7 @@ These are exploratory questions. The project does not claim that the chosen moni
 
 ### 2.1 Source and measurement setting
 
-The study uses the UCI Machine Learning Repository's *Room Occupancy Estimation* dataset (dataset ID 864; DOI [10.24432/C5P605](https://doi.org/10.24432/C5P605)). The file contains 10,129 rows and 19 columns: `Date`, `Time`, 15 measured sensor channels, `S5_CO2_Slope`, and `Room_Occupancy_Count`. The UCI description places the testbed in a single 6 m × 4.6 m room with seven sensor nodes and one edge/receiving node; data were transmitted at approximately 30-second intervals. No HVAC system was operating during collection. The source also notes that CO₂, sound and PIR sensors required manual calibration. **No HVAC system was operating during collection**, so the findings are about a controlled room-sensing dataset rather than telemetry from an operating HVAC plant. See the [UCI dataset page](https://archive.ics.uci.edu/dataset/864/room+occupancy+estimation) and the associated paper by Singh et al. (2018).
+The study uses the UCI Machine Learning Repository's *Room Occupancy Estimation* dataset (dataset ID 864; DOI [10.24432/C5P605](https://doi.org/10.24432/C5P605)). The file contains 10,129 rows and 19 columns: `Date`, `Time`, 15 measured sensor channels, `S5_CO2_Slope`, and `Room_Occupancy_Count`. The UCI description places the testbed in a single 6 m × 4.6 m room with seven sensor nodes and one edge/receiving node; data were transmitted at approximately 30-second intervals. The source also notes that CO₂, sound and PIR sensors required manual calibration. **No HVAC system was operating during collection**, so the findings are about a controlled room-sensing dataset rather than telemetry from an operating HVAC plant. See the [UCI dataset page](https://archive.ics.uci.edu/dataset/864/room+occupancy+estimation) and the associated paper by Singh et al. (2018).
 
 The associated occupancy-estimation paper provides useful historical context, but not a directly comparable benchmark. Singh et al. report 98.4% accuracy and 0.953 macro-F1 for an RBF SVM with 16 features under unshuffled 10-fold cross-validation; because folds are not chronologically isolated, a training fold can include observations later than a test fold. They also report 97.3% accuracy / 0.929 macro-F1 for a light-only feature set and 93.4% / 0.793 for their best feature set without light, and warn that lighting-habit changes can undermine systems relying on light. These results reinforce the relevance of examining light channels, but they should not be compared numerically with this study's chronological holdout and outcome-conditioned intervention.
 
@@ -147,11 +147,11 @@ To test model sensitivity more directly, downward ramps were applied to S1_Light
 
 At the strongest joint 2-SD shift, class-3 recall changed as follows:
 
-| Model | Clean validation | All-three-light 2-SD shift |
-|---|---:|---:|
-| Logistic Regression | 100.0% | 78.5% |
-| Random Forest | 79.2% | 24.4% |
-| Missingness-augmented Logistic Regression | 99.2% | 76.4% |
+| Model | Clean validation | All-three-light 2-SD shift, mean ± population SD | Drop |
+|---|---:|---:|---:|
+| Logistic Regression | 100.00% (130/130) | **78.46% ± 1.66 pp** | **21.54 pp** |
+| Random Forest | 79.23% (103/130) | **24.36% ± 3.46 pp** | **54.87 pp** |
+| Missingness-augmented Logistic Regression | 99.23% (129/130) | **76.41% ± 4.46 pp** | **22.82 pp** |
 
 The shifted means and population standard deviations are calculated across onset-placement seeds 17, 31 and 47 (`ddof=0`); the models were fit once with random state 42, and each placement has class-3 support 130. The correct counts by seed were LR 101/130, 105/130 and 100/130; RF 29/130, 38/130 and 28/130; augmented LR 98/130, 107/130 and 93/130. The SDs describe placement sensitivity, not retraining variability or confidence intervals. Single-channel perturbations were generally less disruptive. At 2 SD, the Random Forest class-3 recall was 74.6% for S1_Light, 78.5% for S2_Light and 77.7% for S3_Light, versus 24.4% for the combined intervention. Logistic Regression and the missingness-augmented model also deteriorated under the combined shift. Notably, Logistic Regression's aggregate macro-F1 rose slightly even as class-3 recall fell, demonstrating that aggregate scores can conceal a critical class-specific failure.
 
@@ -256,7 +256,7 @@ The final scope, checksum/reproducibility controls and verified release evidence
 5. Che, Z., Purushotham, S., Cho, K., Sontag, D., & Liu, Y. (2018). Recurrent Neural Networks for Multivariate Time Series with Missing Values. *Scientific Reports, 8*, 6085. [https://doi.org/10.1038/s41598-018-24271-9](https://doi.org/10.1038/s41598-018-24271-9).
 6. Wenig, P., Schmidl, S., & Papenbrock, T. (2022). TimeEval: A Benchmarking Toolkit for Time Series Anomaly Detection Algorithms. *Proceedings of the VLDB Endowment, 15*(12), 3678–3681. [https://doi.org/10.14778/3554821.3554873](https://doi.org/10.14778/3554821.3554873).
 7. Fariha, A., et al. (2021). Conformance Constraint Discovery: Measuring Trust in Data-Driven Systems. *Proceedings of the 2021 ACM SIGMOD International Conference on Management of Data*. [https://doi.org/10.1145/3448016.3452795](https://doi.org/10.1145/3448016.3452795).
-8. Le, et al. (2026). Drift-Aware Online Anomaly Detection in Smart Buildings via Temporal Variational Autoencoder Gradient Profile. *ACM International Conference on Future Energy Systems (e-Energy 2026)*. [https://doi.org/10.1145/3744255.3811742](https://doi.org/10.1145/3744255.3811742).
+8. Le et al. (2026). Drift-Aware Online Anomaly Detection in Smart Buildings via Temporal Variational Autoencoder Gradient Profile. *ACM International Conference on Future Energy Systems (e-Energy 2026)*. [https://doi.org/10.1145/3744255.3811742](https://doi.org/10.1145/3744255.3811742).
 
 ---
 
