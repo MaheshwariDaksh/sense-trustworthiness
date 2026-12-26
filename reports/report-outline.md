@@ -4,7 +4,7 @@
 
 **Author:** Daksh P. Maheshwari  
 **Dataset:** UCI Room Occupancy Estimation (DOI: 10.24432/C5P605)  
-**Status:** Research report template — populate only after running the official dataset.
+**Status:** Archived historical outline — do not populate or use as the active report. Refer to the completed [Technical Research Report](technical-research-report.md).
 
 ## Abstract
 
