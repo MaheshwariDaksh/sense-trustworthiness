@@ -36,7 +36,7 @@ python -m sensor_trust audit --data data/raw/Occupancy_Estimation.csv
 
 The 45-test count recorded in the original local verification is a historical checkpoint, not a target for the closeout revision. Record the actual output when verifying the current checkout. Package dependency versions may change over time; this repository does not include a complete lock file for the original analysis environment.
 
-For the latest main-branch verification, [GitHub Actions run #90](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51412758679) passed 80 tests on each of Python 3.10, 3.11 and 3.12, with Ruff clean in every job. The full-data supplementary research workflow is recorded in [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029); it ran the checksum-verified dataset download and both supplementary studies before the results were merged to `main`.
+For the latest completed main-branch verification at this closeout, [GitHub Actions run #98](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51420014209) passed 80 tests on each of Python 3.10, 3.11 and 3.12, with Ruff clean in every job. The run verifies commit `956757201882436b5605734b23ad0aa0016658ac`. The full-data supplementary research workflow is recorded in [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029); it ran the checksum-verified dataset download and both supplementary studies before the results were merged to `main`.
 
 ## Primary supervised robustness run
 
@@ -91,4 +91,5 @@ The first 60-observation pilot is retained in `results-state-transition-v1/`; th
 - The test split has already been examined. Re-running is for reproducibility, not for claiming a pristine holdout.
 - Overlapping windows are dependent; empirical quantiles do not provide formal false-alarm guarantees.
 - Random seeds for the stress experiments are saved in run manifests.
+- The scope, verification record and scientific acceptance boundaries are summarised in [the research release closeout record](research/release-closeout-record.md).
 - Results may vary slightly across library versions and platform builds. Keep manifests and exact outputs together.
