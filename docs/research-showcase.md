@@ -187,9 +187,10 @@ The repository includes experiment scripts, automated tests, protocols, saved ou
 - [Dataset card](research/dataset-card.md)
 - [Research log](research/research-log.md)
 - [Reproducibility guide](reproducibility.md)
+- [Research release closeout record](research/release-closeout-record.md)
 - [Project abstract](application/project-abstract.md)
 
-The latest post-merge main-branch quality matrix, [run #90](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51412758679), passed **80 tests on each of Python 3.10, 3.11 and 3.12**, and Ruff passed in all three jobs. The full-data sensor-stream research workflow, [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029), completed on the state-transition research branch before merge: it checksum-verified the UCI dataset, ran both supplementary studies, uploaded their outputs and published the regenerated result files. Those outputs are included on `main`. See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for current runs.
+The latest completed main-branch quality matrix at this closeout, [run #98](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51420014209), passed **80 tests on each of Python 3.10, 3.11 and 3.12**, and Ruff passed in all three jobs. It verifies commit `956757201882436b5605734b23ad0aa0016658ac`. The full-data sensor-stream research workflow, [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029), completed on the state-transition research branch before merge: it checksum-verified the UCI dataset, ran both supplementary studies, uploaded their outputs and published the regenerated result files. Those outputs are included on `main`. See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for current runs.
 
 ## 11. Investigation E — interpretable, label-blind anomaly scoring
 
