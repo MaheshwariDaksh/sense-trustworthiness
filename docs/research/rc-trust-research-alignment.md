@@ -24,6 +24,16 @@ Official sources:
 - [Benchmarking anomaly detectors and hyperparameter sensitivity (DSAA 2025)](https://doi.org/10.1109/DSAA65442.2025.11247988)
 - Li, Gupta & Müller (2024), [State-transition-aware anomaly detection under concept drifts](https://doi.org/10.1016/j.datak.2024.102365)
 
+
+### Related literature relevant to the technical problem
+
+These publications are included as methodological context; they should not be read as work by, or endorsement from, the RC Trust chairs.
+
+- **Fariha et al. (SIGMOD 2021), _Conformance Constraint Discovery: Measuring Trust in Data-Driven Systems_.** Conformance constraints bound arithmetic projections of numerical attributes and quantify tuple-level non-conformance, including in trusted machine learning and data-drift settings. The robust pairwise affine residuals in this repository are a restricted two-variable relative to this broader constraint-discovery idea. They are not a new formulation of conformance constraints, and the project does not claim novelty for the general idea of checking arithmetic relationships. [DOI 10.1145/3448016.3452795](https://doi.org/10.1145/3448016.3452795).
+- **Le et al. (e-Energy 2026), _Drift-Aware Online Anomaly Detection in Smart Buildings via Temporal Variational Autoencoder Gradient Profile_.** This work combines a temporal convolutional VAE with clustering over gradient profiles to distinguish normal operation, normal drift and attacks, with selective online updates. Its evaluation uses manually labelled BMS telemetry from three datasets in a 16-storey facility: one office and two meeting rooms, with airflow/damper, room-temperature/setpoint, valve-feedback and chilled-water pump variables. Labels distinguish normal operation, normal drift and attacks using AHU/pump operating conditions and setpoints, a very different setting from this single-room, no-HVAC occupancy dataset. Table 2 reports similar contamination rates for selective and full updating (0.54% vs 0.55%, 2.81% vs 3.10%, and 0.29% vs 0.35%); selective-update F2 is marginally higher in L4 (0.950 vs 0.949), the same in L14-MR1 (0.788), and lower in L14-MR2 (0.701 vs 0.709). The clearer improvement is over not updating, not a consistent advantage over unrestricted updating. [DOI 10.1145/3744255.3811742](https://doi.org/10.1145/3744255.3811742).
+- **Singh et al. (2018), _Machine Learning-Based Occupancy Estimation Using Multivariate Sensor Nodes_.** The associated UCI occupancy paper reports strong results in its own cross-validation evaluation and a large contribution from light features. Its experimental protocol and feature configurations differ from the chronological evaluation here; it is historical motivation, not a numerical benchmark for this repository. [DOI 10.1109/GLOCOMW.2018.8644432](https://doi.org/10.1109/GLOCOMW.2018.8644432).
+
+
 ### Markus Pauly — Mathematical Statistics and Applications in Industry
 
 The Chair of Mathematical Statistics and Applications in Industry lists resampling, semi- and non-parametric methods, statistical learning, multivariate and repeated-measures analysis, and time-series analysis among its research interests.
@@ -55,7 +65,7 @@ Official sources:
 4. The block-5 suffix is an unmodified control candidate, not a verified healthy period. Block 6 has unknown fault status. Their alert rates are descriptive, not false-positive rates.
 5. The dataset is one room and one released CSV. The later block 8 was already examined in previous exploratory work and is excluded from this new study. No cross-building generalisation is established.
 6. Empirical quantiles on temporally dependent observations do not constitute formal false-alarm guarantees.
-7. This project is an independently implemented baseline and evaluation exercise. It is not a reproduction of SYRAN, DEAN or another group’s software; it makes no state-of-the-art or novelty claim.
+7. This project is an independently implemented baseline and evaluation exercise. It is not a reproduction of SYRAN, DEAN, the conformance-constraint method or the smart-building VAE method; it makes no state-of-the-art or novelty claim.
 
 ## Appropriate research question
 

@@ -19,7 +19,7 @@ Building-monitoring models can fail when sensor streams change. A monitoring sys
 | Question | Main observation |
 |---|---|
 | Do models generalise to later sensor conditions? | Class-3 recall fell to **3.48%** for Logistic Regression, **1.00%** for Random Forest and **3.98%** for missingness-augmented Logistic Regression in a later, previously inspected block. |
-| Can simultaneous sensor shifts affect predictions? | A validation-only, outcome-conditioned 2-SD downward shift across three light channels reduced class-3 recall to **78.5%**, **24.4%** and **76.4%**, respectively. |
+| Can simultaneous sensor shifts affect predictions? | A validation-only, outcome-conditioned 2-SD downward shift across three light channels reduced class-3 recall to **78.46% ± 1.66 pp**, **24.36% ± 3.46 pp** and **76.41% ± 4.46 pp** (mean ± population SD across three onset placements), respectively. |
 | Can a simple label-blind monitor detect changes? | The global 15-channel monitor was conservative and missed tested light-only shifts; a targeted light-group monitor detected some large upward shifts, with channel- and direction-dependent sensitivity. |
 | Can adaptation hide a change? | At Q95, fixed and conservative guarded monitoring detected **4/4** selected synthetic shifts. An unguarded adaptive reference detected **0/4**, consistent with reference contamination in these scenarios. |
 | Can interpretable unsupervised scores help? | A pairwise-invariant global monitor reached **0.874 F1** on the selected synthetic light step, but flagged **28.2%** of the unverified control candidate and **10.4%** of the natural stream. A three-regime version reduced those observed alert burdens to **6.0%** and **4.0%**, while missing much of several interventions. |
@@ -50,7 +50,7 @@ The three-light-channel monitor subset was motivated by earlier supervised analy
 
 ## Dataset and evaluation design
 
-The study uses the UCI Machine Learning Repository's [Room Occupancy Estimation dataset](https://archive.ics.uci.edu/dataset/864/room+occupancy+estimation) ([DOI 10.24432/C5P605](https://doi.org/10.24432/C5P605)). The released CSV has **10,129 rows**, **15 measured sensor channels**, timestamp columns, one derived CO₂-slope column, and an occupancy-count target. Measurements include temperature, light, sound, CO₂ and passive-infrared motion.
+The study uses the UCI Machine Learning Repository's [Room Occupancy Estimation dataset](https://archive.ics.uci.edu/dataset/864/room+occupancy+estimation) ([DOI 10.24432/C5P605](https://doi.org/10.24432/C5P605)). The released CSV has **10,129 rows**, **15 measured sensor channels**, timestamp columns, one derived CO₂-slope column, and an occupancy-count target. Measurements include temperature, light, sound, CO₂ and passive-infrared motion. The documented testbed is one **6 m × 4.6 m room** with seven sensor nodes plus an edge/receiving node, sampled at approximately 30-second intervals; **no HVAC system was operating during data collection**. The results therefore describe room-environment sensing in this controlled non-HVAC setting, not validation on an operating HVAC plant. The associated 2018 occupancy paper reported strong performance in its own cross-validation setup, including an advantage from light-sensor features; those values are historical context only and are not directly comparable with this project's chronological evaluation.
 
 The measured sensor features are used as model inputs. `Date` and `Time` are used only for chronological ordering. The derived `S5_CO2_Slope` is excluded because its temporal alignment cannot be independently verified from the available documentation.
 
@@ -92,11 +92,13 @@ The class-3 sensor distributions in the later block differ substantially from tr
 
 A targeted validation experiment applied synthetic downward ramps to `S1_Light`, `S2_Light` and `S3_Light`. Under the combined 2-training-standard-deviation condition, class-3 recall changed as follows:
 
-| Model | Clean validation | Combined 2-SD shift |
-|---|---:|---:|
-| Logistic Regression | 100.0% | 78.5% |
-| Random Forest | 79.2% | 24.4% |
-| Missingness-augmented Logistic Regression | 99.2% | 76.4% |
+| Model | Clean validation | Combined 2-SD shift, mean ± population SD | Drop |
+|---|---:|---:|---:|
+| Logistic Regression | 100.00% (130/130) | 78.46% ± 1.66 pp | 21.54 pp |
+| Random Forest | 79.23% (103/130) | 24.36% ± 3.46 pp | 54.87 pp |
+| Missingness-augmented Logistic Regression | 99.23% (129/130) | 76.41% ± 4.46 pp | 22.82 pp |
+
+Each shifted value is the mean across onset-placement seeds 17, 31 and 47, with population SD (`ddof=0`); each placement contains 130 class-3 validation rows. The fitted models are held fixed (random state 42), so this spread describes onset-placement sensitivity, not retraining variability or a confidence interval. The run-level correct counts are LR 101/130, 105/130 and 100/130; RF 29/130, 38/130 and 28/130; augmented LR 98/130, 107/130 and 93/130. Singh et al. (2018) reported 97.3% accuracy and 0.929 macro-F1 for their light-only feature set, compared with 93.4% and 0.793 for their best feature set without light. Their 98.4% accuracy / 0.953 macro-F1 result used an RBF SVM with 16 features and unshuffled 10-fold cross-validation; this evaluation does not enforce chronological train/test separation and is not a benchmark against our chronological results. The same paper warns that reliance on light can be vulnerable when lighting habits change.
 
 ![Class-3 recall under lighting interventions](results-lighting-sensitivity/figures/class3_recall_by_lighting_intervention.png)
 
@@ -114,7 +116,7 @@ See the [label-blind monitoring report](reports/label-blind-drift-report.md) and
 
 ### 4. Unguarded adaptation can absorb injected changes
 
-The adaptive-reference experiment compared a frozen reference, guarded updates and an unguarded negative-control policy. At Q95:
+The adaptive-reference experiment compared a frozen reference, guarded updates and an unguarded negative-control policy. Its 1,702-row calibration prefix yields 111 windows: 110 regular 15-row-stride starts plus one end-aligned final window. That final start is 1,642 rather than 1,635, so it overlaps the preceding window by 53 of 60 observations (88.3%); the regular stride overlap is 45/60 (75%). The additional window is intentional in `_window_starts`, not a count error. At Q95:
 
 | Policy | Selected synthetic shifts detected |
 |---|---:|
@@ -129,6 +131,8 @@ The conservative guarded policy matched the fixed monitor's detections and delay
 ![Q95 alert episodes by reference policy](results-adaptive-reference-v2/figures/q95_control_policy_alert_rates.png)
 
 ![Q95 reference movement](results-adaptive-reference-v2/figures/reference_movement_q95.png)
+
+The adaptive updater consumes a non-overlapping chunk after each score window. If a feature fails its update gate for that chunk, those observations are discarded for adaptation; they are not queued and cannot be absorbed by a later passing update. `score()` and `score_adaptive()` validate timestamp order but form windows by row position and do not split at timestamp gaps. The supplied research scripts pass contiguous recording blocks separately; callers should do the same.
 
 No sustained alert episodes occurred on the one block-5 control candidate or on natural block 6 at the tested thresholds. These are **zero observed episodes in two limited streams**, not an estimated false-positive rate: the control candidate is not verified fault-free, the natural stream's fault status is unknown, and overlapping windows are dependent.
 
@@ -185,7 +189,7 @@ python run_state_transition_study.py --data data\raw\Occupancy_Estimation.csv --
 
 ### Verification
 
-The most recent main-branch quality matrix before this final documentation-only closeout, [run #98](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51420014209), passed **80 tests on each of Python 3.10, 3.11 and 3.12**, and Ruff passed in all three jobs. It verifies commit `956757201882436b5605734b23ad0aa0016658ac`. The full-data sensor-stream research workflow, [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029), completed on the state-transition research branch before merge: it verified the pinned UCI dataset, ran both supplementary analyses, uploaded outputs and published the regenerated result files. Those result directories are included on `main`. See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for subsequent runs.
+The latest successful main-branch quality matrix at the start of this correction cycle, [run #116](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51941111488), passed **80 tests on each of Python 3.10, 3.11 and 3.12**, and Ruff passed in all three jobs. It verifies base commit `5ab4044f45f961ccaeeeece10472f7158ca6e4cc`; it does not verify the correction branch. The final academic-correction PR branch, head `1baee5d1740590207d551714c0d93b95c4fd78c1`, was verified by [GitHub Actions run #171](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51985995004): **83 tests passed and Ruff passed on each of Python 3.10, 3.11 and 3.12**. This verifies the open review branch, not `main`; PR #5 remains open for review. The full-data sensor-stream research workflow, [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029), completed on the state-transition research branch before merge: it verified the pinned UCI dataset, ran both supplementary analyses, uploaded outputs and published the regenerated result files. Those result directories are included on `main`. See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for subsequent runs.
 
 ## Researcher's contribution and tooling
 

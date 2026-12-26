@@ -29,7 +29,7 @@ python -m sensor_trust run --data data/raw/Occupancy_Estimation.csv --output-dir
 - Do not commit the raw dataset unless its license and redistribution conditions are checked. The default `.gitignore` excludes it.
 - Do not add `Date`, `Time`, target-derived information or future observations to model predictors.
 - Fit all transformations on training data only.
-- Keep the final chronological test day untouched until final evaluation.
+- Block 8 is an already-inspected exploratory chronological holdout, not a pristine test set. Do not use it for further model selection; new generalisation claims require a separately reserved stream or independent site.
 - Label synthetic corruption as simulated.
 - Report negative results, uncertainty and limitations.
 - Never invent or round results to improve the narrative.

@@ -27,8 +27,9 @@ The distinction between a *change in sensor distribution* and a *physical sensor
 | Element | Design |
 |---|---|
 | Dataset | UCI Room Occupancy Estimation |
-| Dataset size | 10,129 observations from one room |
+| Dataset size | 10,129 observations from one 6 m × 4.6 m room |
 | Measured inputs | 15 sensor channels: temperature, light, sound, CO₂ and passive-infrared motion |
+| Acquisition setting | Seven sensor nodes plus one edge/receiving node; approximately 30-second sampling; no HVAC operating during collection |
 | Target | Occupancy count, represented by four classes |
 | Chronology | Blocks begin when adjacent timestamps differ by strictly more than 120 seconds |
 | Supervised baselines | Logistic Regression and Random Forest, with majority and missingness-augmented comparisons |
@@ -36,7 +37,7 @@ The distinction between a *change in sensor distribution* and a *physical sensor
 | Adaptive comparison | Fixed, guarded-adaptive and unguarded-adaptive references |
 | Reproducibility | Code, tests, protocols, run manifests, CSV outputs and figures |
 
-Dataset source: [Singh and Chaudhari, Room Occupancy Estimation, UCI Machine Learning Repository](https://doi.org/10.24432/C5P605). The dataset is separately licensed under CC BY 4.0; the repository's MIT software licence does not replace its attribution requirements.
+Dataset source: [Singh and Chaudhari, Room Occupancy Estimation, UCI Machine Learning Repository](https://doi.org/10.24432/C5P605). The dataset is separately licensed under CC BY 4.0; the repository's MIT software licence does not replace its attribution requirements. This is a single-room, controlled non-HVAC dataset; it is not a test of sensor monitoring on an operating HVAC installation.
 
 ## 3. Evaluation design and data boundaries
 
@@ -190,7 +191,7 @@ The repository includes experiment scripts, automated tests, protocols, saved ou
 - [Research release closeout record](research/release-closeout-record.md)
 - [Project abstract](application/project-abstract.md)
 
-The most recent main-branch quality matrix before this final documentation-only closeout, [run #98](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51420014209), passed **80 tests on each of Python 3.10, 3.11 and 3.12**, and Ruff passed in all three jobs. It verifies commit `956757201882436b5605734b23ad0aa0016658ac`. The full-data sensor-stream research workflow, [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029), completed on the state-transition research branch before merge: it checksum-verified the UCI dataset, ran both supplementary studies, uploaded their outputs and published the regenerated result files. Those outputs are included on `main`. See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for current runs.
+The latest successful main-branch quality matrix at the start of the correction cycle, [run #116](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51941111488), passed **80 tests on each of Python 3.10, 3.11 and 3.12** with Ruff clean. It verifies base commit `5ab4044f45f961ccaeeeece10472f7158ca6e4cc`. The final academic-correction branch head `1baee5d1740590207d551714c0d93b95c4fd78c1` subsequently passed [PR run #171](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51985995004): 83 tests passed and Ruff passed on all three Python versions. PR #5 remains open for review. The full-data sensor-stream research workflow, [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029), completed on the state-transition research branch before merge: it checksum-verified the UCI dataset, ran both supplementary studies, uploaded their outputs and published the regenerated result files. Those outputs are included on `main`. See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for current runs.
 
 ## 11. Investigation E — interpretable, label-blind anomaly scoring
 

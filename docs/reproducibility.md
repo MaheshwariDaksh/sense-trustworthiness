@@ -36,7 +36,7 @@ python -m sensor_trust audit --data data/raw/Occupancy_Estimation.csv
 
 The 45-test count recorded in the original local verification is a historical checkpoint, not a target for the closeout revision. Record the actual output when verifying the current checkout. Package dependency versions may change over time; this repository does not include a complete lock file for the original analysis environment.
 
-For the most recent main-branch verification before this final documentation-only closeout, [GitHub Actions run #98](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51420014209) passed 80 tests on each of Python 3.10, 3.11 and 3.12, with Ruff clean in every job. The run verifies commit `956757201882436b5605734b23ad0aa0016658ac`. The full-data supplementary research workflow is recorded in [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029); it ran the checksum-verified dataset download and both supplementary studies before the results were merged to `main`.
+The latest successful main-branch verification at the start of this correction cycle is [GitHub Actions run #116](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51941111488); it passed 80 tests on each of Python 3.10, 3.11 and 3.12, with Ruff clean in every job. The run verifies base commit `5ab4044f45f961ccaeeeece10472f7158ca6e4cc`; it does not verify the correction branch. The final academic-correction PR head `1baee5d1740590207d551714c0d93b95c4fd78c1` was then verified by [PR run #171](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51985995004), with 83 tests passed and Ruff clean on Python 3.10, 3.11 and 3.12. The full-data supplementary research workflow is recorded in [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029); it ran the checksum-verified dataset download and both supplementary studies before the results were merged to `main`.
 
 ## Primary supervised robustness run
 
@@ -72,7 +72,7 @@ python scripts\run_adaptive_reference_study.py `
   --output-dir results-adaptive-reference-v2
 ```
 
-The bundled result folders retain the outputs used in the final report. The detector uses sensor data and timestamps only; post-hoc label audit files are not detector inputs.
+The bundled result folders retain the outputs used in the final report. The detector uses sensor data and timestamps only; post-hoc label audit files are not detector inputs. The adaptive protocol's 1,702-row calibration prefix produces 111 windows because the final window is end-aligned: after regular starts through row 1,635, a final start at row 1,642 is appended (53/60 overlap with the preceding window). The score APIs use row-position windows and do not split at timestamp gaps; run them on one contiguous recording block per call.
 
 ## Finite-state transition diagnostic pilot
 
@@ -89,7 +89,8 @@ The first 60-observation pilot is retained in `results-state-transition-v1/`; th
 
 - The 120-second gap segmentation rule is a project heuristic.
 - The test split has already been examined. Re-running is for reproducibility, not for claiming a pristine holdout.
-- Overlapping windows are dependent; empirical quantiles do not provide formal false-alarm guarantees.
+- Overlapping windows are dependent; empirical quantiles do not provide formal false-alarm guarantees. For adaptive-reference calibration (1,702 rows, 60-row windows, 15-row stride), 110 regular starts are followed by an end-aligned final start, giving 111 windows; the final overlap is 53/60 rows.
+- `score()` and `score_adaptive()` validate timestamp order but do not split at timestamp gaps. Pass one contiguous analytical recording block per call. A feature chunk rejected by the adaptive update gate is discarded rather than deferred to a later passing window.
 - Random seeds for the stress experiments are saved in run manifests.
 - The scope, verification record and scientific acceptance boundaries are summarised in [the research release closeout record](research/release-closeout-record.md).
 - Results may vary slightly across library versions and platform builds. Keep manifests and exact outputs together.

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Tightened source attribution and related-work comparisons, reconciled the dataset's four-day source description with the seven calendar dates in the released CSV, and removed stale whole-day/untouched-holdout guidance.
+- Added regression coverage for the seven-row update chunk created by the adaptive monitor's end-aligned final window.
+
 - Added an interpretable, label-blind anomaly comparison using robust z-score, Isolation Forest, PCA reconstruction and pairwise affine-invariant monitors.
 - Added a predeclared chronological protocol, 10-replicate synthetic study, calibration diagnostics, explanation examples and regenerated result artifacts.
 - Separated native continuous anomaly scores from the shared binary missingness alert; clarified that episode overlap is not sustained detection.

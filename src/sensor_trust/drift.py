@@ -45,6 +45,7 @@ def sustained_alert_mask(
 
 
 def _window_starts(n_rows: int, window_size: int, step_size: int) -> list[int]:
+    """Return stride-aligned starts plus an end-aligned final window when needed."""
     if n_rows < window_size:
         return []
     starts = list(range(0, n_rows - window_size + 1, step_size))
@@ -222,7 +223,12 @@ class LabelBlindDistributionMonitor:
         *,
         timestamps: pd.Series | pd.Index | np.ndarray | None = None,
     ) -> pd.DataFrame:
-        """Score sequential sensor windows and flag sustained distribution shifts."""
+        """Score sequential sensor windows and flag sustained distribution shifts.
+
+        Windows are positioned by row count, not split at timestamp gaps. Pass one
+        contiguous recording block per call; callers must segment larger streams
+        before scoring so no window spans a recording gap.
+        """
         if not self.is_fitted_:
             raise RuntimeError("Monitor must be fitted before score()")
         _validate_numeric_frame(stream_X, "stream_X")
@@ -288,6 +294,9 @@ class LabelBlindDistributionMonitor:
         update may use the first complete window; subsequent updates consume only
         observations that arrived after the previous window ended, so overlapping
         windows never cause the same observation to be incorporated repeatedly.
+        A rejected feature/chunk is discarded, not queued for a later passing gate.
+        Windowing is row-position based: pass one contiguous recording block per
+        call, because timestamp gaps do not automatically split scoring windows.
 
         ``guarded`` updates an individual feature only when its pre-update score
         is at or below ``update_gate_fraction * feature_threshold``. ``unguarded``
@@ -398,6 +407,11 @@ class LabelBlindDistributionMonitor:
                 reference_movements.append(
                     float(movement / self.feature_scales_[feature])
                 )
+            # The chunk cursor advances even when a feature fails its gate. Thus
+            # rejected observations are discarded, never retained for a later
+            # passing window. Expose the exact chunk boundary for auditability.
+            row["update_chunk_start_position"] = int(new_start)
+            row["update_chunk_end_position"] = int(end)
             row["reference_updated_features"] = ",".join(updated_features)
             row["reference_updated_feature_count"] = int(len(updated_features))
             row["new_observations_used"] = int(len(new_chunk))

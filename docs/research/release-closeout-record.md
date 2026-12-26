@@ -1,7 +1,7 @@
 # Research Release Closeout Record
 
 **Project:** `sense-trustworthiness`  
-**Closeout date:** 26 December 2026  
+**Closeout date:** 27 December 2026  
 **Repository:** [MaheshwariDaksh/sense-trustworthiness](https://github.com/MaheshwariDaksh/sense-trustworthiness)  
 **Status:** Bounded exploratory research release closed; further scientific validation remains future work.
 
@@ -47,9 +47,9 @@ The final finite-state pilot remains a negative exploratory result: the v2 refer
 
 [Workflow run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029) completed successfully on the state-transition research branch before merge. Its steps for the complete test suite, Ruff, checksum-verified dataset download, interpretable anomaly study, finite-state transition study, output artifact upload and result publication all completed successfully. The generated result directories are included on `main`.
 
-### Main-branch quality matrix before the final documentation-only closeout
+### Main-branch quality matrix at the start of this correction cycle
 
-[GitHub Actions run #98](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51420014209) completed successfully on commit `956757201882436b5605734b23ad0aa0016658ac`:
+[GitHub Actions run #116](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51941111488) completed successfully on base commit `5ab4044f45f961ccaeeeece10472f7158ca6e4cc`. It is historical baseline evidence; it does not verify the subsequent correction-branch changes:
 
 | Python | Pytest | Ruff |
 |---|---:|---|
@@ -57,9 +57,20 @@ The final finite-state pilot remains a negative exploratory result: the v2 refer
 | 3.11 | 80 passed | Passed |
 | 3.12 | 80 passed | Passed |
 
+### Final academic-correction branch verification
+
+The final review branch head `1baee5d1740590207d551714c0d93b95c4fd78c1` completed [GitHub Actions PR run #171](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51985995004) successfully:
+
+| Python | Pytest | Ruff |
+|---|---:|---|
+| 3.10 | 83 passed | Passed |
+| 3.11 | 83 passed | Passed |
+| 3.12 | 83 passed | Passed |
+
+This is the current verification for the academic-correction branch; it does not represent a merge to `main`. [PR #5](https://github.com/MaheshwariDaksh/sense-trustworthiness/pull/5) remains open and unmerged for human review.
 ### Historical local verification
 
-The 21 December 2026 Windows research log records 45 tests passed and successful source/test/script compilation. Ruff was unavailable in that local environment at the time. This is retained as historical context and is not presented as the current CI result. A new local full-suite run was not performed as part of this final documentation-only audit; the main-branch CI matrix is the fresh verification for the published source.
+The 21 December 2026 Windows research log records 45 tests passed and successful source/test/script compilation. Ruff was unavailable in that local environment at the time. This is retained as historical context and is not presented as the current CI result. A separate local full-suite run was not performed as part of this remote audit. The current academic-correction branch was verified by the GitHub Actions matrix above; no local checkout or local test execution is claimed.
 
 ## 4. Scientific limitations that remain
 
