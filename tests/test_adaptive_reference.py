@@ -116,10 +116,10 @@ def test_rejected_adaptive_chunk_is_discarded_not_retried_in_later_update():
 
     scored = monitor.score_adaptive(
         stream,
-        update_gate_fraction=0.75,
+        update_gate_fraction=0.99,
         update_policy="guarded",
     )
-    gate = 0.75 * monitor.feature_thresholds_["light"]
+    gate = 0.99 * monitor.feature_thresholds_["light"]
     rejected = scored.iloc[0]
     later_normal = scored.iloc[2]
 
