@@ -132,6 +132,39 @@ def test_rejected_adaptive_chunk_is_discarded_not_retried_in_later_update():
     assert scored["new_observations_used"].tolist() == [20, 10, 10, 10, 10]
 
 
+def test_adaptive_end_aligned_final_window_consumes_only_remaining_seven_rows():
+    rng = np.random.default_rng(11)
+    reference = pd.DataFrame({
+        "light": rng.normal(100.0, 5.0, 300),
+        "co2": rng.normal(450.0, 20.0, 300),
+    })
+    calibration = pd.DataFrame({
+        "light": rng.normal(100.0, 5.0, 240),
+        "co2": rng.normal(450.0, 20.0, 240),
+    })
+    monitor = LabelBlindDistributionMonitor(
+        window_size=60,
+        step_size=15,
+        threshold_quantile=0.95,
+        consecutive_windows=2,
+    ).fit(reference, calibration)
+    stream = pd.DataFrame({
+        "light": rng.normal(100.0, 5.0, 1702),
+        "co2": rng.normal(450.0, 20.0, 1702),
+    })
+
+    scored = monitor.score_adaptive(stream, update_policy="unguarded")
+    final = scored.iloc[-1]
+
+    assert len(scored) == 111
+    assert final["window_start_position"] == 1642
+    assert final["window_end_position"] == 1701
+    assert final["update_chunk_start_position"] == 1695
+    assert final["update_chunk_end_position"] == 1701
+    assert final["new_observations_used"] == 7
+    assert scored["new_observations_used"].sum() == len(stream)
+
+
 def test_window_starts_include_one_end_aligned_window_for_calibration_size():
     starts = _window_starts(1702, window_size=60, step_size=15)
 
