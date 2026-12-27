@@ -227,6 +227,14 @@ def _summarize_scores(
         float(scores["max_reference_movement_training_sd"].iloc[-1])
         if "max_reference_movement_training_sd" in scores else 0.0
     )
+    max_displacement = (
+        float(scores["max_reference_displacement_from_initial_training_sd"].max())
+        if "max_reference_displacement_from_initial_training_sd" in scores else 0.0
+    )
+    final_displacement = (
+        float(scores["max_reference_displacement_from_initial_training_sd"].iloc[-1])
+        if "max_reference_displacement_from_initial_training_sd" in scores else 0.0
+    )
     update_count = (
         int(scores["reference_updated_feature_count"].sum())
         if "reference_updated_feature_count" in scores else 0
@@ -262,8 +270,10 @@ def _summarize_scores(
             else np.nan
         ),
         "reference_update_feature_steps": update_count,
-        "max_reference_movement_training_sd": max_movement,
-        "final_reference_movement_training_sd": final_movement,
+        "max_incremental_reference_movement_training_sd": max_movement,
+        "final_incremental_reference_movement_training_sd": final_movement,
+        "max_reference_displacement_from_initial_training_sd": max_displacement,
+        "final_reference_displacement_from_initial_training_sd": final_displacement,
     }
 
 
@@ -313,6 +323,7 @@ def _score_all_policies(
             scores["reference_updated_feature_count"] = 0
             scores["new_observations_used"] = 0
             scores["max_reference_movement_training_sd"] = 0.0
+            scores["max_reference_displacement_from_initial_training_sd"] = 0.0
         scores.insert(0, "monitor_policy", policy)
         scores.insert(0, "threshold_quantile", float(threshold_quantile))
         scores.insert(0, "scenario", scenario)
@@ -449,13 +460,13 @@ def _make_figures(summary: pd.DataFrame, output_dir: Path) -> list[str]:
         subset = plot_data.loc[plot_data["monitor_policy"].eq(policy)].set_index("scenario").reindex(scenarios)
         ax.plot(
             x,
-            subset["final_reference_movement_training_sd"].to_numpy(dtype=float),
+            subset["final_reference_displacement_from_initial_training_sd"].to_numpy(dtype=float),
             marker="o",
             label=label,
         )
     ax.set_xticks(x, ["Slow S4 light ramp", "Abrupt S4 light step", "Slow S1 temperature ramp", "Abrupt S1 temperature step"])
-    ax.set_ylabel("Final max reference movement (training SD)")
-    ax.set_title("How much each policy moved its reference (Q95)")
+    ax.set_ylabel("Final max displacement from initial reference (training SD)")
+    ax.set_title("Cumulative reference displacement by policy (Q95)")
     ax.legend(fontsize=8)
     ax.grid(alpha=0.25)
     fig.tight_layout()
@@ -608,6 +619,8 @@ def run_study(data_path: Path, output_dir: Path) -> dict[str, Any]:
                 "purpose": "illustrate risk of absorbing persistent distribution shifts",
             },
             "reference_update": "EWMA blend of empirical quantiles; initial update uses first complete window, later updates use only newly arrived rows",
+            "movement_metric": "per-window incremental normalized Wasserstein distance; exactly zero for any window without an accepted feature update",
+            "cumulative_displacement_metric": "normalized Wasserstein distance from the initial reference to the current reference; can remain nonzero in windows with no new update",
         },
         "synthetic_scenarios": [
             {
