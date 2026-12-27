@@ -385,16 +385,6 @@ class LabelBlindDistributionMonitor:
                     if not np.isfinite(feature_score) or feature_score > gate:
                         continue
 
-                # Blend matching quantiles rather than appending an ever-growing
-                # history. This preserves a bounded empirical distribution.
-                quantile_count = min(201, max(21, len(references[feature])))
-                quantiles = np.linspace(0.0, 1.0, quantile_count)
-                old_quantiles = np.quantile(references[feature], quantiles)
-                new_quantiles = np.quantile(values, quantiles)
-                references[feature] = (
-                    (1.0 - adaptation_rate) * old_quantiles
-                    + adaptation_rate * new_quantiles
-                )
                 old_reference = references[feature]
                 # Blend matching quantiles rather than appending an ever-growing
                 # history. This preserves a bounded empirical distribution.
