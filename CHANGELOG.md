@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Completed checksum-pinned baseline, lighting-sensitivity and corrected adaptive-reference reruns in one recorded Python 3.12.16 environment; saved versioned outputs and an independent CSV audit.
+- Reconciled refreshed clean Random Forest class-3 recall at 85.38% (111/130) in both runs; the historical 85.38% vs 79.23% discrepancy remains unexplained. Refreshed joint 2-SD lighting sensitivity is 78.46% ± 1.66 pp (LR), 20.77% ± 3.26 pp (RF) and 76.41% ± 4.46 pp (augmented LR).
+- Split adaptive-reference reporting into per-window incremental movement (exactly zero when no feature is updated) and cumulative displacement from the initial reference; replaced the v2 movement evidence with v3 outputs while preserving v2 files.
+- Verified the final generated-results commit on Python 3.10, 3.11 and 3.12: 85 tests, Ruff, compilation and whitespace checks passed in each matrix job.
+
 - Corrected adaptive-reference movement to use normalized empirical Wasserstein distance; added zero-update and rejected-chunk regression coverage and withdrew invalid v2 movement values pending rerun.
 - Unified baseline and lighting-sensitivity model fitting, fixed the Random Forest worker count at one, and expanded experiment environment metadata to include SciPy.
 
