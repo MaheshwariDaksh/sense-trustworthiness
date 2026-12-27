@@ -19,7 +19,7 @@ Building-monitoring models can fail when sensor streams change. A monitoring sys
 | Question | Main observation |
 |---|---|
 | Do models generalise to later sensor conditions? | Class-3 recall fell to **3.48%** for Logistic Regression, **1.00%** for Random Forest and **3.98%** for missingness-augmented Logistic Regression in a later, previously inspected block. |
-| Can simultaneous sensor shifts affect predictions? | A validation-only, outcome-conditioned 2-SD downward shift across three light channels reduced class-3 recall to **78.46% ± 1.66 pp** for LR and **76.41% ± 4.46 pp** for augmented LR. The historical RF shifted mean was **24.36% ± 3.46 pp**, but the RF clean baseline is unreconciled; this sensitivity result is provisional. |
+| Can simultaneous sensor shifts affect predictions? | In the refreshed validation sensitivity run, a joint 2-SD downward shift reduced class-3 recall to **78.46% ± 1.66 pp** (LR), **20.77% ± 3.26 pp** (RF) and **76.41% ± 4.46 pp** (augmented LR). The two refreshed clean RF runs agree at **85.38% (111/130)**. |
 | Can a simple label-blind monitor detect changes? | The global 15-channel monitor was conservative and missed tested light-only shifts; a targeted light-group monitor detected some large upward shifts, with channel- and direction-dependent sensitivity. |
 | Can adaptation hide a change? | At Q95, fixed and conservative guarded monitoring detected **4/4** selected synthetic shifts. An unguarded adaptive reference detected **0/4**, consistent with reference contamination in these scenarios. |
 | Can interpretable unsupervised scores help? | A pairwise-invariant global monitor reached **0.874 F1** on the selected synthetic light step, but flagged **28.2%** of the unverified control candidate and **10.4%** of the natural stream. A three-regime version reduced those observed alert burdens to **6.0%** and **4.0%**, while missing much of several interventions. |
@@ -67,7 +67,7 @@ Class 1 is absent from validation and the later block, so its future-block perfo
 
 The class distribution is imbalanced: class 0 accounts for 8,228 rows (81.23%), while classes 1, 2 and 3 account for 459, 748 and 694 rows. The released CSV has no missing sensor cells. The source methodology reports that incomplete sensor vectors were removed during preprocessing, so missingness/outage experiments in this project are simulated stress tests—not observations of natural packet loss.
 
-![Occupancy class distribution](results-baseline/figures/class_distribution.png)
+![Occupancy class distribution](results-baseline-v2/figures/class_distribution.png)
 
 ## Main findings
 
@@ -82,7 +82,7 @@ The majority-class baseline achieved **85.62% accuracy** on the later block, eve
 | Random Forest | 86.55% | 0.412 | 1.00% |
 | Missingness-augmented Logistic Regression | 88.02% | 0.530 | 3.98% |
 
-![Later-block confusion matrices](results-baseline/figures/clean_test_confusion_matrices.png)
+![Later-block confusion matrices](results-baseline-v2/figures/clean_test_confusion_matrices.png)
 
 The class-3 sensor distributions in the later block differ substantially from training, especially for light readings and CO₂. That is evidence of distribution shift—not proof of physical sensor failure. Genuine environmental changes, calibration differences, acquisition changes and label timing remain possible explanations.
 
@@ -95,14 +95,14 @@ A targeted validation experiment applied synthetic downward ramps to `S1_Light`,
 | Model | Clean validation | Combined 2-SD shift, mean ± population SD | Drop |
 |---|---:|---:|---:|
 | Logistic Regression | 100.00% (130/130) | 78.46% ± 1.66 pp | 21.54 pp |
-| Random Forest | **Unreconciled** | 24.36% ± 3.46 pp (historical sensitivity output; provisional) | Not reported |
+| Random Forest | **85.38% (111/130)** | **20.77% ± 3.26 pp** | **64.62 pp** |
 | Missingness-augmented Logistic Regression | 99.23% (129/130) | 76.41% ± 4.46 pp | 22.82 pp |
 
-**Random Forest reconciliation pending:** the saved baseline `results-baseline/metrics.csv` reports 85.38% clean class-3 recall (111/130), while `results-lighting-sensitivity/clean_validation_metrics.csv` reports 79.23% (103/130) on the same 130-row validation class. The cause is not established, so neither clean RF value nor a clean-to-shift RF drop is treated as settled. The shifted 24.36% ± 3.46 pp is shown only as the historical sensitivity-run output. The two runners now share their model-fitting code and RF worker configuration; rerun both into fresh output folders before citing RF sensitivity comparisons.
+**Random Forest reconciliation:** the refreshed baseline and focused lighting runs now both report **111/130 correct (85.38%)** on the same 130-row validation class. The historical 85.38% versus 79.23% discrepancy is **unexplained**: the new agreement resolves the current output conflict, but the available evidence does not isolate the cause of the old difference. The refreshed RF lighting runs correctly classified **24, 33 and 24** class-3 rows out of 130, giving **20.77% ± 3.26 pp** (population SD across onset placements) and a clean-to-shift decline of **64.62 percentage points**.
 
-Each shifted value is the mean across onset-placement seeds 17, 31 and 47, with population SD (`ddof=0`); each placement contains 130 class-3 validation rows. The fitted models are held fixed (random state 42), so this spread describes onset-placement sensitivity, not retraining variability or a confidence interval. The run-level correct counts are LR 101/130, 105/130 and 100/130; RF 29/130, 38/130 and 28/130; augmented LR 98/130, 107/130 and 93/130. Singh et al. (2018) reported 97.3% accuracy and 0.929 macro-F1 for their light-only feature set, compared with 93.4% and 0.793 for their best feature set without light. Their 98.4% accuracy / 0.953 macro-F1 result used an RBF SVM with 16 features and unshuffled 10-fold cross-validation; this evaluation does not enforce chronological train/test separation and is not a benchmark against our chronological results. The same paper warns that reliance on light can be vulnerable when lighting habits change.
+Each shifted value is the mean across onset-placement seeds 17, 31 and 47, with population SD (`ddof=0`); each placement contains 130 class-3 validation rows. The fitted models are held fixed (random state 42), so this spread describes onset-placement sensitivity, not retraining variability or a confidence interval. The refreshed run-level correct counts are LR **101/130, 105/130 and 100/130**; RF **24/130, 33/130 and 24/130**; augmented LR **98/130, 107/130 and 93/130**. Singh et al. (2018) reported 97.3% accuracy and 0.929 macro-F1 for their light-only feature set, compared with 93.4% and 0.793 for their best feature set without light. Their 98.4% accuracy / 0.953 macro-F1 result used an RBF SVM with 16 features and unshuffled 10-fold cross-validation; this evaluation does not enforce chronological train/test separation and is not a benchmark against our chronological results. The same paper warns that reliance on light can be vulnerable when lighting habits change.
 
-![Class-3 recall under lighting interventions](results-lighting-sensitivity/figures/class3_recall_by_lighting_intervention.png)
+![Class-3 recall under lighting interventions](results-lighting-sensitivity-v2/figures/class3_recall_by_lighting_intervention.png)
 
 **Interpretation boundary:** This intervention was deliberately aligned to the validation class-3 interval using labels. It is an outcome-conditioned sensitivity diagnostic, not a prospective label-blind fault-detection test. It does not prove that lighting drift caused the later-block failure.
 
@@ -130,9 +130,9 @@ The adaptive-reference experiment compared a frozen reference, guarded updates a
 
 The conservative guarded policy matched the fixed monitor's detections and delays in this small test set; it did not outperform the fixed reference. The unguarded negative control missed all four shifts, consistent with a baseline that moves toward the changed stream.
 
-![Q95 alert episodes by reference policy](results-adaptive-reference-v2/figures/q95_control_policy_alert_rates.png)
+![Q95 alert episodes by reference policy](results-adaptive-reference-v3/figures/q95_control_policy_alert_rates.png)
 
-**Reference movement withdrawn:** the v2 movement calculation could report nonzero movement when no update occurred. Its 1.79 / 2.25 / 3.00 SD figures, policy ranking, CSV movement columns and movement figure are withdrawn pending a corrected rerun. The alert/detection results above are unaffected by this reporting defect. See [the v2 results notice](results-adaptive-reference-v2/RESULTS_NOTICE.md) and [adaptive-reference report](reports/adaptive-reference-report.md).
+**Corrected adaptive-reference movement (v3):** the new run separates (1) per-window incremental movement, measured as normalized empirical Wasserstein distance between the immediately pre-update and post-update references, and (2) cumulative displacement from the initial reference. Incremental movement is exactly **0** whenever no feature was updated. I independently checked all **2,117** saved score rows: **860** had no feature updates and **0** of those rows had nonzero movement. Across the four Q95 synthetic scenarios, the maximum cumulative displacement was **0.000 SD** for the fixed reference, **0.134 SD** for guarded α=0.01/gate=0.25, **0.483 SD** for guarded α=0.02/gate=0.50, **1.100 SD** for guarded α=0.05/gate=0.75, and **3.410 SD** for unguarded α=0.05. These are results on the selected synthetic streams, not a universal policy ranking or field-safety guarantee. The invalid v2 movement values remain withdrawn; v2 alert/detection counts are unaffected. See the [v3 result directory](results-adaptive-reference-v3/), [movement figure](results-adaptive-reference-v3/figures/reference_movement_q95.png), and [v2 preservation notice](results-adaptive-reference-v2/RESULTS_NOTICE.md).
 
 The adaptive updater consumes a non-overlapping chunk after each score window. If a feature fails its update gate for that chunk, those observations are discarded for adaptation; they are not queued and cannot be absorbed by a later passing update. `score()` and `score_adaptive()` validate timestamp order but form windows by row position and do not split at timestamp gaps. The supplied research scripts pass contiguous recording blocks separately; callers should do the same.
 
@@ -191,7 +191,7 @@ python run_state_transition_study.py --data data\raw\Occupancy_Estimation.csv --
 
 ### Verification
 
-The corrected adaptive-reference metric and unified model-fitting source passed [GitHub Actions run #193](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/52070947435): **84 tests passed and Ruff passed on each of Python 3.10, 3.11 and 3.12** on source snapshot `40eab895bc1c948ad3a650d53c9bd0d42b242764`. Later commits to this branch at the time of this note update documentation and result notices only. The main-branch [run #116](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51941111488) is historical verification of base commit `5ab4044f45f961ccaeeeece10472f7158ca6e4cc`; it predates the correction. PR #5 remains open and unmerged. The latest workflow status is available from the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml). The full-data sensor-stream research workflow, [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029), completed on the state-transition research branch before merge: it verified the pinned UCI dataset, ran both supplementary analyses, uploaded outputs and published the regenerated result files. Those result directories are included on `main`. See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for subsequent runs.
+The final checksum-pinned rerun workflow, [run #52125905695](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/52125905695), completed all three studies in one recorded Python 3.12.16 environment, regenerated the outputs, independently audited the CSVs, and then tested the exact generated-results commit `16f6830aed161c426a990c092feba5139e5d8f51` on Python **3.10, 3.11 and 3.12**. All three matrix jobs passed tests, Ruff, compilation and whitespace checks. The standalone quality workflow for the generated commit is subject to a GitHub Actions approval gate; the final-rerun workflow's three exact-commit verification jobs are green. PR #5 remains open and unmerged.
 
 ## Researcher's contribution and tooling
 
@@ -228,7 +228,11 @@ The finite-state pilot further shows that this dataset does not provide enough s
 - [Interpretable anomaly protocol](docs/research/interpretable-anomaly-protocol.md)
 - [RC Trust research alignment](docs/research/rc-trust-research-alignment.md)
 - [Interpretable anomaly result files](results-interpretable-anomaly-v1/)
-- [Baseline and fault experiment outputs](results-baseline/)
+- [Refreshed baseline and fault experiment outputs](results-baseline-v2/)
+- [Refreshed lighting sensitivity outputs](results-lighting-sensitivity-v2/)
+- [Corrected adaptive-reference outputs and audit](results-adaptive-reference-v3/)
+- [Final rerun audit JSON](results-adaptive-reference-v3/rerun_audit.json)
+- [Historical baseline and fault experiment outputs](results-baseline/)
 - [Later-block forensic analysis](results-block8-forensics/BLOCK8_FORENSIC_ANALYSIS.md)
 - [Lighting sensitivity report](reports/lighting-drift-sensitivity-report.md)
 - [Label-blind drift report](reports/label-blind-drift-report.md)
