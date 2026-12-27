@@ -282,9 +282,24 @@ jobs:
                   "adaptive": [str(p) for p in sorted(Path("results-adaptive-reference-v3").rglob("*")) if p.is_file()],
               },
           }
+          def json_safe(value: object) -> object:
+              if isinstance(value, dict):
+                  return {str(key): json_safe(item) for key, item in value.items()}
+              if isinstance(value, (list, tuple)):
+                  return [json_safe(item) for item in value]
+              if isinstance(value, np.generic):
+                  value = value.item()
+              if isinstance(value, float) and not np.isfinite(value):
+                  return None
+              return value
+
           audit_path = Path("results-adaptive-reference-v3/rerun_audit.json")
-          audit_path.write_text(json.dumps(audit, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-          print(json.dumps(audit, indent=2, allow_nan=False))
+          safe_audit = json_safe(audit)
+          audit_path.write_text(
+              json.dumps(safe_audit, indent=2, allow_nan=False) + "\\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(safe_audit, indent=2, allow_nan=False))
           PY
 
       - name: Check generated artifacts and whitespace
