@@ -14,6 +14,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import platform
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any
 
@@ -26,11 +28,10 @@ import pandas as pd
 from sensor_trust.data import load_dataset
 from sensor_trust.experiment import (
     DEFAULT_SEEDS,
+    _fit_models,
     _make_validation_lighting_drift_scenarios,
 )
-from sensor_trust.faults import inject_cell_missingness
 from sensor_trust.metrics import evaluate_classifier
-from sensor_trust.modeling import make_missingness_aware_logistic, make_models
 from sensor_trust.splitting import chronological_split_by_recording_blocks
 from sensor_trust.visualization import plot_degradation
 
@@ -41,26 +42,6 @@ def _sha256(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
-
-
-def _fit_models(train_X: pd.DataFrame, train_y: pd.Series) -> dict[str, Any]:
-    """Fit the same three study models, avoiding parallel RF oversubscription."""
-    models = make_models(random_state=42)
-    models.pop("majority")
-    models["random_forest"].named_steps["classifier"].set_params(n_jobs=1)
-    for model in models.values():
-        model.fit(train_X, train_y)
-
-    augmented_train = inject_cell_missingness(train_X, rate=0.10, seed=10_042)
-    robust_model = make_missingness_aware_logistic(random_state=42)
-    augmented_X = pd.concat([train_X, augmented_train], ignore_index=True)
-    augmented_y = pd.concat(
-        [train_y.reset_index(drop=True), train_y.reset_index(drop=True)],
-        ignore_index=True,
-    )
-    robust_model.fit(augmented_X, augmented_y)
-    models["logistic_missingness_augmented"] = robust_model
-    return models
 
 
 def _prediction_from_probabilities(model: Any, probabilities: np.ndarray) -> np.ndarray:
@@ -120,7 +101,8 @@ def run(data_path: Path, output_dir: Path, seeds: tuple[int, ...]) -> dict[str, 
         test_session_ids=(8,),
         gap_threshold_seconds=120.0,
     )
-    models = _fit_models(split.train_X, split.train_y)
+    models = _fit_models(split.train_X, split.train_y, seed=42)
+    models.pop("majority")
 
     clean_probability: dict[str, np.ndarray] = {}
     clean_prediction: dict[str, np.ndarray] = {}
@@ -235,8 +217,16 @@ def run(data_path: Path, output_dir: Path, seeds: tuple[int, ...]) -> dict[str, 
     # A compact, transparent source table is more useful than a crowded plot;
     # the plot is added by the report build from this data.
 
+    environment = {"python": platform.python_version()}
+    for package_name in ("numpy", "pandas", "scikit-learn", "scipy", "matplotlib"):
+        try:
+            environment[package_name] = version(package_name)
+        except PackageNotFoundError:
+            environment[package_name] = "not-installed"
+
     manifest = {
         "study": "Class-3-targeted downward lighting-drift sensitivity diagnostic",
+        "environment": environment,
         "dataset": "UCI Room Occupancy Estimation, DOI 10.24432/C5P605",
         "dataset_sha256": _sha256(data_path),
         "split": {
