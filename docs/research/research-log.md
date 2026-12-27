@@ -177,3 +177,16 @@
 - The latest successful main-branch quality matrix before this correction branch, [run #116](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51941111488), passed 80 tests on each of Python 3.10, 3.11 and 3.12; Ruff passed in all jobs on base commit `5ab4044f45f961ccaeeeece10472f7158ca6e4cc`.
 - The historical 21 December Windows run (45 tests; Ruff unavailable locally at that checkpoint) is retained as historical evidence and not conflated with the later CI matrix.
 - No new scientific claims are introduced. The project remains limited to one room, synthetic sensor perturbations, unknown natural-stream fault status, no physical fault labels and no independent building validation. These are scientific limitations, not incomplete tasks within the defined release.
+
+
+## 27 December 2026 — Adaptive-reference metric correction and RF baseline reconciliation
+
+### Statistical/research review
+- A review found that the v2 movement calculation paired the original reference in sample order with sorted quantiles of that distribution. It could therefore report positive movement when no update had occurred. The old 1.79 / 2.25 / 3.00 SD values, relative policy ranking, movement columns and movement figure are withdrawn.
+- The metric now uses the empirical one-dimensional Wasserstein distance between the initial samples and current reference representation, normalized by the initial feature scale. A no-update invariant and a rejected-chunk expected-movement regression test were added.
+- The correction does not alter monitor scores, calibrated thresholds, alert decisions or update gates. Existing v2 alert/detection counts remain unaffected by this reporting-only defect. Existing v2 files are preserved and annotated; corrected movement results require a fresh run in `results-adaptive-reference-v3/`.
+
+### Software/test review
+- The rejected-chunk test now checks the reported movement against the expected reference formed from only the later accepted ten-row chunk. This is intended to detect a retry of previously rejected observations, not just verify chunk-position counters.
+- Baseline and lighting-sensitivity studies had conflicting clean Random Forest class-3 recalls on the same 130-row validation support: 85.38% (baseline artifact) versus 79.23% (lighting artifact). Cause is not established. Both runners now share the same model-fitting helper and one-worker Random Forest configuration, and the lighting manifest records Python, NumPy, pandas, scikit-learn, SciPy and Matplotlib versions. Historical values remain unreconciled until both studies are rerun from the checksum-pinned dataset in one environment into new output directories.
+- This entry records code/documentation corrections only. It does not claim that the dataset-dependent reruns or fresh adaptive movement analysis were completed.
