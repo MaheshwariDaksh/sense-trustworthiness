@@ -396,17 +396,17 @@ class LabelBlindDistributionMonitor:
                 )
                 updated_features.append(feature)
 
-            # Both arrays are equally weighted, sorted quantile representations
-            # of the same size; their mean absolute paired quantile difference is
-            # the exact 1-D Wasserstein distance for these empirical distributions.
-            reference_movements = []
-            for feature in self.feature_names_:
-                quantiles = np.linspace(0.0, 1.0, len(references[feature]))
-                initial_quantiles = np.quantile(initial_references[feature], quantiles)
-                movement = np.mean(np.abs(initial_quantiles - references[feature]))
-                reference_movements.append(
-                    float(movement / self.feature_scales_[feature])
+            # Compare empirical distributions, not array positions: reference samples
+            # may be stored in time order before the first update and as a quantile
+            # representation after an update. Wasserstein distance is permutation
+            # invariant and is exactly zero while the reference is unchanged.
+            reference_movements = [
+                float(
+                    wasserstein_distance(initial_references[feature], references[feature])
+                    / self.feature_scales_[feature]
                 )
+                for feature in self.feature_names_
+            ]
             # The chunk cursor advances even when a feature fails its gate. Thus
             # rejected observations are discarded, never retained for a later
             # passing window. Expose the exact chunk boundary for auditability.
