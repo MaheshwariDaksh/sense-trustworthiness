@@ -33,7 +33,7 @@ def make_models(random_state: int = 42) -> dict[str, Pipeline]:
                 min_samples_leaf=2,
                 class_weight="balanced_subsample",
                 random_state=random_state,
-                n_jobs=-1,
+                n_jobs=1,
             )),
         ]),
     }
