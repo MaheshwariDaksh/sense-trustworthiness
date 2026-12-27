@@ -698,7 +698,7 @@ def run_study(
     )
 
     environment = {"python": platform.python_version()}
-    for package_name in ("numpy", "pandas", "scikit-learn", "matplotlib"):
+    for package_name in ("numpy", "pandas", "scikit-learn", "scipy", "matplotlib"):
         try:
             environment[package_name] = version(package_name)
         except PackageNotFoundError:
@@ -717,6 +717,15 @@ def run_study(
         "random_seeds": list(seeds),
         "split": split_summary,
         "models": list(fitted_models),
+        "model_configuration": {
+            "random_forest": {
+                "n_estimators": 300,
+                "min_samples_leaf": 2,
+                "class_weight": "balanced_subsample",
+                "random_state": 42,
+                "n_jobs": 1,
+            },
+        },
         "environment": environment,
         "evaluation_metrics": [
             "accuracy", "balanced_accuracy", "macro_f1_over_observed_truth_classes", "count_mae",
