@@ -417,7 +417,8 @@ class LabelBlindDistributionMonitor:
             row["new_observations_used"] = int(len(new_chunk))
             row["max_reference_movement_training_sd"] = float(max(reference_movements))
             prepared_rows.append(row)
-            previous_end = end
+            if updated_features:
+                previous_end = end
 
         sustained_values = sustained_alert_mask(raw_alert_values, self.consecutive_windows)
         for row, sustained in zip(prepared_rows, sustained_values, strict=True):
