@@ -48,7 +48,7 @@ The final checksum-pinned rerun workflow, [run #52125905695](https://github.com/
 python -m sensor_trust run --data data/raw/Occupancy_Estimation.csv --output-dir results-baseline-v2
 ```
 
-Outputs include the audit, run manifest, metrics, scenario summaries and diagnostic CSVs/figures. The bundled `results-baseline/` folder contains the actual run used in the technical report.
+Outputs include the audit, run manifest, metrics, scenario summaries and diagnostic CSVs/figures. The technical report uses the refreshed `results-baseline-v2/` run.
 
 ## Required correction reruns
 

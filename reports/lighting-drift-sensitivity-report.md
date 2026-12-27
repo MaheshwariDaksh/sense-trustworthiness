@@ -1,9 +1,9 @@
 # Class-3 Sensitivity to Downward Lighting Shifts
 
-**Research project:** Trustworthy Sensor Analytics Under Sensor Drift and Data Loss  
-**Prepared:** 20 December 2026  
-**Updated:** 27 December 2026  
-**Dataset:** UCI Room Occupancy Estimation, DOI [10.24432/C5P605](https://doi.org/10.24432/C5P605)  
+**Research project:** Trustworthy Sensor Analytics Under Sensor Drift and Data Loss\
+**Prepared:** 20 December 2026\
+**Updated:** 27 December 2026\
+**Dataset:** UCI Room Occupancy Estimation, DOI [10.24432/C5P605](https://doi.org/10.24432/C5P605)\
 **Dataset SHA-256:** `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`
 
 ## Executive summary
@@ -94,7 +94,7 @@ The earlier feature analysis showed that the January block has substantially low
 
 These facts are consistent with sensitivity to multi-channel distribution shift. They do not establish a causal explanation for the January failure. The public dataset does not provide calibration histories, lighting-control logs or independent sensor ground truth sufficient to distinguish sensor degradation from genuine environmental changes, sensor reconfiguration or other acquisition differences.
 
-This lighting focus is also consistent with, but not established by, the associated occupancy-estimation literature. Singh et al. (2018) report 97.3% accuracy and 0.929 macro-F1 for a light-only feature set, compared with 93.4% and 0.793 for their best feature set without light. Their headline 98.4% accuracy / 0.953 macro-F1 result used an RBF SVM with 16 features and unshuffled 10-fold cross-validation. Because that evaluation does not enforce chronological separation, a training fold can contain observations later than a test fold; the figures are not directly comparable with this report's chronological evaluation. Singh et al. also warn that systems relying heavily on light can be vulnerable when occupants' lighting habits change. The current intervention complements that observation by testing joint downward light shifts, but remains an outcome-conditioned simulation rather than a real sensor-fault experiment.
+This lighting focus is also consistent with, but not established by, the associated occupancy-estimation literature. Singh et al. (2018, Section III and Table II) report 97.3% accuracy and 0.929 macro-F1 for the light-only feature set, compared with 93.4% and 0.793 for the second-last, no-light feature set. Their headline 98.4% accuracy / 0.953 macro-F1 result used an RBF SVM with 16 features and 10-fold cross-validation; Section III explicitly states that the time-series observations were not shuffled before cross-validation. Because that evaluation does not enforce chronological separation, a training fold can contain observations later than a test fold; the figures are not directly comparable with this report's chronological evaluation. Singh et al. also warn that systems relying heavily on light can be vulnerable when occupants' lighting habits change. The current intervention complements that observation by testing joint downward light shifts, but remains an outcome-conditioned simulation rather than a real sensor-fault experiment.
 
 ## 5. Limitations
 

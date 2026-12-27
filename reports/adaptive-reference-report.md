@@ -79,7 +79,7 @@ The saved v3 `window_scores.csv` contains 2,117 rows. Recomputing the invariant 
 - `results-adaptive-reference-v3/figures/synthetic_alert_episodes_q95.png`
 - `results-adaptive-reference-v3/figures/reference_movement_q95.png` — cumulative displacement from the initial reference.
 
-Machine-readable outputs: `results-adaptive-reference-v3/window_scores.csv`, `scenario_summary.csv`, `thresholds.csv`, `control_alert_rates.csv`, `run_manifest.json` and `rerun_audit.json`. The old `results-adaptive-reference-v3/` files remain unchanged for historical traceability; use v3 for corrected movement.
+Machine-readable outputs: `results-adaptive-reference-v3/window_scores.csv`, `scenario_summary.csv`, `thresholds.csv`, `control_alert_rates.csv`, `run_manifest.json` and `rerun_audit.json`. The old `results-adaptive-reference-v2/` files remain unchanged for historical traceability; use v3 for corrected movement.
 
 CSV files: `window_scores.csv`, `scenario_summary.csv`, `thresholds.csv`, and `control_alert_rates.csv`. `run_manifest.json` records the dataset hash, partition counts, detector information boundary, policies and injected scenarios.
 

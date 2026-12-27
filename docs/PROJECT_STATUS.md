@@ -1,6 +1,6 @@
 # Project Status — Final Exploratory Research Release
 
-**Snapshot date:** 28 December 2026  
+**Snapshot date:** 28 December 2026\
 **Status:** The bounded exploratory research release and final data-dependent rerun are complete. Independent site validation and verified sensor-fault labels remain outside the available evidence.
 
 ## Research question

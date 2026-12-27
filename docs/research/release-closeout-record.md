@@ -1,8 +1,8 @@
 # Research Release Closeout Record
 
-**Project:** `sense-trustworthiness`  
-**Closeout date:** 27 December 2026  
-**Repository:** [MaheshwariDaksh/sense-trustworthiness](https://github.com/MaheshwariDaksh/sense-trustworthiness)  
+**Project:** `sense-trustworthiness`\
+**Closeout date:** 27 December 2026\
+**Repository:** [MaheshwariDaksh/sense-trustworthiness](https://github.com/MaheshwariDaksh/sense-trustworthiness)\
 **Status:** Bounded exploratory research release closed; further scientific validation remains future work.
 
 ## 1. Scope closed
@@ -92,7 +92,7 @@ These limitations are not hidden or treated as completed validation:
 No CV, application form or supervisor outreach materials are included in this project closeout.
 
 
-## 5. Follow-up correction — 27 December 2026
+## Historical checkpoint — 27 December 2026 (superseded by the 28 December closeout)
 
 A subsequent independent audit found that the adaptive-reference movement metric could be positive when the reference had not been updated. The metric compared the original sample order with a sorted-quantile representation. The implementation now uses normalized empirical one-dimensional Wasserstein distance; tests cover zero movement without updates and expected movement after a rejected chunk followed by an accepted chunk.
 
@@ -100,7 +100,7 @@ The corrected source passed 84 tests and Ruff on Python 3.10, 3.11 and 3.12 in [
 
 The same audit found inconsistent saved clean Random Forest class-3 recalls: 85.38% (111/130) in the baseline artifact and 79.23% (103/130) in the lighting artifact. The model factory and fit helper have since been unified and the runtime environment is now recorded by both runners, but the historical values are not reconciled. The baseline and lighting studies must be rerun from the checksum-pinned dataset in one environment. The corrected adaptive study must likewise be rerun to a new `results-adaptive-reference-v3/` directory.
 
-These full-data reruns were not completed in this environment; no replacement movement values or reconciled RF metrics are claimed. PR #5 remains an open review branch and must not be merged or presented as academically reviewed solely on the basis of this source-level correction and CI run.
+At the 27 December checkpoint, these full-data reruns were not yet completed; that status was superseded by the 28 December closeout below. PR #5 remains an open review branch and must not be merged or presented as academically reviewed solely on the basis of this source-level correction and CI run.
 
 
 ## 28 December 2026 — Dataset-dependent correction closeout

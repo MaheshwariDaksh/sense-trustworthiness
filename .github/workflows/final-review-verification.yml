@@ -9,6 +9,7 @@ on:
       - .github/workflows/final-review-verification.yml
       - .github/workflows/final-study-rerun.yml
       - results-adaptive-reference-v3/rerun_audit.json
+      - .github/workflows/read-only-reproducibility.yml
 
 permissions:
   contents: read
@@ -26,11 +27,14 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 2
+          fetch-depth: 0
 
-      - name: Confirm exact checked-out commit
+      - name: Confirm exact checked-out commit and merge-base whitespace
         run: |
+          git fetch --no-tags origin main
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base origin/main HEAD
+          git diff --check origin/main...HEAD
           git diff --check HEAD^ HEAD
           git diff --check
 
@@ -158,8 +162,9 @@ jobs:
           print("Committed rerun manifests, RF reconciliation, adaptive movement invariant and raw-data exclusion verified.")
           PY
 
-      - name: Verify final commit and workspace cleanliness
+      - name: Verify final commit and both whitespace checks
         run: |
+          git fetch --no-tags origin main
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          git diff --check HEAD^ HEAD
+          git diff --check origin/main...HEAD
           git diff --check

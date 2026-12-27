@@ -1,0 +1,232 @@
+name: Read-only reproducibility audit
+
+on:
+  push:
+    branches:
+      - research/final-academic-corrections
+    paths:
+      - .github/workflows/read-only-reproducibility.yml
+      - scripts/download_dataset.py
+      - scripts/run_validation_lighting_sensitivity.py
+      - scripts/run_adaptive_reference_study.py
+      - src/**
+      - pyproject.toml
+      - results-baseline-v2/**
+      - results-lighting-sensitivity-v2/**
+      - results-adaptive-reference-v3/**
+
+permissions:
+  contents: read
+
+jobs:
+  rerun-and-compare:
+    name: Fresh Python 3.12.16 rerun and metric comparison
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out exact pushed commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Confirm exact commit
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - name: Set up the recorded Python version
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.16"
+          cache: pip
+
+      - name: Install the exact recorded scientific environment
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install \
+            "numpy==2.5.5" \
+            "pandas==3.1.2" \
+            "scikit-learn==1.10.0" \
+            "scipy==1.18.1" \
+            "matplotlib==3.11.2"
+          python -m pip install --no-deps --editable .
+          python - <<'PY'
+          import importlib.metadata
+          import sys
+
+          expected = {
+              "numpy": "2.5.5",
+              "pandas": "3.1.2",
+              "scikit-learn": "1.10.0",
+              "scipy": "1.18.1",
+              "matplotlib": "3.11.2",
+          }
+          if sys.version_info[:3] != (3, 12, 16):
+              raise SystemExit(f"Expected Python 3.12.16, got {sys.version}")
+          for package, version in expected.items():
+              observed = importlib.metadata.version(package)
+              if observed != version:
+                  raise SystemExit(f"{package}: expected {version}, got {observed}")
+              print(f"{package}=={observed}")
+          PY
+
+      - name: Download and checksum the official UCI dataset outside the repository
+        run: |
+          set -euo pipefail
+          RUN_DIR="$RUNNER_TEMP/sense-trustworthiness-rerun-$GITHUB_RUN_ID"
+          mkdir -p "$RUN_DIR"
+          DATA_FILE="$RUN_DIR/Occupancy_Estimation.csv"
+          python scripts/download_dataset.py --output "$DATA_FILE"
+          observed="$(sha256sum "$DATA_FILE" | cut -d' ' -f1)"
+          test "$observed" = "c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c"
+          echo "RUN_DIR=$RUN_DIR" >> "$GITHUB_ENV"
+          echo "DATA_FILE=$DATA_FILE" >> "$GITHUB_ENV"
+
+      - name: Rerun all three studies into temporary output directories
+        run: |
+          set -euo pipefail
+          test ! -e "$RUN_DIR/baseline"
+          test ! -e "$RUN_DIR/lighting"
+          test ! -e "$RUN_DIR/adaptive"
+          python -m sensor_trust run \
+            --data "$DATA_FILE" \
+            --output-dir "$RUN_DIR/baseline"
+          python scripts/run_validation_lighting_sensitivity.py \
+            --data "$DATA_FILE" \
+            --output-dir "$RUN_DIR/lighting"
+          python scripts/run_adaptive_reference_study.py \
+            --data "$DATA_FILE" \
+            --output-dir "$RUN_DIR/adaptive"
+
+      - name: Compare every saved CSV metric and the data audit
+        run: |
+          python - <<'PY'
+          import csv
+          import json
+          import math
+          import os
+          from pathlib import Path
+
+          root = Path.cwd()
+          run_root = Path(os.environ["RUN_DIR"])
+          studies = {
+              "baseline": (run_root / "baseline", root / "results-baseline-v2"),
+              "lighting": (run_root / "lighting", root / "results-lighting-sensitivity-v2"),
+              "adaptive": (run_root / "adaptive", root / "results-adaptive-reference-v3"),
+          }
+          errors = []
+          totals = {"tables": 0, "rows": 0, "cells": 0}
+
+          def deep_equal(left, right):
+              if isinstance(left, bool) or isinstance(right, bool):
+                  return left is right
+              if isinstance(left, (int, float)) and isinstance(right, (int, float)):
+                  return math.isclose(float(left), float(right), rel_tol=1e-12, abs_tol=1e-12)
+              if isinstance(left, dict) and isinstance(right, dict):
+                  return left.keys() == right.keys() and all(
+                      deep_equal(left[key], right[key]) for key in left
+                  )
+              if isinstance(left, list) and isinstance(right, list):
+                  return len(left) == len(right) and all(
+                      deep_equal(a, b) for a, b in zip(left, right)
+                  )
+              return left == right
+
+          def cell_equal(left, right):
+              if left == right:
+                  return True
+              try:
+                  if left.lstrip().startswith(("{", "[")) and right.lstrip().startswith(("{", "[")):
+                      return deep_equal(json.loads(left), json.loads(right))
+              except (json.JSONDecodeError, TypeError):
+                  pass
+              try:
+                  a, b = float(left), float(right)
+                  if math.isnan(a) and math.isnan(b):
+                      return True
+                  return math.isclose(a, b, rel_tol=1e-12, abs_tol=1e-12)
+              except (ValueError, TypeError):
+                  return False
+
+          for study, (fresh_dir, saved_dir) in studies.items():
+              if not fresh_dir.is_dir() or not saved_dir.is_dir():
+                  errors.append(f"{study}: missing fresh or saved output directory")
+                  continue
+
+              fresh_csv = {p.relative_to(fresh_dir) for p in fresh_dir.rglob("*.csv")}
+              saved_csv = {p.relative_to(saved_dir) for p in saved_dir.rglob("*.csv")}
+              if fresh_csv != saved_csv:
+                  errors.append(
+                      f"{study}: CSV file set differs; missing={sorted(map(str, saved_csv-fresh_csv))}, "
+                      f"extra={sorted(map(str, fresh_csv-saved_csv))}"
+                  )
+
+              for relative in sorted(fresh_csv & saved_csv, key=str):
+                  fresh_path, saved_path = fresh_dir / relative, saved_dir / relative
+                  with fresh_path.open(newline="", encoding="utf-8") as stream:
+                      fresh_rows = list(csv.reader(stream))
+                  with saved_path.open(newline="", encoding="utf-8") as stream:
+                      saved_rows = list(csv.reader(stream))
+                  totals["tables"] += 1
+                  if not fresh_rows or not saved_rows:
+                      if fresh_rows != saved_rows:
+                          errors.append(f"{study}/{relative}: one CSV is empty")
+                      continue
+                  if fresh_rows[0] != saved_rows[0]:
+                      errors.append(f"{study}/{relative}: CSV headers differ")
+                      continue
+                  if len(fresh_rows) != len(saved_rows):
+                      errors.append(
+                          f"{study}/{relative}: row count {len(fresh_rows)-1} vs {len(saved_rows)-1}"
+                      )
+                      continue
+                  totals["rows"] += len(saved_rows) - 1
+                  for row_index, (fresh_row, saved_row) in enumerate(
+                      zip(fresh_rows[1:], saved_rows[1:]), start=2
+                  ):
+                      if len(fresh_row) != len(saved_row):
+                          errors.append(f"{study}/{relative}: field count differs at row {row_index}")
+                          continue
+                      for column_index, (fresh_cell, saved_cell) in enumerate(
+                          zip(fresh_row, saved_row), start=1
+                      ):
+                          totals["cells"] += 1
+                          if not cell_equal(fresh_cell, saved_cell) and len(errors) < 40:
+                              errors.append(
+                                  f"{study}/{relative}: row {row_index}, column {column_index}: "
+                                  f"fresh={fresh_cell!r}, saved={saved_cell!r}"
+                              )
+
+              if study == "baseline":
+                  fresh_audit = fresh_dir / "data_audit.json"
+                  saved_audit = saved_dir / "data_audit.json"
+                  if not fresh_audit.is_file() or not saved_audit.is_file():
+                      errors.append("baseline: data_audit.json missing from fresh or saved outputs")
+                  elif not deep_equal(
+                      json.loads(fresh_audit.read_text(encoding="utf-8")),
+                      json.loads(saved_audit.read_text(encoding="utf-8")),
+                  ):
+                      errors.append("baseline: data_audit.json differs from the saved audit")
+
+              fresh_manifest = json.loads(
+                  (fresh_dir / "run_manifest.json").read_text(encoding="utf-8")
+              )
+              saved_manifest = json.loads(
+                  (saved_dir / "run_manifest.json").read_text(encoding="utf-8")
+              )
+              if fresh_manifest.get("environment") != saved_manifest.get("environment"):
+                  errors.append(
+                      f"{study}: fresh run environment differs from the saved run manifest"
+                  )
+
+          print(
+              f"Compared {totals['tables']} CSV tables, {totals['rows']} data rows and "
+              f"{totals['cells']} cells across all three studies."
+          )
+          if errors:
+              print("REPRODUCIBILITY DIFFERENCES:")
+              for error in errors:
+                  print(f"- {error}")
+              raise SystemExit(1)
+          print("All saved CSV metrics, the baseline data audit, and run environments matched.")
+          print(f"Temporary rerun outputs were kept outside the repository at: {run_root}")
+          PY
