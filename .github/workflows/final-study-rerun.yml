@@ -2,11 +2,6 @@ name: Final checksum-pinned research reruns
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - research/final-academic-corrections
-    paths:
-      - .github/workflows/final-study-rerun.yml
 
 permissions:
   contents: write
