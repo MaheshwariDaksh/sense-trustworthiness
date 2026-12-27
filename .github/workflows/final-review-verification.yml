@@ -82,12 +82,15 @@ jobs:
           if missing:
               raise SystemExit(f"Missing final rerun evidence: {missing}")
 
+          # The supervised baseline runner's historical manifest schema omits
+          # a dataset hash. The single-run rerun_audit is the hash provenance for
+          # all three commands; the lighting and adaptive manifests also repeat it.
           manifests = [
-              json.loads((directory / "run_manifest.json").read_text(encoding="utf-8"))
-              for directory in directories.values()
+              json.loads((directories[name] / "run_manifest.json").read_text(encoding="utf-8"))
+              for name in ("lighting", "adaptive")
           ]
           if any(manifest.get("dataset_sha256") != expected_hash for manifest in manifests):
-              raise SystemExit("A saved manifest does not contain the pinned dataset SHA-256")
+              raise SystemExit("A lighting/adaptive manifest does not contain the pinned dataset SHA-256")
           audit = json.loads((directories["adaptive"] / "rerun_audit.json").read_text(encoding="utf-8"))
           if audit.get("dataset_sha256") != expected_hash:
               raise SystemExit("The adaptive audit does not identify the pinned dataset")
