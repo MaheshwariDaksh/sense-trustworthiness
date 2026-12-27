@@ -172,6 +172,23 @@ def test_adaptive_reference_movement_is_zero_when_no_feature_is_updated():
     assert scored["max_reference_movement_training_sd"].eq(0.0).all()
 
 
+def test_adaptive_incremental_movement_is_zero_without_a_new_update_after_prior_adaptation():
+    monitor, _ = _fitted_monitor()
+    rng = np.random.default_rng(12)
+    stream = pd.DataFrame({
+        "light": np.concatenate([rng.normal(120.0, 5.0, 40), np.full(10, np.nan)]),
+        "co2": np.concatenate([rng.normal(480.0, 20.0, 40), np.full(10, np.nan)]),
+    })
+
+    scored = monitor.score_adaptive(stream, update_policy="unguarded")
+    final = scored.iloc[-1]
+
+    assert scored["reference_updated_feature_count"].iloc[:-1].gt(0).any()
+    assert final["reference_updated_feature_count"] == 0
+    assert final["max_reference_movement_training_sd"] == 0.0
+    assert final["max_reference_displacement_from_initial_training_sd"] > 0.0
+
+
 def test_adaptive_end_aligned_final_window_consumes_only_remaining_seven_rows():
     rng = np.random.default_rng(11)
     reference = pd.DataFrame({
