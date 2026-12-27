@@ -7,7 +7,7 @@
 - Split adaptive-reference reporting into per-window incremental movement (exactly zero when no feature is updated) and cumulative displacement from the initial reference; replaced the v2 movement evidence with v3 outputs while preserving v2 files.
 - Verified the final generated-results commit on Python 3.10, 3.11 and 3.12: 85 tests, Ruff, compilation and whitespace checks passed in each matrix job.
 
-- Corrected adaptive-reference movement to use normalized empirical Wasserstein distance; added zero-update and rejected-chunk regression coverage and withdrew invalid v2 movement values pending rerun.
+- Corrected adaptive-reference movement to separate per-window incremental Wasserstein movement (zero when no feature updates) from cumulative displacement; added zero-update, rejected-chunk and end-window regression coverage. Invalid v2 movement values remain withdrawn; corrected v3 outputs are saved.
 - Unified baseline and lighting-sensitivity model fitting, fixed the Random Forest worker count at one, and expanded experiment environment metadata to include SciPy.
 
 - Tightened source attribution and related-work comparisons, reconciled the dataset's four-day source description with the seven calendar dates in the released CSV, and removed stale whole-day/untouched-holdout guidance.
