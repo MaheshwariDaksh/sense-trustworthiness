@@ -101,3 +101,16 @@ The corrected source passed 84 tests and Ruff on Python 3.10, 3.11 and 3.12 in [
 The same audit found inconsistent saved clean Random Forest class-3 recalls: 85.38% (111/130) in the baseline artifact and 79.23% (103/130) in the lighting artifact. The model factory and fit helper have since been unified and the runtime environment is now recorded by both runners, but the historical values are not reconciled. The baseline and lighting studies must be rerun from the checksum-pinned dataset in one environment. The corrected adaptive study must likewise be rerun to a new `results-adaptive-reference-v3/` directory.
 
 These full-data reruns were not completed in this environment; no replacement movement values or reconciled RF metrics are claimed. PR #5 remains an open review branch and must not be merged or presented as academically reviewed solely on the basis of this source-level correction and CI run.
+
+
+## 28 December 2026 — Dataset-dependent correction closeout
+
+The pending reruns recorded in the 27 December note were completed using the checksum-pinned UCI CSV. The three studies ran in one Python 3.12.16 environment (NumPy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, SciPy 1.18.1, Matplotlib 3.11.2). The raw CSV SHA-256 was `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`; it remained git-ignored and was not committed.
+
+- Baseline outputs: `results-baseline-v2/`.
+- Lighting sensitivity outputs: `results-lighting-sensitivity-v2/`.
+- Corrected adaptive-reference outputs: `results-adaptive-reference-v3/`, including `rerun_audit.json`.
+- The two refreshed clean RF studies agree at 111/130 class-3 validation rows (85.38%). The historical 85.38% vs 79.23% discrepancy is not reproduced; its cause remains unexplained. Under the combined 2-SD light shift, refreshed RF recall is 20.77% ± 3.26 pp (24, 33 and 24 correct out of 130 across the three onset placements); clean-to-shift decline is 64.62 pp. LR and augmented LR recall are 78.46% ± 1.66 pp and 76.41% ± 4.46 pp.
+- Adaptive v3 distinguishes per-window incremental movement from cumulative displacement from the initial reference. Independent audit of 2,117 window/policy rows found 860 rows with no accepted feature updates and zero movement-invariant violations. Maximum cumulative displacement across the four Q95 synthetic scenarios was 0.000 SD for fixed, 0.134 for guarded α=.01/gate=.25, 0.483 for α=.02/gate=.50, 1.100 for α=.05/gate=.75, and 3.410 for unguarded adaptation. These figures are descriptive of the selected synthetic scenarios, not field policy guarantees. The invalid v2 movement values remain withdrawn and v2 files preserved.
+- Final checksum-pinned workflow [#52125905695](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/52125905695) completed the reruns, CSV audit and publication. The generated-results commit `16f6830aed161c426a990c092feba5139e5d8f51` passed 85 tests, Ruff, compileall and whitespace checks on Python 3.10, 3.11 and 3.12.
+- PR #5 remains open and unmerged. This closes the specified rerun and evidence tasks; it does not establish field validation, physical fault diagnosis, cross-building generalisation or peer-reviewed status.
