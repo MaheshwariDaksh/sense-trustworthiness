@@ -8,7 +8,7 @@
 
 ## Executive summary
 
-A focused sensitivity experiment shows that the three light channels were more disruptive when shifted downward together than when shifted individually in the saved sensitivity run. At a requested 2-training-standard-deviation downward ramp on `S1_Light`, `S2_Light` and `S3_Light`, Logistic Regression class-3 recall fell from **100.00% to 78.46% ± 1.66 percentage points**, and missingness-augmented Logistic Regression from **99.23% to 76.41% ± 4.46 pp**. The historical Random Forest sensitivity output reports a shifted mean of **24.36% ± 3.46 pp** from a clean value of 79.23%, but the baseline artifact reports 85.38% clean recall (111/130) on the same validation support. The cause is unresolved, so the RF clean-to-shift decline and the related RF sensitivity comparisons are provisional and must not be cited as final until the baseline and lighting studies are rerun in one recorded environment. All shifted means and SDs are from three onset placements, not model retraining replicates.
+The refreshed sensitivity experiment shows that simultaneous downward changes across the three light channels are substantially more disruptive than most single-channel interventions. At a requested 2-training-standard-deviation ramp on `S1_Light`, `S2_Light` and `S3_Light`, class-3 recall fell from **100.00% to 78.46% ± 1.66 pp** for Logistic Regression, from **85.38% to 20.77% ± 3.26 pp** for Random Forest, and from **99.23% to 76.41% ± 4.46 pp** for missingness-augmented Logistic Regression. The refreshed baseline and focused lighting runs agree on clean RF recall (111/130). The earlier 85.38% versus 79.23% discrepancy is not reproduced; its cause remains **unexplained**. The refreshed RF clean-to-shift decline is **64.62 pp**. All shifted means and SDs are across three onset placements, not model retraining replicates.
 
 On true class-3 observations, the combined 2-SD intervention changed the predicted class for **21.5%**, **54.9%** and **22.8%** of rows respectively. Mean probability total-variation change on those class-3 rows was **0.323**, **0.555** and **0.316**. The effect is considerably larger than most single-channel interventions.
 
@@ -64,9 +64,9 @@ At 2 SD, the class-3 recall for each single-channel intervention was:
 | Intervention | Logistic Regression | Random Forest | Missingness-augmented Logistic |
 |---|---:|---:|---:|
 | `S1_Light` only | 1.0000 | 0.7462 | 1.0000 |
-| `S2_Light` only | 0.9744 | 0.7846 | 0.8436 |
-| `S3_Light` only | 1.0000 | 0.7769 | 0.9744 |
-| All three light channels | **0.7846** | **0.2436** | **0.7641** |
+| `S2_Light` only | 0.9744 | 0.8538 | 0.8436 |
+| `S3_Light` only | 1.0000 | 0.8333 | 0.9744 |
+| All three light channels | **0.7846** | **0.2077** | **0.7641** |
 
 The all-three intervention is the clearest degradation case. The single-channel effects are smaller and model-dependent; some aggregate metrics improve under a single-channel shift because predictions for other occupancy classes also change. Those increases should not be interpreted as evidence that the perturbation improves model reliability.
 
@@ -75,18 +75,18 @@ The all-three intervention is the clearest degradation case. The single-channel 
 | Model | Clean recall | 0.5 SD | 1.0 SD | 2.0 SD, mean ± population SD | Clean-to-shift drop | Macro-F1 at 2 SD | Class-3 prediction-flip rate at 2 SD | Class-3 mean probability TV at 2 SD |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Logistic Regression | 100.00% | 100.00% | 100.00% | **78.46% ± 1.66 pp** | **21.54 pp** | 0.8078 | 21.5% | 0.323 |
-| Random Forest | 79.23% (historical run; unreconciled) | 77.95% (provisional) | 74.87% (provisional) | **24.36% ± 3.46 pp** (provisional) | **Withheld** | 0.6215 (provisional) | 54.9% (provisional) | 0.555 (provisional) |
+| Random Forest | **85.38% (111/130)** | **83.59% ± 2.02 pp** | **76.15% ± 2.02 pp** | **20.77% ± 3.26 pp** | **64.62 pp** | **0.6064** | **64.6%** | **0.571** |
 | Missingness-augmented Logistic Regression | 99.23% | 99.23% | 97.69% | **76.41% ± 4.46 pp** | **22.82 pp** | 0.8003 | 22.8% | 0.316 |
 
-> **Random Forest reconciliation pending:** `results-baseline/metrics.csv` contains 111/130 correct (85.38%), while this lighting study's `clean_validation_metrics.csv` contains 103/130 (79.23%) for class 3 on the same 130-row validation support. The reason has not been established. All RF values shown in this report are retained as historical outputs from the lighting run but are provisional; the clean-to-shift drop is withheld. The baseline and sensitivity runners now use a shared fit helper and identical one-worker RF configuration. Rerun both studies from the checksum-pinned data in the same environment before reporting the RF comparison.
+> **Random Forest reconciliation:** the refreshed `results-baseline-v2/metrics.csv` and `results-lighting-sensitivity-v2/clean_validation_metrics.csv` both contain **111/130 correct (85.38%)** on the same validation class. The previous 85.38% versus 79.23% discrepancy is not reproduced; its historical cause remains **unexplained**. The refreshed RF 2-SD shifted correct counts are **24/130, 33/130 and 24/130**. Their mean recall is 20.77% with a population SD of 3.26 pp, producing a 64.62 pp drop from clean. This estimate is based on three onset placements with fixed model weights, not independent retraining.
 
-The combined 2-SD condition was repeated with onset-placement seeds 17, 31 and 47. The models were fitted once with fixed random state 42; the seeds vary onset positions and do not represent three retraining runs. Each run has class-3 support 130. The correct class-3 predictions by seed were LR **101, 105, 100**; RF **29, 38, 28**; augmented LR **98, 107, 93** (each out of 130). The reported SD is the population SD (`ddof=0`) across these three recalls. It is not a confidence interval and does not represent variation across model fits. The clean counts are taken directly from `clean_validation_metrics.csv`, not inferred from rounded percentages.
+The combined 2-SD condition was repeated with onset-placement seeds 17, 31 and 47. The models were fitted once with fixed random state 42; the seeds vary onset positions and do not represent three retraining runs. Each run has class-3 support 130. The correct class-3 predictions by seed were LR **101, 105, 100**; RF **24, 33, 24**; augmented LR **98, 107, 93** (each out of 130). The reported SD is the population SD (`ddof=0`) across these three recalls. It is not a confidence interval and does not represent variation across model fits. The clean counts are taken directly from `clean_validation_metrics.csv`, not inferred from rounded percentages.
 
 The combined 2-SD condition also changed approximately 8.4%–8.9% of predictions across all validation rows, but the effect was much more concentrated on true class-3 observations. For Logistic Regression, macro-F1 rose from 0.7621 to 0.8078 even though class-3 recall fell from 1.0000 to 0.7846; the aggregate score therefore obscures a material class-specific loss. The class-3 probability total-variation measure is the mean, over true class-3 rows, of one-half the L1 distance between the clean and perturbed class-probability vectors.
 
 ### 3.4 What this says about individual sensors
 
-The three channels are not interchangeable. `S1_Light` alone had little effect on Logistic Regression and missingness-augmented Logistic Regression class-3 recall, while `S2_Light` alone produced a larger decline for the missingness-augmented model. `S3_Light` alone changed probabilities and some predictions, but left class-3 recall comparatively stable. A simultaneous downward shift across all three channels caused a much larger class-3 loss, indicating that the combined intervention is more disruptive than any single-channel result in this experiment.
+The three channels are not interchangeable. For Random Forest, the 2-SD `S2_Light`-only intervention retained the clean class-3 recall (85.38%), while the `S1_Light`-only and `S3_Light`-only recalls were 74.62% and 83.33%. The simultaneous three-channel intervention reduced RF recall much further, to 20.77% ± 3.26 pp. This is evidence of strong sensitivity to the selected joint perturbation, not a causal account of the later-block failure.
 
 ## 4. Interpretation
 
@@ -120,7 +120,7 @@ Run from the project root:
 ```powershell
 .\.venv\Scripts\python.exe scripts\run_validation_lighting_sensitivity.py `
   --data data\raw\Occupancy_Estimation.csv `
-  --output-dir results-lighting-sensitivity
+  --output-dir results-lighting-sensitivity-v2
 ```
 
 The script writes `clean_validation_metrics.csv`, `validation_lighting_drift_metrics.csv`, `validation_lighting_drift_summary.csv`, `class3_recall_plot_data.csv`, a run manifest and figures. The dataset itself is not included in the project ZIP.
