@@ -28,7 +28,7 @@ jobs:
       - name: Confirm exact checked-out commit
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          git show --check --oneline HEAD
+          git diff --check HEAD^ HEAD
           git diff --check
 
       - name: Set up Python
@@ -155,5 +155,5 @@ jobs:
       - name: Verify final commit and workspace cleanliness
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          git show --check --oneline HEAD
+          git diff --check HEAD^ HEAD
           git diff --check
