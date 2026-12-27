@@ -2,6 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from scipy.stats import wasserstein_distance
+
 from sensor_trust.drift import LabelBlindDistributionMonitor, _window_starts
 
 
@@ -107,29 +109,67 @@ def test_adaptive_scoring_validates_adaptation_configuration(kwargs, message):
 
 
 def test_rejected_adaptive_chunk_is_discarded_not_retried_in_later_update():
-    monitor, _ = _fitted_monitor()
     rng = np.random.default_rng(10)
+    reference = pd.DataFrame({"light": rng.normal(100.0, 5.0, 300)})
+    calibration = pd.DataFrame({"light": rng.normal(100.0, 5.0, 240)})
+    monitor = LabelBlindDistributionMonitor(
+        window_size=20,
+        step_size=10,
+        threshold_quantile=0.95,
+        consecutive_windows=2,
+    ).fit(reference, calibration)
     stream = pd.DataFrame({
         "light": np.concatenate([np.full(20, 250.0), rng.normal(100.0, 5.0, 40)]),
-        "co2": rng.normal(450.0, 20.0, 60),
     })
+    initial_reference = monitor.reference_distributions_["light"].copy()
+    feature_scale = monitor.feature_scales_["light"]
 
     scored = monitor.score_adaptive(
         stream,
+        adaptation_rate=0.05,
         update_gate_fraction=0.99,
         update_policy="guarded",
     )
     gate = 0.99 * monitor.feature_thresholds_["light"]
-    rejected = scored.iloc[0]
-    later_normal = scored.iloc[2]
 
-    assert rejected["score__light"] > gate
-    assert "light" not in rejected["reference_updated_features"].split(",")
-    assert later_normal["score__light"] <= gate
-    assert "light" in later_normal["reference_updated_features"].split(",")
+    assert scored.iloc[0]["score__light"] > gate
+    assert scored.iloc[1]["score__light"] > gate
+    assert scored.iloc[2]["score__light"] <= gate
+    assert scored.iloc[:2]["reference_updated_features"].eq("").all()
+    assert scored.iloc[2]["reference_updated_features"] == "light"
+    assert scored.iloc[:2]["max_reference_movement_training_sd"].eq(0.0).all()
+
+    # The third update must contain only rows 30–39. If either rejected chunk
+    # is retried, this independently computed empirical-Wasserstein movement
+    # will differ from the value reported by the production scorer.
+    quantile_count = min(201, max(21, len(initial_reference)))
+    quantiles = np.linspace(0.0, 1.0, quantile_count)
+    expected_reference = (
+        0.95 * np.quantile(initial_reference, quantiles)
+        + 0.05 * np.quantile(stream["light"].iloc[30:40], quantiles)
+    )
+    expected_movement = (
+        wasserstein_distance(initial_reference, expected_reference) / feature_scale
+    )
+    assert scored.iloc[2]["max_reference_movement_training_sd"] == pytest.approx(
+        expected_movement
+    )
     assert scored["update_chunk_start_position"].tolist() == [0, 20, 30, 40, 50]
     assert scored["update_chunk_end_position"].tolist() == [19, 29, 39, 49, 59]
     assert scored["new_observations_used"].tolist() == [20, 10, 10, 10, 10]
+
+
+def test_adaptive_reference_movement_is_zero_when_no_feature_is_updated():
+    monitor, _ = _fitted_monitor()
+    stream = pd.DataFrame({
+        "light": np.full(40, np.nan),
+        "co2": np.full(40, np.nan),
+    })
+
+    scored = monitor.score_adaptive(stream, update_policy="unguarded")
+
+    assert scored["reference_updated_feature_count"].eq(0).all()
+    assert scored["max_reference_movement_training_sd"].eq(0.0).all()
 
 
 def test_adaptive_end_aligned_final_window_consumes_only_remaining_seven_rows():
