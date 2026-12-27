@@ -27,7 +27,7 @@ Official pages:
 
 ## Research fit
 
-- [Prof. Emmanuel Müller — Data Science and Data Engineering](https://rc-trust.ai/about/scientists/emmanuel-mueller). His group works on unsupervised machine learning, high-dimensional data, time series and data streams, explainability, uncertainty quantification and anomaly detection under concept drift. A relevant selected publication is *State-transition-aware anomaly detection under concept drifts* (Li & Müller, 2024).
+- [Prof. Emmanuel Müller — Data Science and Data Engineering](https://rc-trust.ai/about/scientists/emmanuel-mueller). His group works on unsupervised machine learning, high-dimensional data, time series and data streams, explainability, uncertainty quantification and anomaly detection under concept drift. A relevant selected publication is *State-transition-aware anomaly detection under concept drifts* by **Bin Li, Shubham Gupta and Emmanuel Müller (2024)**, *Data & Knowledge Engineering*, 154, Article 102365 ([DOI: 10.1016/j.datak.2024.102365](https://doi.org/10.1016/j.datak.2024.102365)).
 - [Prof. Markus Pauly — Mathematical Statistics and Applications in Industry](https://rc-trust.ai/groups/mathematical-statistics-and-applications-in-industry). Relevant overlap includes statistical inference, uncertainty quantification and time-series analysis.
 
 Prof. Müller is the relevant group professor and potential research contact. He should not be described as the current RC Trust director: the centre announced a leadership transition in November 2025.
