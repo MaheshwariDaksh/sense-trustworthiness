@@ -10,7 +10,7 @@ This phase compared a frozen sensor-distribution reference with three guarded ad
 
 At Q95, the fixed monitor detected all four controlled synthetic shifts. The conservative guarded policy (α=0.01, gate=0.25) also detected all four, with the same alert delays as the fixed monitor and no pre-onset alerts. A more permissive guarded policy (α=0.05, gate=0.75) missed the abrupt S4-light step and delayed detection for other scenarios. The unguarded negative control missed all four shifts, consistent with the risk that it can absorb a sustained change into its reference.
 
-No sustained alert episodes occurred on the unmodified block-5 suffix or natural block 6 at the tested thresholds/policies. This is not a measured deployment false-alarm rate: the suffix is not verified fault-free, block 6 has unknown fault status, and each is a single chronological stream. The reference-movement metric and its figure from the v2 saved run are withdrawn: the implementation could report nonzero movement when no update occurred. No replacement movement values are claimed until the corrected study is rerun.
+No sustained alert episodes occurred on the unmodified block-5 suffix or natural block 6 at the tested thresholds/policies. This is not a measured deployment false-alarm rate: the suffix is not verified fault-free, block 6 has unknown fault status, and each is a single chronological stream. The corrected v3 run now distinguishes per-window incremental movement from cumulative displacement from the initial reference. Across **2,117** saved score rows, **860** had no accepted feature updates and all 860 had exactly zero incremental movement. Cumulative displacement may remain nonzero between updates and is reported separately. Across the four selected Q95 synthetic scenarios, maximum cumulative displacement ranged from 0.000 SD for fixed monitoring to 3.410 SD for the unguarded negative control. The historical v2 movement values remain withdrawn; v3 supplies the replacement results.
 
 ## Related work and comparison boundary
 
@@ -61,20 +61,25 @@ The conservative guarded policy matched the fixed detector on all four shifts, w
 
 ## 3. Adaptation and contamination risk
 
-The v2 field `max_reference_movement_training_sd` was computed incorrectly. Before the first accepted update, the original reference is stored in sample order; the reporting calculation compared it element-by-element with sorted quantiles of that same empirical distribution. A permutation is not a distribution change, so the calculation could report nonzero movement even when no feature was updated. The reported 1.79 / 2.25 / 3.00 SD figures, the claim that the conservative policy moved less, and all v2 movement columns/plots are therefore **withdrawn**.
+The v2 field `max_reference_movement_training_sd` was invalid: it compared the original reference in sample order with sorted quantiles of that same reference and could therefore report nonzero movement when no update had occurred. The v2 values 1.79 / 2.25 / 3.00 SD, associated rankings, movement columns and movement plot remain **withdrawn**. The v2 alert/detection outputs are preserved; this diagnostic defect did not feed scores, thresholds, update gates or alert decisions.
 
-The corrected implementation measures the one-dimensional empirical Wasserstein distance between the initial reference samples and the current adaptive reference representation, divided by the original feature scale. This quantity is invariant to sample ordering and is zero when the reference distribution is unchanged.
+The corrected v3 implementation reports two distinct quantities:
 
-This reporting defect does not feed the detector's per-window scores, thresholds, alert decisions, or update gates. The saved v2 alert and detection counts are therefore unaffected by this specific defect. The rejected-chunk update logic also advances its row cursor regardless of gate acceptance; a strengthened regression test now checks the movement implied by only the later accepted chunk rather than relying only on chunk counters.
+- **Incremental movement** (`max_reference_movement_training_sd`): normalized one-dimensional empirical Wasserstein distance between the immediately pre-update and post-update reference for each feature, summarized as the maximum across features for that scoring window. It is exactly **0** when no feature is accepted for update in that window.
+- **Cumulative displacement** (`max_reference_displacement_from_initial_training_sd`): normalized empirical Wasserstein distance between the initial reference and the current reference. It can remain nonzero on a later window where no new update occurred, because it measures accumulated change rather than that window's update. The v3 `reference_movement_q95.png` plots this cumulative quantity.
 
-The existing v2 outputs are retained for audit history, but their movement metrics must not be interpreted. The corrected study must be rerun into a new versioned output directory before any new movement values or policy ranking are reported. See `results-adaptive-reference-v2/RESULTS_NOTICE.md`.
+A fresh regression test checks a window with no new accepted updates after previous adaptation: incremental movement must be zero while cumulative displacement remains positive. The existing rejected-chunk test independently checks the movement resulting from only the later accepted chunk, and the end-aligned final-window test verifies that the seven remaining rows are consumed once.
+
+The saved v3 `window_scores.csv` contains 2,117 rows. Recomputing the invariant directly from that CSV found 860 rows with `reference_updated_feature_count == 0`; **none** had nonzero `max_reference_movement_training_sd`. The maximum incremental movement observed over all saved rows was 0.2066 training-SD units. See `results-adaptive-reference-v3/rerun_audit.json`; the original v2 results remain preserved in `results-adaptive-reference-v2/RESULTS_NOTICE.md`.
 
 ## 4. Figures and machine-readable outputs
 
-- `results-adaptive-reference-v2/figures/fixed_threshold_control_alert_rates.png`
-- `results-adaptive-reference-v2/figures/q95_control_policy_alert_rates.png`
-- `results-adaptive-reference-v2/figures/synthetic_alert_episodes_q95.png`
-- The v2 reference-movement figure is withdrawn; see `results-adaptive-reference-v2/RESULTS_NOTICE.md`.
+- `results-adaptive-reference-v3/figures/fixed_threshold_control_alert_rates.png`
+- `results-adaptive-reference-v3/figures/q95_control_policy_alert_rates.png`
+- `results-adaptive-reference-v3/figures/synthetic_alert_episodes_q95.png`
+- `results-adaptive-reference-v3/figures/reference_movement_q95.png` — cumulative displacement from the initial reference.
+
+Machine-readable outputs: `results-adaptive-reference-v3/window_scores.csv`, `scenario_summary.csv`, `thresholds.csv`, `control_alert_rates.csv`, `run_manifest.json` and `rerun_audit.json`. The old `results-adaptive-reference-v3/` files remain unchanged for historical traceability; use v3 for corrected movement.
 
 CSV files: `window_scores.csv`, `scenario_summary.csv`, `thresholds.csv`, and `control_alert_rates.csv`. `run_manifest.json` records the dataset hash, partition counts, detector information boundary, policies and injected scenarios.
 
@@ -83,7 +88,7 @@ CSV files: `window_scores.csv`, `scenario_summary.csv`, `thresholds.csv`, and `c
 1. A fixed reference and a conservative guarded reference both detected the four selected synthetic shifts at Q95.
 2. More permissive and unguarded adaptation can reduce alerting by allowing the reference to follow a changed stream; fewer alerts are not necessarily safer.
 3. The current clean/control evidence is too small and too dependent to claim a field false-alarm rate.
-4. The v2 reference-movement metric is invalid and withdrawn. The absence of alerts on block 6 remains an observation on a natural stream with unknown fault ground truth; no conclusion about the amount or relative ranking of reference movement is currently supported.
+4. V2 reference-movement values are invalid and withdrawn. The refreshed v3 data show that, in the four tested synthetic scenarios, maximum cumulative displacement increased across the tested guarded update rates (0.134, 0.483 and 1.100 SD) and reached 3.410 SD under unguarded adaptation. The unguarded policy detected none of the four shifts, while the most permissive guarded policy detected three. These descriptive results reinforce that fewer alerts can coincide with a reference that has moved substantially, but they do not establish a universal ordering or field safety guarantee.
 
 ## Limitations and next research steps
 
@@ -94,6 +99,20 @@ CSV files: `window_scores.csv`, `scenario_summary.csv`, `thresholds.csv`, and `c
 - Overlapping windows create dependence; empirical quantiles do not provide formal statistical control of false-alarm rates.
 - Adaptive reference movement should be logged and constrained in deployment; the system should retain a frozen reference, record updates, and provide rollback or shadow comparison.
 
-The adaptive scoring API validates timestamp ordering but creates windows by row position; it does not break windows at large timestamp gaps. The existing research runner scores the recorded blocks separately, so no published result combines recording blocks in one call. Callers should pass one contiguous recording block per invocation.
+The adaptive scoring API validates timestamp ordering but creates windows by row position; it does not break windows at large timestamp gaps. The research runner scores the recorded blocks separately, so no published result combines recording blocks in one call. Callers should pass one contiguous recording block per invocation.
+
+### Refreshed Q95 cumulative displacement
+
+The following values are the maximum cumulative displacement observed across the four synthetic Q95 scenarios for each reference policy. They are not incremental movement values.
+
+| Reference policy | Max cumulative displacement (training SD) | Synthetic shifts detected |
+|---|---:|---:|
+| Fixed | 0.000 | 4/4 |
+| Guarded α=.01 / gate=.25 | 0.134 | 4/4 |
+| Guarded α=.02 / gate=.50 | 0.483 | 4/4 |
+| Guarded α=.05 / gate=.75 | 1.100 | 3/4 |
+| Unguarded α=.05 | 3.410 | 0/4 |
+
+On natural block 6 (unknown fault ground truth), all policies still produced zero alert episodes. The final cumulative displacement values were 0.000 SD (fixed), 0.176 (guarded α=.01), 2.251 (guarded α=.02), 3.000 (guarded α=.05) and 3.000 (unguarded). On the unmodified block-5 suffix, the corresponding final cumulative displacement was 0.000, 0.134, 0.483, 1.100 and 1.199 SD. These single-stream measurements are descriptive only.
 
 Further work should test multiple independent clean streams, multiple known injected fault directions and magnitudes, and a controlled environmental-change benchmark. A stronger alarm design could compare a fixed guardrail alongside an adaptive reference, and pause adaptation after a global alert until an operator or independent check approves rebaselining.
