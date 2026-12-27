@@ -23,7 +23,7 @@ How robust are occupancy-estimation models and sensor-stream monitors to missing
 - Gap-defined 120-second blocks: train 1–5 (3,390 rows), validation 6 (1,915), class-0 diagnostic 7 (2,779), later exploratory block 8 (2,045).
 - Class 1 is absent from validation and block 8; it is unevaluated for later-block generalisation.
 - Block-8 class-3 recall: LR 3.48%, RF 1.00%, missingness-augmented LR 3.98%; the block was examined and is not pristine.
-- In a label-aligned validation light-shift sensitivity diagnostic, the joint 2-SD downward shift reduced class-3 recall to 78.5% LR, 24.4% RF, 76.4% missingness-augmented LR.
+- In the historical label-aligned validation light-shift run, the joint 2-SD downward shift produced class-3 recall of 78.5% LR, 24.4% RF and 76.4% missingness-augmented LR. The RF figure is provisional: baseline and lighting artifacts disagree on the clean RF recall for the same validation support (85.38% vs 79.23%).
 - Label-blind global monitoring was conservative; targeted monitoring detected some large upward shifts but not all channels/directions.
 - At Q95, fixed and most conservative guarded adaptive reference each detected all four tested synthetic shifts with no pre-onset alert; unguarded adaptive missed all four. The adaptive policy did not outperform fixed monitoring in this limited test.
 - Supplementary unsupervised study: 955 reference rows (blocks 1–3), 1,702 calibration rows (first 70% of block 5), 730 unverified block-5 control-candidate rows and 1,915 block-6 natural-stream rows.
@@ -37,12 +37,11 @@ How robust are occupancy-estimation models and sensor-stream monitors to missing
 
 ## Verification
 
-- The latest successful main-branch quality matrix at the start of this correction cycle, [run #116](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51941111488), passed **80 tests on each of Python 3.10, 3.11 and 3.12**, and Ruff passed in all three jobs. It verifies base commit `5ab4044f45f961ccaeeeece10472f7158ca6e4cc`; it does not verify the correction branch.
-- Final academic-correction branch head `1baee5d1740590207d551714c0d93b95c4fd78c1` passed [PR workflow run #171](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51985995004): **83 tests passed and Ruff passed on Python 3.10, 3.11 and 3.12**. PR #5 remains open and unmerged.
-- Historical local Windows verification on 21 December 2026 recorded **45 tests passed** and successful source/test/script compilation. Ruff was not installed in that earlier local environment; that result is a historical checkpoint, not the current verification gate.
-- The full-data sensor-stream research workflow [#19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029) completed successfully on the state-transition research branch before merge. Its test, Ruff, checksum-verified UCI download, interpretable anomaly study, finite-state transition study, artifact upload and result-publication steps all completed successfully. The generated supplementary outputs are included on `main`.
-- The exact analysed dataset SHA-256 is `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`.
-- The supplementary benchmark environment was Python 3.12.16, NumPy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, SciPy 1.18.1 and Matplotlib 3.11.2. This is the captured environment for that run, not a lockfile for all historical experiments.
+- The new adaptive-reference regression tests were first run against the defective implementation: GitHub Actions run #175 reported 82 passed and 2 failed, with both failures demonstrating nonzero movement when no update occurred. After replacing the metric with normalized empirical Wasserstein distance, the fixed source passed 84 tests and Ruff on Python 3.10, 3.11 and 3.12 in [run #193](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/52070947435). The run was attached to code snapshot `40eab895bc1c948ad3a650d53c9bd0d42b242764`; later commits to this record consist of documentation updates.
+- The earlier main-branch verification [run #116](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51941111488) remains historical baseline evidence on commit `5ab4044f45f961ccaeeeece10472f7158ca6e4cc`; it predates this correction.
+- The full-data sensor-stream research workflow [#19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029) completed previously with checksum-verified UCI download and supplementary study publication. It does not include the corrected adaptive-reference v3 rerun or the RF reconciliation rerun.
+- Dataset-dependent replacement outputs have **not** yet been generated. Preserve all existing result directories and rerun the baseline, lighting sensitivity and adaptive-reference studies into the new versioned directories described in `docs/reproducibility.md`.
+- The exact analysed dataset SHA-256 remains `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`. The supplementary benchmark environment was Python 3.12.16, NumPy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, SciPy 1.18.1 and Matplotlib 3.11.2; this is not a lockfile for historical runs.
 
 ## Limitations
 
