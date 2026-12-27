@@ -90,3 +90,14 @@ These limitations are not hidden or treated as completed validation:
 **The defined exploratory research release is closed.** Further progress that materially strengthens the scientific claims requires new evidence—especially independent room/building streams, verified healthy periods and known physical fault interventions. Adding more synthetic variants to the current one-room dataset would not resolve those limitations and was intentionally excluded from this closeout.
 
 No CV, application form or supervisor outreach materials are included in this project closeout.
+
+
+## 5. Follow-up correction — 27 December 2026
+
+A subsequent independent audit found that the adaptive-reference movement metric could be positive when the reference had not been updated. The metric compared the original sample order with a sorted-quantile representation. The implementation now uses normalized empirical one-dimensional Wasserstein distance; tests cover zero movement without updates and expected movement after a rejected chunk followed by an accepted chunk.
+
+The corrected source passed 84 tests and Ruff on Python 3.10, 3.11 and 3.12 in [quality workflow run #193](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/52070947435), on code snapshot `40eab895bc1c948ad3a650d53c9bd0d42b242764`. The run's three matrix jobs each passed all 84 tests and Ruff. Existing adaptive v2 movement values and the movement figure are withdrawn; the old output folder is preserved with a results notice. The detector alert/detection counts are unaffected by this reporting-only metric defect.
+
+The same audit found inconsistent saved clean Random Forest class-3 recalls: 85.38% (111/130) in the baseline artifact and 79.23% (103/130) in the lighting artifact. The model factory and fit helper have since been unified and the runtime environment is now recorded by both runners, but the historical values are not reconciled. The baseline and lighting studies must be rerun from the checksum-pinned dataset in one environment. The corrected adaptive study must likewise be rerun to a new `results-adaptive-reference-v3/` directory.
+
+These full-data reruns were not completed in this environment; no replacement movement values or reconciled RF metrics are claimed. PR #5 remains an open review branch and must not be merged or presented as academically reviewed solely on the basis of this source-level correction and CI run.
