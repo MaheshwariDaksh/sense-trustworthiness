@@ -296,7 +296,7 @@ jobs:
           audit_path = Path("results-adaptive-reference-v3/rerun_audit.json")
           safe_audit = json_safe(audit)
           audit_path.write_text(
-              json.dumps(safe_audit, indent=2, allow_nan=False) + "\\n",
+              json.dumps(safe_audit, indent=2, allow_nan=False) + "\n",
               encoding="utf-8",
           )
           print(json.dumps(safe_audit, indent=2, allow_nan=False))
