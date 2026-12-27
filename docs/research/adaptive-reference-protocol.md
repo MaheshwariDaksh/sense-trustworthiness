@@ -57,7 +57,7 @@ The realized maximum shift is recorded in training-standard-deviation units. Ada
 
 ## Outcomes
 
-Report sustained alert episodes, pre-onset alert episodes, detection delay from the injected onset to the end of the first sustained-alert window, and maximum/final reference movement in training-SD units. Lower alert counts are not automatically better: a monitor can appear quiet because an adaptive reference has absorbed the shift.
+Report sustained alert episodes, pre-onset alert episodes, detection delay from the injected onset to the end of the first sustained-alert window, and maximum/final reference movement in training-SD units. For feature \\(f\\), movement is \\(W_1(R_{f,0}, R_{f,t}) / s_f\\), where \\(R_{f,0}\\) is the initial empirical reference, \\(R_{f,t}\\) is the current adaptive reference representation, and \\(s_f\\) is the initial reference standard deviation used to normalize monitor scores. The Wasserstein distance compares distributions and is invariant to sample order; it must be exactly zero if no update has changed the reference. Lower alert counts are not automatically better: a monitor can appear quiet because an adaptive reference has absorbed the shift. The v2 saved movement values were withdrawn after an implementation defect; corrected results require a fresh run.
 
 ## Timestamp gaps and call boundaries
 
