@@ -1,0 +1,390 @@
+{
+  "created_at_utc": "2026-12-27T14:54:41.319942+00:00",
+  "dataset_sha256": "c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c",
+  "environment": {
+    "python": "3.12.16",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "pytest": "9.2.0",
+    "ruff": "0.17.8"
+  },
+  "random_forest_clean_validation": {
+    "baseline": {
+      "class_3_recall": 0.8538461538461538,
+      "class_3_support": 130,
+      "class_3_correct": 111
+    },
+    "lighting_sensitivity": {
+      "class_3_recall": 0.8538461538461538,
+      "class_3_support": 130,
+      "class_3_correct": 111
+    },
+    "agree": true,
+    "historical_85_38_vs_79_23_gap_explanation": "Unexplained: the new studies agree."
+  },
+  "lighting_joint_2sd_class3_recall": {
+    "logistic_missingness_augmented": {
+      "seed_order": [
+        17,
+        31,
+        47
+      ],
+      "correct_by_seed": [
+        98,
+        107,
+        93
+      ],
+      "support_per_seed": [
+        130,
+        130,
+        130
+      ],
+      "recall_by_seed": [
+        0.7538461538461538,
+        0.823076923076923,
+        0.7153846153846154
+      ],
+      "mean_recall": 0.764102564102564,
+      "population_sd": 0.04455935178713528
+    },
+    "logistic_regression": {
+      "seed_order": [
+        17,
+        31,
+        47
+      ],
+      "correct_by_seed": [
+        101,
+        105,
+        100
+      ],
+      "support_per_seed": [
+        130,
+        130,
+        130
+      ],
+      "recall_by_seed": [
+        0.7769230769230769,
+        0.8076923076923077,
+        0.7692307692307693
+      ],
+      "mean_recall": 0.7846153846153846,
+      "population_sd": 0.01661728384207143
+    },
+    "random_forest": {
+      "seed_order": [
+        17,
+        31,
+        47
+      ],
+      "correct_by_seed": [
+        24,
+        33,
+        24
+      ],
+      "support_per_seed": [
+        130,
+        130,
+        130
+      ],
+      "recall_by_seed": [
+        0.18461538461538463,
+        0.25384615384615383,
+        0.18461538461538463
+      ],
+      "mean_recall": 0.2076923076923077,
+      "population_sd": 0.03263569759322526
+    }
+  },
+  "adaptive_reference": {
+    "score_rows": 2117,
+    "rows_without_feature_updates": 860,
+    "nonzero_incremental_movement_without_update_rows": 0,
+    "max_incremental_movement_across_saved_rows": 0.20658697829314843,
+    "max_cumulative_displacement_from_initial_reference": 3.4097913587709394,
+    "q95_synthetic_policy_summaries": [
+      {
+        "scenario": "slow_ramp_s4_light_4sd",
+        "monitor_policy": "fixed",
+        "sustained_alert_episodes": 1,
+        "detected_after_onset": true,
+        "detection_delay_rows": 303.0,
+        "max_incremental_reference_movement_training_sd": 0.0,
+        "final_incremental_reference_movement_training_sd": 0.0,
+        "max_reference_displacement_from_initial_training_sd": 0.0,
+        "final_reference_displacement_from_initial_training_sd": 0.0,
+        "reference_update_feature_steps": 0
+      },
+      {
+        "scenario": "slow_ramp_s4_light_4sd",
+        "monitor_policy": "guarded_a0p01_gate0p25",
+        "sustained_alert_episodes": 1,
+        "detected_after_onset": true,
+        "detection_delay_rows": 303.0,
+        "max_incremental_reference_movement_training_sd": 0.023430387734146314,
+        "final_incremental_reference_movement_training_sd": 0.006434067645761392,
+        "max_reference_displacement_from_initial_training_sd": 0.13372155604006913,
+        "final_reference_displacement_from_initial_training_sd": 0.13372155604006913,
+        "reference_update_feature_steps": 70
+      },
+      {
+        "scenario": "slow_ramp_s4_light_4sd",
+        "monitor_policy": "guarded_a0p02_gate0p50",
+        "sustained_alert_episodes": 1,
+        "detected_after_onset": true,
+        "detection_delay_rows": 303.0,
+        "max_incremental_reference_movement_training_sd": 0.049169029725517,
+        "final_incremental_reference_movement_training_sd": 0.011236960327527901,
+        "max_reference_displacement_from_initial_training_sd": 0.4570981211698168,
+        "final_reference_displacement_from_initial_training_sd": 0.4570981211698168,
+        "reference_update_feature_steps": 224
+      },
+      {
+        "scenario": "slow_ramp_s4_light_4sd",
+        "monitor_policy": "guarded_a0p05_gate0p75",
+        "sustained_alert_episodes": 1,
+        "detected_after_onset": true,
+        "detection_delay_rows": 378.0,
+        "max_incremental_reference_movement_training_sd": 0.1302071826225299,
+        "final_incremental_reference_movement_training_sd": 0.028772278722796533,
+        "max_reference_displacement_from_initial_training_sd": 1.100280515943057,
+        "final_reference_displacement_from_initial_training_sd": 1.100280515943057,
+        "reference_update_feature_steps": 463
+      },
+      {
+        "scenario": "slow_ramp_s4_light_4sd",
+        "monitor_policy": "unguarded_a0p05",
+        "sustained_alert_episodes": 0,
+        "detected_after_onset": false,
+        "detection_delay_rows": null,
+        "max_incremental_reference_movement_training_sd": 0.13227427814919554,
+        "final_incremental_reference_movement_training_sd": 0.029199221693889967,
+        "max_reference_displacement_from_initial_training_sd": 2.971074585825486,
+        "final_reference_displacement_from_initial_training_sd": 2.970502830072488,
+        "reference_update_feature_steps": 690
+      },
+      {
+        "scenario": "abrupt_step_s4_light_3sd",
+        "monitor_policy": "fixed",
+        "sustained_alert_episodes": 1,
+        "detected_after_onset": true,
+        "detection_delay_rows": 82.0,
+        "max_incremental_reference_movement_training_sd": 0.0,
+        "final_incremental_reference_movement_training_sd": 0.0,
+        "max_reference_displacement_from_initial_training_sd": 0.0,
+        "final_reference_displacement_from_initial_training_sd": 0.0,
+        "reference_update_feature_steps": 0
+      },
+      {
+        "scenario": "abrupt_step_s4_light_3sd",
+        "monitor_policy": "guarded_a0p01_gate0p25",
+        "sustained_alert_episodes": 1,
+        "detected_after_onset": true,
+        "detection_delay_rows": 82.0,
+        "max_incremental_reference_movement_training_sd": 0.023430387734146314,
+        "final_incremental_reference_movement_training_sd": 0.006434067645761392,
+        "max_reference_displacement_from_initial_training_sd": 0.13372155604006913,
+        "final_reference_displacement_from_initial_training_sd": 0.13372155604006913,
+        "reference_update_feature_steps": 70
+      },
+      {
+        "scenario": "abrupt_step_s4_light_3sd",
+        "monitor_policy": "guarded_a0p02_gate0p50",
+        "sustained_alert_episodes": 1,
+        "detected_after_onset": true,
+        "detection_delay_rows": 82.0,
+        "max_incremental_reference_movement_training_sd": 0.049169029725517,
+        "final_incremental_reference_movement_training_sd": 0.011236960327527901,
+        "max_reference_displacement_from_initial_training_sd": 0.4570981211698168,
+        "final_reference_displacement_from_initial_training_sd": 0.4570981211698168,
+        "reference_update_feature_steps": 229
+      },
+      {
+        "scenario": "abrupt_step_s4_light_3sd",
+        "monitor_policy": "guarded_a0p05_gate0p75",
+        "sustained_alert_episodes": 0,
+        "detected_after_onset": false,
+        "detection_delay_rows": null,
+        "max_incremental_reference_movement_training_sd": 0.1302071826225299,
+        "final_incremental_reference_movement_training_sd": 0.028772278722796533,
+        "max_reference_displacement_from_initial_training_sd": 1.100280515943057,
+        "final_reference_displacement_from_initial_training_sd": 1.100280515943057,
+        "reference_update_feature_steps": 465
+      },
+      {
+        "scenario": "abrupt_step_s4_light_3sd",
+        "monitor_policy": "unguarded_a0p05",
+        "sustained_alert_episodes": 0,
+        "detected_after_onset": false,
+        "detection_delay_rows": null,
+        "max_incremental_reference_movement_training_sd": 0.17579665070407996,
+        "final_incremental_reference_movement_training_sd": 0.029199221693889967,
+        "max_reference_displacement_from_initial_training_sd": 2.420227204033045,
+        "final_reference_displacement_from_initial_training_sd": 2.362035036704333,
+        "reference_update_feature_steps": 690
+      },
+      {
+        "scenario": "slow_ramp_s1_temp_4sd",
+        "monitor_policy": "fixed",
+        "sustained_alert_episodes": 1,
+        "detected_after_onset": true,
+        "detection_delay_rows": 378.0,
+        "max_incremental_reference_movement_training_sd": 0.0,
+        "final_incremental_reference_movement_training_sd": 0.0,
+        "max_reference_displacement_from_initial_training_sd": 0.0,
+        "final_reference_displacement_from_initial_training_sd": 0.0,
+        "reference_update_feature_steps": 0
+      },
+      {
+        "scenario": "slow_ramp_s1_temp_4sd",
+        "monitor_policy": "guarded_a0p01_gate0p25",
+        "sustained_alert_episodes": 1,
+        "detected_after_onset": true,
+        "detection_delay_rows": 378.0,
+        "max_incremental_reference_movement_training_sd": 0.023430387734146314,
+        "final_incremental_reference_movement_training_sd": 0.004913477562924472,
+        "max_reference_displacement_from_initial_training_sd": 0.13372155604006913,
+        "final_reference_displacement_from_initial_training_sd": 0.13372155604006913,
+        "reference_update_feature_steps": 55
+      },
+      {
+        "scenario": "slow_ramp_s1_temp_4sd",
+        "monitor_policy": "guarded_a0p02_gate0p50",
+        "sustained_alert_episodes": 1,
+        "detected_after_onset": true,
+        "detection_delay_rows": 378.0,
+        "max_incremental_reference_movement_training_sd": 0.049169029725517,
+        "final_incremental_reference_movement_training_sd": 0.011236960327527901,
+        "max_reference_displacement_from_initial_training_sd": 0.48260774799754974,
+        "final_reference_displacement_from_initial_training_sd": 0.48260774799754974,
+        "reference_update_feature_steps": 225
+      },
+      {
+        "scenario": "slow_ramp_s1_temp_4sd",
+        "monitor_policy": "guarded_a0p05_gate0p75",
+        "sustained_alert_episodes": 1,
+        "detected_after_onset": true,
+        "detection_delay_rows": 378.0,
+        "max_incremental_reference_movement_training_sd": 0.1302071826225299,
+        "final_incremental_reference_movement_training_sd": 0.0558974471731302,
+        "max_reference_displacement_from_initial_training_sd": 1.100280515943057,
+        "final_reference_displacement_from_initial_training_sd": 1.100280515943057,
+        "reference_update_feature_steps": 458
+      },
+      {
+        "scenario": "slow_ramp_s1_temp_4sd",
+        "monitor_policy": "unguarded_a0p05",
+        "sustained_alert_episodes": 0,
+        "detected_after_onset": false,
+        "detection_delay_rows": null,
+        "max_incremental_reference_movement_training_sd": 0.13227427814919554,
+        "final_incremental_reference_movement_training_sd": 0.0558974471731302,
+        "max_reference_displacement_from_initial_training_sd": 3.237963707114485,
+        "final_reference_displacement_from_initial_training_sd": 3.237963707114485,
+        "reference_update_feature_steps": 690
+      },
+      {
+        "scenario": "abrupt_step_s1_temp_4sd",
+        "monitor_policy": "fixed",
+        "sustained_alert_episodes": 1,
+        "detected_after_onset": true,
+        "detection_delay_rows": 67.0,
+        "max_incremental_reference_movement_training_sd": 0.0,
+        "final_incremental_reference_movement_training_sd": 0.0,
+        "max_reference_displacement_from_initial_training_sd": 0.0,
+        "final_reference_displacement_from_initial_training_sd": 0.0,
+        "reference_update_feature_steps": 0
+      },
+      {
+        "scenario": "abrupt_step_s1_temp_4sd",
+        "monitor_policy": "guarded_a0p01_gate0p25",
+        "sustained_alert_episodes": 1,
+        "detected_after_onset": true,
+        "detection_delay_rows": 67.0,
+        "max_incremental_reference_movement_training_sd": 0.023430387734146314,
+        "final_incremental_reference_movement_training_sd": 0.004913477562924472,
+        "max_reference_displacement_from_initial_training_sd": 0.13372155604006913,
+        "final_reference_displacement_from_initial_training_sd": 0.13372155604006913,
+        "reference_update_feature_steps": 55
+      },
+      {
+        "scenario": "abrupt_step_s1_temp_4sd",
+        "monitor_policy": "guarded_a0p02_gate0p50",
+        "sustained_alert_episodes": 2,
+        "detected_after_onset": true,
+        "detection_delay_rows": 67.0,
+        "max_incremental_reference_movement_training_sd": 0.049169029725517,
+        "final_incremental_reference_movement_training_sd": 0.011236960327527901,
+        "max_reference_displacement_from_initial_training_sd": 0.48260774799754974,
+        "final_reference_displacement_from_initial_training_sd": 0.48260774799754974,
+        "reference_update_feature_steps": 227
+      },
+      {
+        "scenario": "abrupt_step_s1_temp_4sd",
+        "monitor_policy": "guarded_a0p05_gate0p75",
+        "sustained_alert_episodes": 1,
+        "detected_after_onset": true,
+        "detection_delay_rows": 277.0,
+        "max_incremental_reference_movement_training_sd": 0.20658697829314843,
+        "final_incremental_reference_movement_training_sd": 0.0558974471731302,
+        "max_reference_displacement_from_initial_training_sd": 1.100280515943057,
+        "final_reference_displacement_from_initial_training_sd": 1.100280515943057,
+        "reference_update_feature_steps": 466
+      },
+      {
+        "scenario": "abrupt_step_s1_temp_4sd",
+        "monitor_policy": "unguarded_a0p05",
+        "sustained_alert_episodes": 0,
+        "detected_after_onset": false,
+        "detection_delay_rows": null,
+        "max_incremental_reference_movement_training_sd": 0.17447204504254143,
+        "final_incremental_reference_movement_training_sd": 0.0558974471731302,
+        "max_reference_displacement_from_initial_training_sd": 3.4097913587709394,
+        "final_reference_displacement_from_initial_training_sd": 3.4097913587709394,
+        "reference_update_feature_steps": 690
+      }
+    ]
+  },
+  "outputs": {
+    "baseline": [
+      "results-baseline-v2/class_conditional_feature_shift.csv",
+      "results-baseline-v2/data_audit.json",
+      "results-baseline-v2/feature_distribution_by_partition.csv",
+      "results-baseline-v2/figures/burst_dropout_comparison.png",
+      "results-baseline-v2/figures/class_distribution.png",
+      "results-baseline-v2/figures/clean_test_confusion_matrices.png",
+      "results-baseline-v2/figures/macro_f1_cell_missingness.png",
+      "results-baseline-v2/figures/macro_f1_ramp_drift.png",
+      "results-baseline-v2/figures/sensor_traces.png",
+      "results-baseline-v2/figures/validation_lighting_drift_macro_f1.png",
+      "results-baseline-v2/metrics.csv",
+      "results-baseline-v2/prediction_diagnostics.csv",
+      "results-baseline-v2/run_manifest.json",
+      "results-baseline-v2/scenario_summary.csv",
+      "results-baseline-v2/validation_lighting_drift_summary.csv"
+    ],
+    "lighting": [
+      "results-lighting-sensitivity-v2/class3_recall_plot_data.csv",
+      "results-lighting-sensitivity-v2/clean_validation_metrics.csv",
+      "results-lighting-sensitivity-v2/figures/class3_recall_by_lighting_intervention.png",
+      "results-lighting-sensitivity-v2/figures/validation_lighting_drift_macro_f1.png",
+      "results-lighting-sensitivity-v2/run_manifest.json",
+      "results-lighting-sensitivity-v2/validation_lighting_drift_metrics.csv",
+      "results-lighting-sensitivity-v2/validation_lighting_drift_summary.csv"
+    ],
+    "adaptive": [
+      "results-adaptive-reference-v3/control_alert_rates.csv",
+      "results-adaptive-reference-v3/figures/fixed_threshold_control_alert_rates.png",
+      "results-adaptive-reference-v3/figures/q95_control_policy_alert_rates.png",
+      "results-adaptive-reference-v3/figures/reference_movement_q95.png",
+      "results-adaptive-reference-v3/figures/synthetic_alert_episodes_q95.png",
+      "results-adaptive-reference-v3/run_manifest.json",
+      "results-adaptive-reference-v3/scenario_summary.csv",
+      "results-adaptive-reference-v3/thresholds.csv",
+      "results-adaptive-reference-v3/window_scores.csv"
+    ]
+  }
+}\n
