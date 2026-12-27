@@ -7,6 +7,8 @@ on:
       - research/final-academic-corrections
     paths:
       - .github/workflows/final-review-verification.yml
+      - .github/workflows/final-study-rerun.yml
+      - results-adaptive-reference-v3/rerun_audit.json
 
 permissions:
   contents: read
