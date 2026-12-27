@@ -14,9 +14,11 @@ pip install -e ".[dev]"
 
 If Python 3.11 is unavailable, use another supported Python 3.10+ interpreter.
 
-### Environment recorded for the original analysis
+### Environment recorded for the refreshed final studies
 
-The primary supervised run manifest records Python **3.15.3**, NumPy **2.5.5**, pandas **3.1.2**, scikit-learn **1.10.0**, and Matplotlib **3.11.2**. The manifest does not record an exact SciPy version and is not a complete dependency lock. `pyproject.toml` declares minimum dependency versions; the GitHub Actions matrix separately checks Python 3.10, 3.11 and 3.12. These compatibility checks do not recreate or guarantee bit-for-bit identity with the original analysis environment.
+The three final data-dependent studies were rerun in one environment: Python **3.12.16**, NumPy **2.5.5**, pandas **3.1.2**, scikit-learn **1.10.0**, SciPy **1.18.1** and Matplotlib **3.11.2**. The versions and dataset checksum are stored in the manifests under `results-baseline-v2/`, `results-lighting-sensitivity-v2/` and `results-adaptive-reference-v3/`. This records the environment for these runs; it is not a complete dependency lock. `pyproject.toml` declares minimum dependency versions; the final CI matrix separately checks compatibility on Python 3.10, 3.11 and 3.12.
+
+Earlier historical result folders remain unchanged and may have been generated in a different environment. Do not conflate those manifests with the refreshed final rerun environment.
 
 ## Dataset
 
@@ -36,9 +38,9 @@ python -m sensor_trust audit --data data/raw/Occupancy_Estimation.csv
 
 The 45-test count recorded in the original local verification is a historical checkpoint, not a target for the closeout revision. Record the actual output when verifying the current checkout. Package dependency versions may change over time; this repository does not include a complete lock file for the original analysis environment.
 
-The corrected adaptive-reference source and the shared baseline/lighting model-fitting path passed [GitHub Actions run #193](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/52070947435): 84 tests and Ruff clean on each of Python 3.10, 3.11 and 3.12. That run corresponds to source snapshot `40eab895bc1c948ad3a650d53c9bd0d42b242764`; the later changes to this guide and related result notices are documentation-only. The earlier main-branch [run #116](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51941111488) is historical evidence on base commit `5ab4044f45f961ccaeeeece10472f7158ca6e4cc`. The full-data supplementary research workflow is recorded in [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029); it ran the checksum-verified dataset download and both supplementary studies before those outputs were merged to `main`.
+The final checksum-pinned rerun workflow, [run #52125905695](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/52125905695), completed the three studies in a single recorded Python 3.12.16 environment, independently recomputed headlines from the new CSVs, verified the zero-update movement invariant and committed the new result directories. The exact generated-results commit `16f6830aed161c426a990c092feba5139e5d8f51` passed all final-commit checks on Python 3.10, 3.11 and 3.12: **85 pytest tests** and Ruff passed in each job; `compileall` and `git diff --check` also passed. The separate base-branch [run #116](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51941111488) and earlier correction [run #193](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/52070947435) are historical checkpoints, not the final results evidence. The earlier full-data supplementary workflow is [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029).
 
-The adaptive movement defect is fixed and regression-tested, but the corrected v3 movement figures have not yet been generated. The conflicting historical clean Random Forest recalls also remain unresolved. Do not overwrite the old result directories; use the versioned outputs below and compare the baseline and lighting results only after running them in the same environment.
+**Dataset-dependent reruns are complete.** The refreshed baseline and lighting outputs agree on clean RF class-3 recall (111/130, 85.38%); the historical 85.38% versus 79.23% discrepancy is not reproduced, and its cause remains unexplained. The adaptive v3 output has 2,117 rows, including 860 rows with no accepted updates; no such row has nonzero incremental movement. The machine-readable audit is `results-adaptive-reference-v3/rerun_audit.json`. The raw CSV remains excluded from Git. Preserve the old result directories and do not replace them with the new versioned outputs.
 
 ## Primary supervised robustness run
 
@@ -58,7 +60,15 @@ python scripts\\run_validation_lighting_sensitivity.py --data data\\raw\\Occupan
 python scripts\\run_adaptive_reference_study.py --data data\\raw\\Occupancy_Estimation.csv --output-dir results-adaptive-reference-v3
 ```
 
-Compare the Random Forest clean validation recall from the first two new runs before publishing any clean-to-shift RF drop. The third run regenerates all corrected adaptive movement columns and `reference_movement_q95.png`; do not copy the withdrawn v2 values into the new report.
+The refreshed baseline and lighting runs have already been compared: both report 85.38% (111/130) clean RF class-3 recall. The earlier 85.38% versus 79.23% discrepancy remains unexplained. The adaptive v3 outputs include incremental movement and a separate cumulative displacement field; see below and `results-adaptive-reference-v3/rerun_audit.json`.
+
+
+
+### Corrected adaptive movement semantics
+
+In `results-adaptive-reference-v3/window_scores.csv`, `max_reference_movement_training_sd` is the per-window incremental movement: the maximum, across features, of the normalized one-dimensional Wasserstein distance between a feature's reference immediately before and after an accepted update. It is exactly 0 when no feature is accepted for update in that window. `max_reference_displacement_from_initial_training_sd` is a different quantity: cumulative displacement from the initial fitted reference, which may remain nonzero on a later window with no new update. The figure `figures/reference_movement_q95.png` plots cumulative displacement. Do not conflate these two columns.
+
+The final CSV audit found 860 windows without a feature update among 2,117 saved score rows, with **zero** nonzero incremental movement values in those 860 rows. The maximum incremental movement across all rows was 0.2066 training-SD units. See `results-adaptive-reference-v3/rerun_audit.json` for the independent audit and the Q95 policy summaries.
 
 ## Targeted lighting sensitivity
 
@@ -86,7 +96,7 @@ python scripts\run_adaptive_reference_study.py `
   --output-dir results-adaptive-reference-v3
 ```
 
-The bundled result folders retain the outputs used in the final report. The detector uses sensor data and timestamps only; post-hoc label audit files are not detector inputs. The adaptive protocol's 1,702-row calibration prefix produces 111 windows because the final window is end-aligned: after regular starts through row 1,635, a final start at row 1,642 is appended (53/60 overlap with the preceding window). The score APIs use row-position windows and do not split at timestamp gaps; run them on one contiguous recording block per call.
+The refreshed outputs in `results-adaptive-reference-v3/` are the corrected final adaptive study; the older v2 directory is retained only for historical traceability. The detector uses sensor data and timestamps only; post-hoc label audit files are not detector inputs. The adaptive protocol's 1,702-row calibration prefix produces 111 windows because the final window is end-aligned: after regular starts through row 1,635, a final start at row 1,642 is appended (53/60 overlap with the preceding window). The score APIs use row-position windows and do not split at timestamp gaps; run them on one contiguous recording block per call.
 
 ## Finite-state transition diagnostic pilot
 
