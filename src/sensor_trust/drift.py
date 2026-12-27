@@ -373,6 +373,7 @@ class LabelBlindDistributionMonitor:
             new_chunk = stream_X.iloc[new_start : end + 1]
             required_new = int(np.ceil(len(new_chunk) * self.min_observed_fraction))
             updated_features: list[str] = []
+            movement_by_feature = {feature: 0.0 for feature in self.feature_names_}
             for feature in self.feature_names_:
                 values = pd.to_numeric(new_chunk[feature], errors="coerce").to_numpy(dtype=float)
                 values = values[np.isfinite(values)]
@@ -394,16 +395,34 @@ class LabelBlindDistributionMonitor:
                     (1.0 - adaptation_rate) * old_quantiles
                     + adaptation_rate * new_quantiles
                 )
+                old_reference = references[feature]
+                # Blend matching quantiles rather than appending an ever-growing
+                # history. This preserves a bounded empirical distribution.
+                quantile_count = min(201, max(21, len(old_reference)))
+                quantiles = np.linspace(0.0, 1.0, quantile_count)
+                old_quantiles = np.quantile(old_reference, quantiles)
+                new_quantiles = np.quantile(values, quantiles)
+                new_reference = (
+                    (1.0 - adaptation_rate) * old_quantiles
+                    + adaptation_rate * new_quantiles
+                )
+                movement_by_feature[feature] = float(
+                    wasserstein_distance(old_reference, new_reference)
+                    / self.feature_scales_[feature]
+                )
+                references[feature] = new_reference
                 updated_features.append(feature)
 
-            # Compare empirical distributions, not array positions: reference samples
-            # may be stored in time order before the first update and as a quantile
-            # representation after an update. Wasserstein distance is permutation
-            # invariant and is exactly zero while the reference is unchanged.
-            reference_movements = [
+            # Incremental movement is the change caused by this window's accepted
+            # update and is exactly zero for a feature/window with no accepted update.
+            # Cumulative displacement is measured separately from the initial
+            # reference and therefore remains nonzero between update events.
+            reference_movements = [movement_by_feature[feature] for feature in self.feature_names_]
+            reference_displacements = [
                 float(
-                    wasserstein_distance(initial_references[feature], references[feature])
-                    / self.feature_scales_[feature]
+                    wasserstein_distance(
+                        initial_references[feature], references[feature]
+                    ) / self.feature_scales_[feature]
                 )
                 for feature in self.feature_names_
             ]
@@ -416,6 +435,9 @@ class LabelBlindDistributionMonitor:
             row["reference_updated_feature_count"] = int(len(updated_features))
             row["new_observations_used"] = int(len(new_chunk))
             row["max_reference_movement_training_sd"] = float(max(reference_movements))
+            row["max_reference_displacement_from_initial_training_sd"] = float(
+                max(reference_displacements)
+            )
             prepared_rows.append(row)
             previous_end = end
 
