@@ -86,8 +86,10 @@ A separate validation experiment applied synthetic downward ramps to S1_Light, S
 | Model | Clean validation | Combined 2-SD shift |
 |---|---:|---:|
 | Logistic Regression | 100.0% | 78.5% |
-| Random Forest | 79.2% | 24.4% |
+| Random Forest | **Unreconciled** | 24.4% (historical sensitivity output; provisional) |
 | Missingness-augmented Logistic Regression | 99.2% | 76.4% |
+
+The saved baseline and lighting-sensitivity artifacts report conflicting clean Random Forest class-3 recalls (85.38% vs 79.23%) on the same 130-row validation support. The cause is unresolved, so the historical shifted value is provisional and no clean-to-shift RF change is claimed. Both runners have been unified; rerun them in one recorded environment before using RF sensitivity numbers as final evidence.
 
 ![Class-3 recall under lighting interventions](../results-lighting-sensitivity/figures/class3_recall_by_lighting_intervention.png)
 
@@ -140,11 +142,11 @@ For the fixed and conservative policies, approximate detection delays were 157 m
 
 ![Q95 alert episodes by reference policy](../results-adaptive-reference-v2/figures/q95_control_policy_alert_rates.png)
 
-![Q95 reference movement](../results-adaptive-reference-v2/figures/reference_movement_q95.png)
+**Reference movement withdrawn:** the v2 metric can be nonzero when no update occurs. All v2 movement figures, columns and policy rankings are withdrawn pending a corrected rerun; see [the results notice](../results-adaptive-reference-v2/RESULTS_NOTICE.md). The alert/detection counts are unaffected by this metric defect.
 
 No sustained alert episodes occurred on the unmodified block-5 suffix or natural block 6 at the tested thresholds. That means zero observed episodes in two limited streams, **not** a measured false-positive rate. The control suffix is not verified healthy, block 6 has unknown fault truth, and overlapping windows are dependent.
 
-The adaptive references also moved substantially on block 6 despite producing no sustained alerts. Final movement reached approximately 1.79 training standard deviations for the conservative policy, 2.25 for the intermediate policy, and about 3.00 for the permissive and unguarded policies. This illustrates why a quiet alert channel alone is not enough to establish that adaptation is safe: reference movement itself needs to be logged, constrained and reviewable.
+The old movement values are invalid and should not be used to rank the policies. The corrected implementation now measures empirical Wasserstein distance; a new adaptive-study run is required to quantify reference movement. This illustrates why a quiet alert channel alone is not enough to establish that adaptation is safe: movement must be measured correctly, logged, constrained and reviewable.
 
 See the [adaptive-reference report](../reports/adaptive-reference-report.md) and [adaptive-reference protocol](research/adaptive-reference-protocol.md).
 
