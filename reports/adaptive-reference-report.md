@@ -10,7 +10,7 @@ This phase compared a frozen sensor-distribution reference with three guarded ad
 
 At Q95, the fixed monitor detected all four controlled synthetic shifts. The conservative guarded policy (α=0.01, gate=0.25) also detected all four, with the same alert delays as the fixed monitor and no pre-onset alerts. A more permissive guarded policy (α=0.05, gate=0.75) missed the abrupt S4-light step and delayed detection for other scenarios. The unguarded negative control missed all four shifts, consistent with the risk that it can absorb a sustained change into its reference.
 
-No sustained alert episodes occurred on the unmodified block-5 suffix or natural block 6 at the tested thresholds/policies. This is not a measured deployment false-alarm rate: the suffix is not verified fault-free, block 6 has unknown fault status, and each is a single chronological stream. Adaptive references nonetheless moved by up to about 3 training standard deviations on block 6, showing that quiet alert output can coexist with substantial baseline movement.
+No sustained alert episodes occurred on the unmodified block-5 suffix or natural block 6 at the tested thresholds/policies. This is not a measured deployment false-alarm rate: the suffix is not verified fault-free, block 6 has unknown fault status, and each is a single chronological stream. The reference-movement metric and its figure from the v2 saved run are withdrawn: the implementation could report nonzero movement when no update occurred. No replacement movement values are claimed until the corrected study is rerun.
 
 ## Related work and comparison boundary
 
@@ -61,16 +61,20 @@ The conservative guarded policy matched the fixed detector on all four shifts, w
 
 ## 3. Adaptation and contamination risk
 
-No-alert output does not mean the adaptive reference stayed unchanged. On natural block 6, the final maximum reference movement was approximately 1.79 SD for the conservative policy, 2.25 SD for the intermediate policy, and about 3.00 SD for the permissive and unguarded policies. On the unmodified block-5 suffix, the corresponding final movements were about 1.79, 0.73, 1.10 and 1.20 SD.
+The v2 field `max_reference_movement_training_sd` was computed incorrectly. Before the first accepted update, the original reference is stored in sample order; the reporting calculation compared it element-by-element with sorted quantiles of that same empirical distribution. A permutation is not a distribution change, so the calculation could report nonzero movement even when no feature was updated. The reported 1.79 / 2.25 / 3.00 SD figures, the claim that the conservative policy moved less, and all v2 movement columns/plots are therefore **withdrawn**.
 
-The unguarded policy's failure to alert on synthetic shifts, combined with its larger reference movement, illustrates a core failure mode: adaptation can reduce apparent alert activity by normalizing a persistent change. The guarded policy offers a better sensitivity/contamination trade-off than unguarded updating in this small scenario set, but it did not outperform the fixed reference and the results do not establish that α=.01 and gate=.25 are universally optimal. No binary threshold for 'material contamination' was predeclared in this study; reference movement is reported continuously in training-SD units, and should not be retrospectively converted into a categorical contamination verdict.
+The corrected implementation measures the one-dimensional empirical Wasserstein distance between the initial reference samples and the current adaptive reference representation, divided by the original feature scale. This quantity is invariant to sample ordering and is zero when the reference distribution is unchanged.
+
+This reporting defect does not feed the detector's per-window scores, thresholds, alert decisions, or update gates. The saved v2 alert and detection counts are therefore unaffected by this specific defect. The rejected-chunk update logic also advances its row cursor regardless of gate acceptance; a strengthened regression test now checks the movement implied by only the later accepted chunk rather than relying only on chunk counters.
+
+The existing v2 outputs are retained for audit history, but their movement metrics must not be interpreted. The corrected study must be rerun into a new versioned output directory before any new movement values or policy ranking are reported. See `results-adaptive-reference-v2/RESULTS_NOTICE.md`.
 
 ## 4. Figures and machine-readable outputs
 
 - `results-adaptive-reference-v2/figures/fixed_threshold_control_alert_rates.png`
 - `results-adaptive-reference-v2/figures/q95_control_policy_alert_rates.png`
 - `results-adaptive-reference-v2/figures/synthetic_alert_episodes_q95.png`
-- `results-adaptive-reference-v2/figures/reference_movement_q95.png`
+- The v2 reference-movement figure is withdrawn; see `results-adaptive-reference-v2/RESULTS_NOTICE.md`.
 
 CSV files: `window_scores.csv`, `scenario_summary.csv`, `thresholds.csv`, and `control_alert_rates.csv`. `run_manifest.json` records the dataset hash, partition counts, detector information boundary, policies and injected scenarios.
 
@@ -79,7 +83,7 @@ CSV files: `window_scores.csv`, `scenario_summary.csv`, `thresholds.csv`, and `c
 1. A fixed reference and a conservative guarded reference both detected the four selected synthetic shifts at Q95.
 2. More permissive and unguarded adaptation can reduce alerting by allowing the reference to follow a changed stream; fewer alerts are not necessarily safer.
 3. The current clean/control evidence is too small and too dependent to claim a field false-alarm rate.
-4. The natural block-6 stream produced no alerts but did cause nontrivial reference movement under adaptive policies; without fault ground truth, we cannot classify that movement as beneficial adaptation or contamination.
+4. The v2 reference-movement metric is invalid and withdrawn. The absence of alerts on block 6 remains an observation on a natural stream with unknown fault ground truth; no conclusion about the amount or relative ranking of reference movement is currently supported.
 
 ## Limitations and next research steps
 
