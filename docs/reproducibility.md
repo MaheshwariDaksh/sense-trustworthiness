@@ -36,22 +36,36 @@ python -m sensor_trust audit --data data/raw/Occupancy_Estimation.csv
 
 The 45-test count recorded in the original local verification is a historical checkpoint, not a target for the closeout revision. Record the actual output when verifying the current checkout. Package dependency versions may change over time; this repository does not include a complete lock file for the original analysis environment.
 
-The latest successful main-branch verification at the start of this correction cycle is [GitHub Actions run #116](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51941111488); it passed 80 tests on each of Python 3.10, 3.11 and 3.12, with Ruff clean in every job. The run verifies base commit `5ab4044f45f961ccaeeeece10472f7158ca6e4cc`; it does not verify the correction branch. The final academic-correction PR head `1baee5d1740590207d551714c0d93b95c4fd78c1` was then verified by [PR run #171](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51985995004), with 83 tests passed and Ruff clean on Python 3.10, 3.11 and 3.12. The full-data supplementary research workflow is recorded in [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029); it ran the checksum-verified dataset download and both supplementary studies before the results were merged to `main`.
+The corrected adaptive-reference source and the shared baseline/lighting model-fitting path passed [GitHub Actions run #193](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/52070947435): 84 tests and Ruff clean on each of Python 3.10, 3.11 and 3.12. That run corresponds to source snapshot `40eab895bc1c948ad3a650d53c9bd0d42b242764`; the later changes to this guide and related result notices are documentation-only. The earlier main-branch [run #116](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51941111488) is historical evidence on base commit `5ab4044f45f961ccaeeeece10472f7158ca6e4cc`. The full-data supplementary research workflow is recorded in [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029); it ran the checksum-verified dataset download and both supplementary studies before those outputs were merged to `main`.
+
+The adaptive movement defect is fixed and regression-tested, but the corrected v3 movement figures have not yet been generated. The conflicting historical clean Random Forest recalls also remain unresolved. Do not overwrite the old result directories; use the versioned outputs below and compare the baseline and lighting results only after running them in the same environment.
 
 ## Primary supervised robustness run
 
 ```powershell
-python -m sensor_trust run --data data/raw/Occupancy_Estimation.csv --output-dir results
+python -m sensor_trust run --data data/raw/Occupancy_Estimation.csv --output-dir results-baseline-v2
 ```
 
 Outputs include the audit, run manifest, metrics, scenario summaries and diagnostic CSVs/figures. The bundled `results-baseline/` folder contains the actual run used in the technical report.
+
+## Required correction reruns
+
+Run these three commands from one environment after the checksum-verified dataset has been downloaded. The separate output paths preserve the prior artifacts and allow the RF clean-validation result to be compared directly:
+
+```powershell
+python -m sensor_trust run --data data/raw/Occupancy_Estimation.csv --output-dir results-baseline-v2
+python scripts\\run_validation_lighting_sensitivity.py --data data\\raw\\Occupancy_Estimation.csv --output-dir results-lighting-sensitivity-v2
+python scripts\\run_adaptive_reference_study.py --data data\\raw\\Occupancy_Estimation.csv --output-dir results-adaptive-reference-v3
+```
+
+Compare the Random Forest clean validation recall from the first two new runs before publishing any clean-to-shift RF drop. The third run regenerates all corrected adaptive movement columns and `reference_movement_q95.png`; do not copy the withdrawn v2 values into the new report.
 
 ## Targeted lighting sensitivity
 
 ```powershell
 python scripts\run_validation_lighting_sensitivity.py `
   --data data\raw\Occupancy_Estimation.csv `
-  --output-dir results-lighting-sensitivity
+  --output-dir results-lighting-sensitivity-v2
 ```
 
 This is a validation-only, outcome-conditioned sensitivity diagnostic. Do not describe it as prospective or label-blind.
@@ -69,7 +83,7 @@ python scripts\run_label_blind_drift_v11.py `
 
 python scripts\run_adaptive_reference_study.py `
   --data data\raw\Occupancy_Estimation.csv `
-  --output-dir results-adaptive-reference-v2
+  --output-dir results-adaptive-reference-v3
 ```
 
 The bundled result folders retain the outputs used in the final report. The detector uses sensor data and timestamps only; post-hoc label audit files are not detector inputs. The adaptive protocol's 1,702-row calibration prefix produces 111 windows because the final window is end-aligned: after regular starts through row 1,635, a final start at row 1,642 is appended (53/60 overlap with the preceding window). The score APIs use row-position windows and do not split at timestamp gaps; run them on one contiguous recording block per call.
