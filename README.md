@@ -95,8 +95,10 @@ A targeted validation experiment applied synthetic downward ramps to `S1_Light`,
 | Model | Clean validation | Combined 2-SD shift, mean ± population SD | Drop |
 |---|---:|---:|---:|
 | Logistic Regression | 100.00% (130/130) | 78.46% ± 1.66 pp | 21.54 pp |
-| Random Forest | 79.23% (103/130) | 24.36% ± 3.46 pp | 54.87 pp |
+| Random Forest | **Unreconciled** | 24.36% ± 3.46 pp (historical sensitivity output; provisional) | Not reported |
 | Missingness-augmented Logistic Regression | 99.23% (129/130) | 76.41% ± 4.46 pp | 22.82 pp |
+
+**Random Forest reconciliation pending:** the saved baseline `results-baseline/metrics.csv` reports 85.38% clean class-3 recall (111/130), while `results-lighting-sensitivity/clean_validation_metrics.csv` reports 79.23% (103/130) on the same 130-row validation class. The cause is not established, so neither clean RF value nor a clean-to-shift RF drop is treated as settled. The shifted 24.36% ± 3.46 pp is shown only as the historical sensitivity-run output. The two runners now share their model-fitting code and RF worker configuration; rerun both into fresh output folders before citing RF sensitivity comparisons.
 
 Each shifted value is the mean across onset-placement seeds 17, 31 and 47, with population SD (`ddof=0`); each placement contains 130 class-3 validation rows. The fitted models are held fixed (random state 42), so this spread describes onset-placement sensitivity, not retraining variability or a confidence interval. The run-level correct counts are LR 101/130, 105/130 and 100/130; RF 29/130, 38/130 and 28/130; augmented LR 98/130, 107/130 and 93/130. Singh et al. (2018) reported 97.3% accuracy and 0.929 macro-F1 for their light-only feature set, compared with 93.4% and 0.793 for their best feature set without light. Their 98.4% accuracy / 0.953 macro-F1 result used an RBF SVM with 16 features and unshuffled 10-fold cross-validation; this evaluation does not enforce chronological train/test separation and is not a benchmark against our chronological results. The same paper warns that reliance on light can be vulnerable when lighting habits change.
 
@@ -114,7 +116,7 @@ This is a useful negative result: choosing a global maximum statistic and thresh
 
 See the [label-blind monitoring report](reports/label-blind-drift-report.md) and [protocol v1.1](docs/research/label-blind-drift-protocol-v1.1.md).
 
-### 4. Unguarded adaptation can absorb injected changes
+### 4. Unguarded adaptation missed selected injected changes
 
 The adaptive-reference experiment compared a frozen reference, guarded updates and an unguarded negative-control policy. Its 1,702-row calibration prefix yields 111 windows: 110 regular 15-row-stride starts plus one end-aligned final window. That final start is 1,642 rather than 1,635, so it overlaps the preceding window by 53 of 60 observations (88.3%); the regular stride overlap is 45/60 (75%). The additional window is intentional in `_window_starts`, not a count error. At Q95:
 
@@ -130,7 +132,7 @@ The conservative guarded policy matched the fixed monitor's detections and delay
 
 ![Q95 alert episodes by reference policy](results-adaptive-reference-v2/figures/q95_control_policy_alert_rates.png)
 
-![Q95 reference movement](results-adaptive-reference-v2/figures/reference_movement_q95.png)
+**Reference movement withdrawn:** the v2 movement calculation could report nonzero movement when no update occurred. Its 1.79 / 2.25 / 3.00 SD figures, policy ranking, CSV movement columns and movement figure are withdrawn pending a corrected rerun. The alert/detection results above are unaffected by this reporting defect. See [the v2 results notice](results-adaptive-reference-v2/RESULTS_NOTICE.md) and [adaptive-reference report](reports/adaptive-reference-report.md).
 
 The adaptive updater consumes a non-overlapping chunk after each score window. If a feature fails its update gate for that chunk, those observations are discarded for adaptation; they are not queued and cannot be absorbed by a later passing update. `score()` and `score_adaptive()` validate timestamp order but form windows by row position and do not split at timestamp gaps. The supplied research scripts pass contiguous recording blocks separately; callers should do the same.
 
