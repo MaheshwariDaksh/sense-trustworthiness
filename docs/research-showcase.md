@@ -56,7 +56,7 @@ Block 8 was examined during exploratory analysis and later sensitivity work. It 
 
 The released CSV has no missing sensor cells. The source methodology reports that incomplete sensor vectors were removed during preprocessing. Accordingly, missingness and outage experiments here are simulated stress tests, not observations of natural packet loss.
 
-![Occupancy class distribution](../results-baseline/figures/class_distribution.png)
+![Occupancy class distribution](../results-baseline-v2/figures/class_distribution.png)
 
 ## 4. Investigation A — model robustness under later conditions
 
@@ -75,7 +75,7 @@ The majority baseline's 85.62% accuracy alongside zero class-3 recall illustrate
 
 The later block showed substantial class-conditional shifts in light and CO₂ readings. That is evidence of distribution shift, not proof of sensor damage. Genuine environmental changes, calibration differences, acquisition changes and label timing remain possible explanations.
 
-![Later-block confusion matrices](../results-baseline/figures/clean_test_confusion_matrices.png)
+![Later-block confusion matrices](../results-baseline-v2/figures/clean_test_confusion_matrices.png)
 
 ![Class-3 light-channel time series in the later block](../results-block8-forensics/figures/block8_class3_light_time_series.png)
 
@@ -85,13 +85,13 @@ A separate validation experiment applied synthetic downward ramps to S1_Light, S
 
 | Model | Clean validation | Combined 2-SD shift |
 |---|---:|---:|
-| Logistic Regression | 100.0% | 78.5% |
-| Random Forest | **Unreconciled** | 24.4% (historical sensitivity output; provisional) |
-| Missingness-augmented Logistic Regression | 99.2% | 76.4% |
+| Logistic Regression | 100.00% (130/130) | 78.46% ± 1.66 pp |
+| Random Forest | 85.38% (111/130) | 20.77% ± 3.26 pp |
+| Missingness-augmented Logistic Regression | 99.23% (129/130) | 76.41% ± 4.46 pp |
 
-The saved baseline and lighting-sensitivity artifacts report conflicting clean Random Forest class-3 recalls (85.38% vs 79.23%) on the same 130-row validation support. The cause is unresolved, so the historical shifted value is provisional and no clean-to-shift RF change is claimed. Both runners have been unified; rerun them in one recorded environment before using RF sensitivity numbers as final evidence.
+The refreshed baseline and lighting runs both report 85.38% (111/130) clean RF class-3 recall on the same validation support. The historical 85.38% versus 79.23% discrepancy is not reproduced, but its cause remains **unexplained**. The refreshed RF shifted correct counts are 24/130, 33/130 and 24/130 across the three onset placements, giving 20.77% ± 3.26 pp and a 64.62 pp clean-to-shift decline.
 
-![Class-3 recall under lighting interventions](../results-lighting-sensitivity/figures/class3_recall_by_lighting_intervention.png)
+![Class-3 recall under lighting interventions](../results-lighting-sensitivity-v2/figures/class3_recall_by_lighting_intervention.png)
 
 **Interpretation boundary:** this perturbation was deliberately aligned to the validation class-3 interval using occupancy labels. It is an outcome-conditioned sensitivity diagnostic, not a prospective label-blind fault-detection experiment. It does not establish that lighting drift caused the poor class-3 recall in block 8.
 
@@ -140,13 +140,13 @@ The conservative guarded policy matched the fixed monitor's detections and delay
 
 For the fixed and conservative policies, approximate detection delays were 157 minutes for the slow S4-light ramp, 42 minutes for the abrupt S4-light step, 196 minutes for the slow S1-temperature ramp and 35 minutes for the abrupt S1-temperature step. These delays are specific to the selected window, stride, threshold, persistence rule, onset and synthetic scenarios. They are not general detector-latency estimates.
 
-![Q95 alert episodes by reference policy](../results-adaptive-reference-v2/figures/q95_control_policy_alert_rates.png)
+![Q95 alert episodes by reference policy](../results-adaptive-reference-v3/figures/q95_control_policy_alert_rates.png)
 
-**Reference movement withdrawn:** the v2 metric can be nonzero when no update occurs. All v2 movement figures, columns and policy rankings are withdrawn pending a corrected rerun; see [the results notice](../results-adaptive-reference-v2/RESULTS_NOTICE.md). The alert/detection counts are unaffected by this metric defect.
+**Corrected adaptive movement:** v3 separates per-window incremental movement from cumulative displacement from the initial reference. The incremental metric is exactly zero whenever no feature is updated. All 2,117 score rows were checked: 860 had no feature updates and none reported nonzero incremental movement. Across the four Q95 synthetic scenarios, maximum cumulative displacement was 0.000 SD for fixed, 0.134 SD for guarded α=.01/gate=.25, 0.483 SD for guarded α=.02/gate=.50, 1.100 SD for guarded α=.05/gate=.75, and 3.410 SD for unguarded adaptation. The movement figure plots cumulative displacement, which is expected to persist between updates. The invalid v2 movement values remain withdrawn; use [the corrected v3 outputs](../results-adaptive-reference-v3/) and [v2 preservation notice](../results-adaptive-reference-v2/RESULTS_NOTICE.md).
 
 No sustained alert episodes occurred on the unmodified block-5 suffix or natural block 6 at the tested thresholds. That means zero observed episodes in two limited streams, **not** a measured false-positive rate. The control suffix is not verified healthy, block 6 has unknown fault truth, and overlapping windows are dependent.
 
-The old movement values are invalid and should not be used to rank the policies. The corrected implementation now measures empirical Wasserstein distance; a new adaptive-study run is required to quantify reference movement. This illustrates why a quiet alert channel alone is not enough to establish that adaptation is safe: movement must be measured correctly, logged, constrained and reviewable.
+The v3 summary shows a descriptive association in these selected synthetic cases: larger cumulative displacement coincided with fewer detections for the more permissive policies. This does not establish causality, a universal policy ranking or deployment safety. A fixed parallel reference, update audit trail, pause conditions and rollback remain important safeguards.
 
 See the [adaptive-reference report](../reports/adaptive-reference-report.md) and [adaptive-reference protocol](research/adaptive-reference-protocol.md).
 
@@ -181,7 +181,11 @@ A valuable next study would use multiple independent streams, verified healthy c
 The repository includes experiment scripts, automated tests, protocols, saved outputs, run manifests and technical reports. The raw UCI CSV is not redistributed; download it locally using the helper script and retain the dataset's CC BY 4.0 attribution.
 
 - [Full technical research report](../reports/technical-research-report.md)
-- [Baseline results and figures](../results-baseline/)
+- [Refreshed baseline results and figures](../results-baseline-v2/)
+- [Refreshed lighting sensitivity outputs](../results-lighting-sensitivity-v2/)
+- [Corrected adaptive-reference outputs](../results-adaptive-reference-v3/)
+- [Final rerun audit](../results-adaptive-reference-v3/rerun_audit.json)
+- [Historical baseline results and figures](../results-baseline/)
 - [Later-block forensic analysis](../results-block8-forensics/BLOCK8_FORENSIC_ANALYSIS.md)
 - [Lighting sensitivity report](../reports/lighting-drift-sensitivity-report.md)
 - [Label-blind monitoring report](../reports/label-blind-drift-report.md)
@@ -193,7 +197,7 @@ The repository includes experiment scripts, automated tests, protocols, saved ou
 - [Research release closeout record](research/release-closeout-record.md)
 - [Project abstract](application/project-abstract.md)
 
-The latest successful main-branch quality matrix at the start of the correction cycle, [run #116](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51941111488), passed **80 tests on each of Python 3.10, 3.11 and 3.12** with Ruff clean. It verifies base commit `5ab4044f45f961ccaeeeece10472f7158ca6e4cc`. The final academic-correction branch head `1baee5d1740590207d551714c0d93b95c4fd78c1` subsequently passed [PR run #171](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51985995004): 83 tests passed and Ruff passed on all three Python versions. PR #5 remains open for review. The full-data sensor-stream research workflow, [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029), completed on the state-transition research branch before merge: it checksum-verified the UCI dataset, ran both supplementary studies, uploaded their outputs and published the regenerated result files. Those outputs are included on `main`. See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for current runs.
+The final checksum-pinned rerun workflow, [run #52125905695](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/52125905695), completed all three studies in one recorded Python 3.12.16 environment, independently recomputed the headline values from the saved CSVs, verified the zero-update movement invariant, committed the new outputs, and then tested the exact generated-results commit `16f6830aed161c426a990c092feba5139e5d8f51` on Python 3.10, 3.11 and 3.12. All three exact-commit matrix jobs passed tests, Ruff, compilation and whitespace checks. PR #5 remains open and unmerged.
 
 ## 11. Investigation E — interpretable, label-blind anomaly scoring
 
