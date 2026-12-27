@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Corrected adaptive-reference movement to use normalized empirical Wasserstein distance; added zero-update and rejected-chunk regression coverage and withdrew invalid v2 movement values pending rerun.
+- Unified baseline and lighting-sensitivity model fitting, fixed the Random Forest worker count at one, and expanded experiment environment metadata to include SciPy.
+
 - Tightened source attribution and related-work comparisons, reconciled the dataset's four-day source description with the seven calendar dates in the released CSV, and removed stale whole-day/untouched-holdout guidance.
 - Added regression coverage for the seven-row update chunk created by the adaptive monitor's end-aligned final window.
 
