@@ -1,6 +1,7 @@
 name: Final checksum-pinned research reruns
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - research/final-academic-corrections
@@ -201,6 +202,8 @@ jobs:
               raise SystemExit(
                   f"Adaptive score table lacks required fields: {sorted(required_adaptive_columns - set(scores.columns))}"
               )
+          # Incremental movement is zero on every window with no accepted feature update.
+          # Cumulative displacement from the initial reference may persist between update windows.
           movement = pd.to_numeric(scores["max_reference_movement_training_sd"], errors="coerce")
           displacement = pd.to_numeric(
               scores["max_reference_displacement_from_initial_training_sd"], errors="coerce"
