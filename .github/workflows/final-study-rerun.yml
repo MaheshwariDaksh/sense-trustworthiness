@@ -192,6 +192,7 @@ jobs:
           required_adaptive_columns = {
               "reference_updated_feature_count",
               "max_reference_movement_training_sd",
+              "max_reference_displacement_from_initial_training_sd",
               "monitor_policy",
               "scenario",
               "threshold_quantile",
@@ -201,18 +202,21 @@ jobs:
                   f"Adaptive score table lacks required fields: {sorted(required_adaptive_columns - set(scores.columns))}"
               )
           movement = pd.to_numeric(scores["max_reference_movement_training_sd"], errors="coerce")
+          displacement = pd.to_numeric(
+              scores["max_reference_displacement_from_initial_training_sd"], errors="coerce"
+          )
           update_count = pd.to_numeric(scores["reference_updated_feature_count"], errors="coerce")
-          if movement.isna().any() or update_count.isna().any():
-              raise SystemExit("Adaptive movement/update columns contain non-finite values")
+          if movement.isna().any() or displacement.isna().any() or update_count.isna().any():
+              raise SystemExit("Adaptive movement/displacement/update columns contain non-finite values")
           no_update_mask = update_count.eq(0)
           bad_no_update = scores.loc[no_update_mask & movement.ne(0.0)]
           if not bad_no_update.empty:
               raise SystemExit(
-                  "Adaptive movement is non-zero in rows without a reference update: "
+                  "Incremental reference movement is non-zero in rows without a reference update: "
                   f"{bad_no_update[['scenario','monitor_policy','threshold_quantile','reference_updated_feature_count','max_reference_movement_training_sd']].head(10).to_dict('records')}"
               )
-          if (movement < 0).any():
-              raise SystemExit("Adaptive movement contains a negative value")
+          if (movement < 0).any() or (displacement < 0).any():
+              raise SystemExit("Adaptive movement or cumulative displacement contains a negative value")
 
           adaptive_summary = pd.read_csv(adaptive_summary_path)
           synthetic = adaptive_summary.loc[
@@ -237,7 +241,10 @@ jobs:
           adaptive_headlines = synthetic[[
               "scenario", "monitor_policy", "sustained_alert_episodes",
               "detected_after_onset", "detection_delay_rows",
-              "max_reference_movement_training_sd", "final_reference_movement_training_sd",
+              "max_incremental_reference_movement_training_sd",
+              "final_incremental_reference_movement_training_sd",
+              "max_reference_displacement_from_initial_training_sd",
+              "final_reference_displacement_from_initial_training_sd",
               "reference_update_feature_steps",
           ]].to_dict("records")
 
@@ -261,8 +268,9 @@ jobs:
               "adaptive_reference": {
                   "score_rows": int(len(scores)),
                   "rows_without_feature_updates": int(no_update_mask.sum()),
-                  "nonzero_movement_without_update_rows": 0,
-                  "max_movement_across_saved_rows": float(movement.max()),
+                  "nonzero_incremental_movement_without_update_rows": 0,
+                  "max_incremental_movement_across_saved_rows": float(movement.max()),
+                  "max_cumulative_displacement_from_initial_reference": float(displacement.max()),
                   "q95_synthetic_policy_summaries": adaptive_headlines,
               },
               "outputs": {
