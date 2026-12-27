@@ -170,17 +170,17 @@ Accepting a changed dataset does not make the existing experiment results applic
 ```powershell
 # Dataset audit and baseline/fault stress tests
 python -m sensor_trust audit --data data\raw\Occupancy_Estimation.csv
-python -m sensor_trust run --data data\raw\Occupancy_Estimation.csv --output-dir results
+python -m sensor_trust run --data data\raw\Occupancy_Estimation.csv --output-dir results-baseline-v2
 
 # Outcome-conditioned lighting sensitivity
-python scripts\run_validation_lighting_sensitivity.py --data data\raw\Occupancy_Estimation.csv --output-dir results-lighting-sensitivity
+python scripts\run_validation_lighting_sensitivity.py --data data\raw\Occupancy_Estimation.csv --output-dir results-lighting-sensitivity-v2
 
 # Label-blind monitoring
 python scripts\run_label_blind_drift.py --data data\raw\Occupancy_Estimation.csv --output-dir results-label-blind-drift-v1
 python scripts\run_label_blind_drift_v11.py --data data\raw\Occupancy_Estimation.csv --output-dir results-label-blind-drift-v1.1
 
 # Fixed vs adaptive reference study
-python scripts\run_adaptive_reference_study.py --data data\raw\Occupancy_Estimation.csv --output-dir results-adaptive-reference-v2
+python scripts\run_adaptive_reference_study.py --data data\raw\Occupancy_Estimation.csv --output-dir results-adaptive-reference-v3
 
 # Interpretable, label-blind anomaly comparison
 python run_interpretable_anomaly_study.py --data data\raw\Occupancy_Estimation.csv --output-dir results-interpretable-anomaly-v1 --replicates 10
@@ -191,7 +191,7 @@ python run_state_transition_study.py --data data\raw\Occupancy_Estimation.csv --
 
 ### Verification
 
-The latest successful main-branch quality matrix at the start of this correction cycle, [run #116](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51941111488), passed **80 tests on each of Python 3.10, 3.11 and 3.12**, and Ruff passed in all three jobs. It verifies base commit `5ab4044f45f961ccaeeeece10472f7158ca6e4cc`; it does not verify the correction branch. The final academic-correction PR branch, head `1baee5d1740590207d551714c0d93b95c4fd78c1`, was verified by [GitHub Actions run #171](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51985995004): **83 tests passed and Ruff passed on each of Python 3.10, 3.11 and 3.12**. This verifies the open review branch, not `main`; PR #5 remains open for review. The full-data sensor-stream research workflow, [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029), completed on the state-transition research branch before merge: it verified the pinned UCI dataset, ran both supplementary analyses, uploaded outputs and published the regenerated result files. Those result directories are included on `main`. See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for subsequent runs.
+The corrected adaptive-reference metric and unified model-fitting source passed [GitHub Actions run #193](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/52070947435): **84 tests passed and Ruff passed on each of Python 3.10, 3.11 and 3.12** on source snapshot `40eab895bc1c948ad3a650d53c9bd0d42b242764`. Later commits to this branch at the time of this note update documentation and result notices only. The main-branch [run #116](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51941111488) is historical verification of base commit `5ab4044f45f961ccaeeeece10472f7158ca6e4cc`; it predates the correction. PR #5 remains open and unmerged. The latest workflow status is available from the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml). The full-data sensor-stream research workflow, [run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029), completed on the state-transition research branch before merge: it verified the pinned UCI dataset, ran both supplementary analyses, uploaded outputs and published the regenerated result files. Those result directories are included on `main`. See the [quality workflow history](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/workflows/quality.yml) for subsequent runs.
 
 ## Researcher's contribution and tooling
 
