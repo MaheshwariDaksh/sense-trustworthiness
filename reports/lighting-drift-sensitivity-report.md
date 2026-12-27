@@ -75,7 +75,7 @@ The all-three intervention is the clearest degradation case. The single-channel 
 | Model | Clean recall | 0.5 SD | 1.0 SD | 2.0 SD, mean ± population SD | Clean-to-shift drop | Macro-F1 at 2 SD | Class-3 prediction-flip rate at 2 SD | Class-3 mean probability TV at 2 SD |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Logistic Regression | 100.00% | 100.00% | 100.00% | **78.46% ± 1.66 pp** | **21.54 pp** | 0.8078 | 21.5% | 0.323 |
-| Random Forest | **85.38% (111/130)** | **83.59% ± 2.02 pp** | **76.15% ± 2.02 pp** | **20.77% ± 3.26 pp** | **64.62 pp** | **0.6064** | **64.6%** | **0.571** |
+| Random Forest | **85.38% (111/130)** | **83.59% ± 0.96 pp** | **76.15% ± 2.18 pp** | **20.77% ± 3.26 pp** | **64.62 pp** | **0.6064** | **64.6%** | **0.571** |
 | Missingness-augmented Logistic Regression | 99.23% | 99.23% | 97.69% | **76.41% ± 4.46 pp** | **22.82 pp** | 0.8003 | 22.8% | 0.316 |
 
 > **Random Forest reconciliation:** the refreshed `results-baseline-v2/metrics.csv` and `results-lighting-sensitivity-v2/clean_validation_metrics.csv` both contain **111/130 correct (85.38%)** on the same validation class. The previous 85.38% versus 79.23% discrepancy is not reproduced; its historical cause remains **unexplained**. The refreshed RF 2-SD shifted correct counts are **24/130, 33/130 and 24/130**. Their mean recall is 20.77% with a population SD of 3.26 pp, producing a 64.62 pp drop from clean. This estimate is based on three onset placements with fixed model weights, not independent retraining.
