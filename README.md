@@ -169,6 +169,8 @@ python scripts\download_dataset.py --force --allow-dataset-version-change
 
 Accepting a changed dataset does not make the existing experiment results applicable to that version; rerun and review the analyses separately.
 
+The read-only GitHub reproducibility audit reruns the checksum-pinned studies in the recorded environment and compares saved CSVs cell by cell. For the baseline comparison only, it permits an absolute tolerance of `3e-4` for five named probability-summary columns: `mean_probability_total_variation`, `class_3_mean_probability_total_variation`, `mean_probability_for_class`, `mean_probability_for_class_on_true_rows`, and `mean_max_probability`. All other CSV cells retain `1e-12` absolute tolerance; schemas, row counts, file sets, the baseline data audit and recorded environment are also checked. The workflow reports tolerated drift by column. This is bounded numerical reproducibility, not bit-for-bit identity.
+
 ### Re-run the principal studies
 
 ```powershell

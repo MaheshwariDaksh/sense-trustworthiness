@@ -44,6 +44,8 @@ An unguarded α=0.05 policy updates all sufficiently observed features and is in
 
 The first update may use the first complete monitoring window. Later updates consume only observations that arrived after the preceding window end. This prevents repeated incorporation of observations that appear in overlapping score windows. If a feature fails its gate for a newly arrived chunk, that chunk is discarded for that feature; it is not queued for a later passing window. The row-position cursor advances regardless of gate acceptance, and the score output records the exact chunk start/end positions. Scoring occurs before each update. The fitted reference and calibrated thresholds are not mutated; adaptation is local to each scored stream.
 
+The configurable API also permits `step_size=1`: after the initial complete window, each subsequent window may update from one newly arrived observation if the finite-observation and feature-gate rules are satisfied. This is an explicit online-granularity option, not a claim that a one-observation reference update is statistically stable. The published adaptive-reference study uses `step_size=15` as recorded in its run manifest; the single-observation mode is separately covered by a regression test and should be treated as an API sensitivity mode, not as the study's evaluated default.
+
 ## Synthetic sensitivity scenarios
 
 Four scenarios are applied to copies of the unmodified block-5 suffix. Onset positions are fixed at 20% for slow ramps and 40% for abrupt steps. Perturbation direction is selected from sensor-only medians so that the shift moves away from the reference median; no labels are used.
