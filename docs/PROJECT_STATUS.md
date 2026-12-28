@@ -43,7 +43,7 @@ How robust are occupancy-estimation models and sensor-stream monitors to missing
 - The refreshed baseline and lighting studies agree on clean RF class-3 recall: 111/130 (85.38%). The previous mismatch is not reproduced; the original cause remains unexplained.
 - The adaptive v3 CSV contains 2,117 score rows; 860 rows had no accepted updates and all 860 had zero incremental movement.
 - Final checksum-pinned workflow [#52125905695](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/52125905695) completed the three studies, independently recomputed result headlines from their CSVs, verified movement semantics, committed the outputs, and passed the final exact-commit matrix on Python 3.10, 3.11 and 3.12. Tests, Ruff, compileall and git diff checks passed on all three versions.
-- Final generated-results commit: `16f6830aed161c426a990c092feba5139e5d8f51`. PR #5 remains open and unmerged.
+- Final generated-results commit: `16f6830aed161c426a990c092feba5139e5d8f51`.
 
 ## Limitations
 

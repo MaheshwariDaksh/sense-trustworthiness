@@ -197,7 +197,7 @@ The repository includes experiment scripts, automated tests, protocols, saved ou
 - [Research release closeout record](research/release-closeout-record.md)
 - [Project abstract](application/project-abstract.md)
 
-The final checksum-pinned rerun workflow, [run #52125905695](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/52125905695), completed all three studies in one recorded Python 3.12.16 environment, independently recomputed the headline values from the saved CSVs, verified the zero-update movement invariant, committed the new outputs, and then tested the exact generated-results commit `16f6830aed161c426a990c092feba5139e5d8f51` on Python 3.10, 3.11 and 3.12. All three exact-commit matrix jobs passed tests, Ruff, compilation and whitespace checks. PR #5 remains open and unmerged.
+The final checksum-pinned rerun workflow, [run #52125905695](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/52125905695), completed all three studies in one recorded Python 3.12.16 environment, independently recomputed the headline values from the saved CSVs, verified the zero-update movement invariant, committed the new outputs, and then tested the exact generated-results commit `16f6830aed161c426a990c092feba5139e5d8f51` on Python 3.10, 3.11 and 3.12. All three exact-commit matrix jobs passed tests, Ruff, compilation and whitespace checks. PR #5 records the review and verification history for this work.
 
 ## 11. Investigation E — interpretable, label-blind anomaly scoring
 

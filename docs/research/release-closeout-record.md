@@ -57,9 +57,9 @@ The final finite-state pilot remains a negative exploratory result: the v2 refer
 | 3.11 | 80 passed | Passed |
 | 3.12 | 80 passed | Passed |
 
-### Final academic-correction branch verification
+### Historical academic-correction CI checkpoint (83 tests)
 
-The final review branch head `1baee5d1740590207d551714c0d93b95c4fd78c1` completed [GitHub Actions PR run #171](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51985995004) successfully:
+At that historical checkpoint, review branch head `1baee5d1740590207d551714c0d93b95c4fd78c1` completed [GitHub Actions PR run #171](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51985995004) successfully:
 
 | Python | Pytest | Ruff |
 |---|---:|---|
@@ -67,10 +67,10 @@ The final review branch head `1baee5d1740590207d551714c0d93b95c4fd78c1` complete
 | 3.11 | 83 passed | Passed |
 | 3.12 | 83 passed | Passed |
 
-This is the current verification for the academic-correction branch; it does not represent a merge to `main`. [PR #5](https://github.com/MaheshwariDaksh/sense-trustworthiness/pull/5) remains open and unmerged for human review.
+This is a historical CI checkpoint. The subsequent checksum-pinned rerun and exact-commit verification are recorded in the 28 December closeout below.
 ### Historical local verification
 
-The 21 December 2026 Windows research log records 45 tests passed and successful source/test/script compilation. Ruff was unavailable in that local environment at the time. This is retained as historical context and is not presented as the current CI result. A separate local full-suite run was not performed as part of this remote audit. The current academic-correction branch was verified by the GitHub Actions matrix above; no local checkout or local test execution is claimed.
+The 21 December 2026 Windows research log records 45 tests passed and successful source/test/script compilation. Ruff was unavailable in that local environment at the time. This is retained as historical context and is not presented as CI evidence. A separate local full-suite run was not performed as part of that remote audit; no local checkout or local test execution is claimed.
 
 ## 4. Scientific limitations that remain
 
@@ -89,7 +89,7 @@ These limitations are not hidden or treated as completed validation:
 
 **The defined exploratory research release is closed.** Further progress that materially strengthens the scientific claims requires new evidence—especially independent room/building streams, verified healthy periods and known physical fault interventions. Adding more synthetic variants to the current one-room dataset would not resolve those limitations and was intentionally excluded from this closeout.
 
-No CV, application form or supervisor outreach materials are included in this project closeout.
+The research statement, supervisor brief and project abstract are included under `docs/application/`. A CV or completed application form is not part of this project closeout.
 
 
 ## Historical checkpoint — 27 December 2026 (superseded by the 28 December closeout)
@@ -100,7 +100,7 @@ The corrected source passed 84 tests and Ruff on Python 3.10, 3.11 and 3.12 in [
 
 The same audit found inconsistent saved clean Random Forest class-3 recalls: 85.38% (111/130) in the baseline artifact and 79.23% (103/130) in the lighting artifact. The model factory and fit helper have since been unified and the runtime environment is now recorded by both runners, but the historical values are not reconciled. The baseline and lighting studies must be rerun from the checksum-pinned dataset in one environment. The corrected adaptive study must likewise be rerun to a new `results-adaptive-reference-v3/` directory.
 
-At the 27 December checkpoint, these full-data reruns were not yet completed; that status was superseded by the 28 December closeout below. PR #5 remains an open review branch and must not be merged or presented as academically reviewed solely on the basis of this source-level correction and CI run.
+At the 27 December checkpoint, these full-data reruns were not yet completed; that status was superseded by the 28 December closeout below. The source-level correction and CI run alone did not constitute academic review.
 
 
 ## 28 December 2026 — Dataset-dependent correction closeout
@@ -113,4 +113,4 @@ The pending reruns recorded in the 27 December note were completed using the che
 - The two refreshed clean RF studies agree at 111/130 class-3 validation rows (85.38%). The historical 85.38% vs 79.23% discrepancy is not reproduced; its cause remains unexplained. Under the combined 2-SD light shift, refreshed RF recall is 20.77% ± 3.26 pp (24, 33 and 24 correct out of 130 across the three onset placements); clean-to-shift decline is 64.62 pp. LR and augmented LR recall are 78.46% ± 1.66 pp and 76.41% ± 4.46 pp.
 - Adaptive v3 distinguishes per-window incremental movement from cumulative displacement from the initial reference. Independent audit of 2,117 window/policy rows found 860 rows with no accepted feature updates and zero movement-invariant violations. Maximum cumulative displacement across the four Q95 synthetic scenarios was 0.000 SD for fixed, 0.134 for guarded α=.01/gate=.25, 0.483 for α=.02/gate=.50, 1.100 for α=.05/gate=.75, and 3.410 for unguarded adaptation. These figures are descriptive of the selected synthetic scenarios, not field policy guarantees. The invalid v2 movement values remain withdrawn and v2 files preserved.
 - Final checksum-pinned workflow [#52125905695](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/52125905695) completed the reruns, CSV audit and publication. The generated-results commit `16f6830aed161c426a990c092feba5139e5d8f51` passed 85 tests, Ruff, compileall and whitespace checks on Python 3.10, 3.11 and 3.12.
-- PR #5 remains open and unmerged. This closes the specified rerun and evidence tasks; it does not establish field validation, physical fault diagnosis, cross-building generalisation or peer-reviewed status.
+- This closes the specified rerun and evidence tasks; it does not establish field validation, physical fault diagnosis, cross-building generalisation or peer-reviewed status.

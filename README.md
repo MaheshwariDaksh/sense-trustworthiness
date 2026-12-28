@@ -191,7 +191,7 @@ python run_state_transition_study.py --data data\raw\Occupancy_Estimation.csv --
 
 ### Verification
 
-The final checksum-pinned rerun workflow, [run #52125905695](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/52125905695), completed all three studies in one recorded Python 3.12.16 environment, regenerated the outputs, independently audited the CSVs, and then tested the exact generated-results commit `16f6830aed161c426a990c092feba5139e5d8f51` on Python **3.10, 3.11 and 3.12**. All three matrix jobs passed tests, Ruff, compilation and whitespace checks. The standalone quality workflow for the generated commit is subject to a GitHub Actions approval gate; the final-rerun workflow's three exact-commit verification jobs are green. PR #5 remains open and unmerged.
+The final checksum-pinned rerun workflow, [run #52125905695](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/52125905695), completed all three studies in one recorded Python 3.12.16 environment, regenerated the outputs, independently audited the CSVs, and then tested the exact generated-results commit `16f6830aed161c426a990c092feba5139e5d8f51` on Python **3.10, 3.11 and 3.12**. All three matrix jobs passed tests, Ruff, compilation and whitespace checks. The standalone quality workflow for the generated commit is subject to a GitHub Actions approval gate; the final-rerun workflow's three exact-commit verification jobs are green. PR #5 records the review and verification history for this work.
 
 ## Researcher's contribution and tooling
 
