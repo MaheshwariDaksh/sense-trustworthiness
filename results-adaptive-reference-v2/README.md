@@ -11,3 +11,8 @@ This folder contains the completed output of `scripts/run_adaptive_reference_stu
 - `figures/`: four figures for fixed threshold activity, Q95 policy comparison, synthetic alert episodes and reference movement.
 
 Read `docs/research/adaptive-reference-protocol.md` and `reports/adaptive-reference-report.md` before interpreting these files. In particular, zero alerts in one control stream are not a formal false-alarm guarantee, and block 6 has unknown fault ground truth.
+
+
+## Historical status
+
+This is the preserved v2 adaptive-reference output set. Its reference-movement metric and figure are invalid and withdrawn; do not use them for movement comparisons. See `RESULTS_NOTICE.md`. The corrected, checksum-pinned rerun is in `../results-adaptive-reference-v3/`, where incremental movement and cumulative displacement are reported separately.

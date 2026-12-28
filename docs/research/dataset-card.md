@@ -34,6 +34,7 @@ The file contains 10,129 rows and 19 columns:
 
 - The repository reports 10,129 observations and no missing cells. The original methodology reports that incomplete vectors were removed before final modelling. The release is therefore not a complete raw packet-loss record.
 - The original paper describes four days of data collection, while the distributed CSV spans seven distinct calendar dates with gaps. The project uses observed timestamps and does not assert seven continuous days.
+- The UCI dataset page reports manual calibration for CO₂, sound and PIR sensors; the associated 2018 paper specifically mentions CO₂ and sound. Attribute the broader three-sensor statement to the UCI page.
 - The room and occupancy range are controlled and narrow. Transfer to other buildings, layouts, seasons or HVAC conditions is not established.
 - Ground truth was manually logged; timing errors around occupancy transitions are possible.
 - Consecutive rows are temporally dependent.

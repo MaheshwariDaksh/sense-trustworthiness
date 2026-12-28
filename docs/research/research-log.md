@@ -174,6 +174,48 @@
 - Rechecked the approved scope: close the existing single-room exploratory study; do not add another dataset, new detector, synthetic scenarios or threshold tuning.
 - Verified the downloader pins the analysed UCI CSV hash `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`, rejects a mismatch before writing, and keeps `--force` separate from `--allow-dataset-version-change`. Seven focused downloader tests cover the checksum and permission cases.
 - Reconciled the README, project status, research showcase, reproducibility guide and active technical report. The old report outline is explicitly archived; its remaining template prompt is no longer presented as an instruction.
-- The latest completed main-branch quality matrix at this closeout, [run #98](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51420014209), passed 80 tests on each of Python 3.10, 3.11 and 3.12; Ruff passed in all jobs.
+- The latest successful main-branch quality matrix before this correction branch, [run #116](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51941111488), passed 80 tests on each of Python 3.10, 3.11 and 3.12; Ruff passed in all jobs on base commit `5ab4044f45f961ccaeeeece10472f7158ca6e4cc`.
 - The historical 21 December Windows run (45 tests; Ruff unavailable locally at that checkpoint) is retained as historical evidence and not conflated with the later CI matrix.
 - No new scientific claims are introduced. The project remains limited to one room, synthetic sensor perturbations, unknown natural-stream fault status, no physical fault labels and no independent building validation. These are scientific limitations, not incomplete tasks within the defined release.
+
+
+## 27 December 2026 — Adaptive-reference metric correction and RF baseline reconciliation
+
+### Statistical/research review
+- A review found that the v2 movement calculation paired the original reference in sample order with sorted quantiles of that distribution. It could therefore report positive movement when no update had occurred. The old 1.79 / 2.25 / 3.00 SD values, relative policy ranking, movement columns and movement figure are withdrawn.
+- The metric now uses the empirical one-dimensional Wasserstein distance between the initial samples and current reference representation, normalized by the initial feature scale. A no-update invariant and a rejected-chunk expected-movement regression test were added.
+- The correction does not alter monitor scores, calibrated thresholds, alert decisions or update gates. Existing v2 alert/detection counts remain unaffected by this reporting-only defect. Existing v2 files are preserved and annotated; corrected movement results require a fresh run in `results-adaptive-reference-v3/`.
+
+### Software/test review
+- The rejected-chunk test now checks the reported movement against the expected reference formed from only the later accepted ten-row chunk. This is intended to detect a retry of previously rejected observations, not just verify chunk-position counters.
+- Baseline and lighting-sensitivity studies had conflicting clean Random Forest class-3 recalls on the same 130-row validation support: 85.38% (baseline artifact) versus 79.23% (lighting artifact). Cause is not established. Both runners now share the same model-fitting helper and one-worker Random Forest configuration, and the lighting manifest records Python, NumPy, pandas, scikit-learn, SciPy and Matplotlib versions. Historical values remain unreconciled until both studies are rerun from the checksum-pinned dataset in one environment into new output directories.
+- This entry records code/documentation corrections only. It does not claim that the dataset-dependent reruns or fresh adaptive movement analysis were completed.
+
+
+## 28 December 2026 — Final data-dependent reruns and evidence closeout
+
+### Recorded reruns
+- Ran the three requested studies in one Python 3.12.16 environment: baseline (`results-baseline-v2/`), outcome-conditioned lighting sensitivity (`results-lighting-sensitivity-v2/`) and corrected adaptive-reference study (`results-adaptive-reference-v3/`).
+- UCI CSV SHA-256 verified as `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`. Recorded packages: NumPy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, SciPy 1.18.1, Matplotlib 3.11.2.
+- The runner outputs were independently read and headline values recomputed from their saved CSVs. The raw CSV was downloaded in CI and remained Git-ignored; no raw dataset or local secrets were committed. Historical result folders remain preserved.
+
+### Refreshed Random Forest and lighting results
+- Both refreshed clean validation runs report **111/130 correct (85.38%)** RF class-3 recall on the same 130-row validation support. The older 85.38% versus 79.23% discrepancy is not reproduced; its historical cause remains **unexplained**.
+- Combined 2-SD downward lighting sensitivity recalls: LR **78.46% ± 1.66 pp** (101, 105, 100 correct); RF **20.77% ± 3.26 pp** (24, 33, 24); missingness-augmented LR **76.41% ± 4.46 pp** (98, 107, 93). These standard deviations describe three onset placements, not independent model fits.
+- The refreshed RF clean-to-shift decline is **64.62 percentage points**. The intervention remains outcome-conditioned by validation class-3 labels and does not establish a real fault cause.
+
+### Corrected adaptive movement
+- V3 distinguishes per-window incremental movement (pre-update vs post-update reference) from cumulative displacement from the initial reference. The first is exactly zero for any score window with no accepted feature update; the second can persist between updates.
+- Independently audited **2,117** saved score rows: **860** had no accepted feature updates and **0** of those rows reported nonzero incremental movement. Maximum incremental movement across the saved rows was 0.2066 training-SD units.
+- Across the four Q95 synthetic scenarios, maximum cumulative displacement by policy was 0.000 SD (fixed), 0.134 (guarded α=.01/gate=.25), 0.483 (α=.02/gate=.50), 1.100 (α=.05/gate=.75) and 3.410 (unguarded α=.05). The unguarded policy detected none of the four synthetic shifts; these are scenario-specific results, not a field safety conclusion.
+- Natural block 6 produced zero alert episodes, but its fault ground truth is unknown and this must not be called a false-alarm rate.
+
+### Literature and source correction
+- The RC Trust application note now cites the complete 2024 STAD paper authorship: Bin Li, Shubham Gupta and Emmanuel Müller.
+- Singh et al. (2018) numerical claims (97.3% accuracy / 0.929 macro-F1 light-only; 93.4% / 0.793 best no-light; 98.4% / 0.953 full 16-feature RBF SVM) were checked against the full text. Its evaluation is unshuffled 10-fold cross-validation, not chronological holdout separation.
+- Le et al. (2026) Table 2 and testbed details were checked against the author-hosted full text and official ARCS/SUTD publication metadata. Selective-update F2 is 0.950 vs 0.949 for L4; 0.788 vs 0.788 for L14-MR1; and 0.701 vs 0.709 for L14-MR2 (selective vs full update). Selective updating has lower reported contamination in those three datasets, but F2 is comparable rather than uniformly superior to full updating.
+
+### Verification
+- The final checksum-pinned workflow [#52125905695](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/52125905695) completed the three studies, audit, result publication and final exact-commit matrix.
+- Exact generated-results commit: `16f6830aed161c426a990c092feba5139e5d8f51`. On Python 3.10, 3.11 and 3.12, each final-commit job reported **85 pytest tests passed**, Ruff clean, `compileall` clean and `git diff --check` clean.
+- PR #5 remains open and unmerged. No raw sensor data, credentials or unrelated employer material were committed.

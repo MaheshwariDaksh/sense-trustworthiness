@@ -69,6 +69,50 @@ def test_monitor_validates_feature_schema_and_window_lengths():
         monitor.fit(reference.iloc[:10], calibration)
 
 
+@pytest.mark.parametrize("label_name", [
+    "Room_Occupancy_Count",
+    "Occupancy",
+    "Occupancy_Count",
+    "Target",
+    "Label",
+    "y",
+])
+def test_monitor_rejects_known_target_or_label_columns_at_all_label_blind_boundaries(label_name):
+    reference, calibration = _monitor_frames()
+    monitor = LabelBlindDistributionMonitor(window_size=20, step_size=10)
+
+    reference_with_label = reference.assign(**{label_name: 0})
+    calibration_with_label = calibration.assign(**{label_name: 0})
+    with pytest.raises(ValueError, match="target/label columns are not allowed"):
+        monitor.fit(reference_with_label, calibration)
+    with pytest.raises(ValueError, match="target/label columns are not allowed"):
+        monitor.fit(reference, calibration_with_label)
+
+    monitor.fit(reference, calibration)
+    stream = calibration.iloc[:40].copy()
+    stream_with_label = stream.assign(**{label_name: 0})
+    with pytest.raises(ValueError, match="target/label columns are not allowed"):
+        monitor.score(stream_with_label)
+    with pytest.raises(ValueError, match="target/label columns are not allowed"):
+        monitor.score_adaptive(stream_with_label, update_policy="unguarded")
+
+
+def test_monitor_accepts_valid_sensor_only_subset():
+    reference, calibration = _monitor_frames()
+    monitor = LabelBlindDistributionMonitor(window_size=20, step_size=10).fit(
+        reference[["light"]], calibration[["light"]]
+    )
+
+    scores = monitor.score(calibration.iloc[:40][["light"]])
+    adaptive_scores = monitor.score_adaptive(
+        calibration.iloc[:40][["light"]], update_policy="unguarded"
+    )
+
+    assert monitor.feature_names_ == ("light",)
+    assert not scores.empty
+    assert not adaptive_scores.empty
+
+
 def test_monitor_score_requires_monotonic_timestamps_with_matching_length():
     reference, calibration = _monitor_frames()
     monitor = LabelBlindDistributionMonitor(window_size=20, step_size=10).fit(

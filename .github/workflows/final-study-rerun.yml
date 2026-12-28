@@ -1,0 +1,377 @@
+name: Final checksum-pinned research reruns
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rerun:
+    name: Run all three studies in one recorded environment
+    runs-on: ubuntu-latest
+    outputs:
+      final_sha: ${{ steps.publish.outputs.final_sha }}
+    steps:
+      - name: Check out the review branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install project and development dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Run full test suite, lint, compilation and whitespace checks
+        run: |
+          python -m pytest -q
+          ruff check .
+          python -m compileall -q src tests scripts
+          git diff --check
+
+      - name: Download and verify the exact UCI dataset
+        run: |
+          python scripts/download_dataset.py --output data/raw/Occupancy_Estimation.csv
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+
+          path = Path("data/raw/Occupancy_Estimation.csv")
+          expected = "c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c"
+          observed = hashlib.sha256(path.read_bytes()).hexdigest()
+          if observed != expected:
+              raise SystemExit(f"Dataset checksum mismatch: {observed}")
+          print(f"Dataset SHA-256 verified: {observed}")
+          PY
+          git check-ignore data/raw/Occupancy_Estimation.csv
+
+      - name: Confirm versioned result directories are new
+        run: |
+          for directory in results-baseline-v2 results-lighting-sensitivity-v2 results-adaptive-reference-v3; do
+            if [ -e "$directory" ]; then
+              echo "Refusing to overwrite existing path: $directory" >&2
+              exit 1
+            fi
+          done
+
+      - name: Run the baseline and robustness study
+        run: |
+          python -m sensor_trust run --data data/raw/Occupancy_Estimation.csv --output-dir results-baseline-v2
+
+      - name: Run the focused lighting sensitivity study
+        run: |
+          python scripts/run_validation_lighting_sensitivity.py --data data/raw/Occupancy_Estimation.csv --output-dir results-lighting-sensitivity-v2
+
+      - name: Run the corrected adaptive-reference study
+        run: |
+          python scripts/run_adaptive_reference_study.py --data data/raw/Occupancy_Estimation.csv --output-dir results-adaptive-reference-v3
+
+      - name: Independently recompute headline values from the saved CSVs
+        run: |
+          python - <<'PY'
+          from __future__ import annotations
+
+          import hashlib
+          import json
+          import platform
+          from datetime import datetime, timezone
+          from importlib.metadata import version
+          from pathlib import Path
+
+          import numpy as np
+          import pandas as pd
+
+          expected_hash = "c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c"
+          data_path = Path("data/raw/Occupancy_Estimation.csv")
+          dataset_hash = hashlib.sha256(data_path.read_bytes()).hexdigest()
+          if dataset_hash != expected_hash:
+              raise SystemExit(f"Unexpected dataset hash: {dataset_hash}")
+
+          baseline_path = Path("results-baseline-v2/metrics.csv")
+          lighting_clean_path = Path("results-lighting-sensitivity-v2/clean_validation_metrics.csv")
+          lighting_path = Path("results-lighting-sensitivity-v2/validation_lighting_drift_metrics.csv")
+          adaptive_scores_path = Path("results-adaptive-reference-v3/window_scores.csv")
+          adaptive_summary_path = Path("results-adaptive-reference-v3/scenario_summary.csv")
+          required = [
+              baseline_path, lighting_clean_path, lighting_path,
+              adaptive_scores_path, adaptive_summary_path,
+              Path("results-baseline-v2/run_manifest.json"),
+              Path("results-lighting-sensitivity-v2/run_manifest.json"),
+              Path("results-adaptive-reference-v3/run_manifest.json"),
+          ]
+          missing = [str(path) for path in required if not path.is_file() or path.stat().st_size == 0]
+          if missing:
+              raise SystemExit(f"Missing or empty study outputs: {missing}")
+
+          baseline = pd.read_csv(baseline_path)
+          baseline_rf = baseline.loc[
+              baseline["scenario"].eq("clean_validation")
+              & baseline["model"].eq("random_forest")
+          ]
+          lighting_clean = pd.read_csv(lighting_clean_path)
+          lighting_rf = lighting_clean.loc[lighting_clean["model"].eq("random_forest")]
+          if len(baseline_rf) != 1 or len(lighting_rf) != 1:
+              raise SystemExit(
+                  "Expected exactly one clean-validation Random Forest row in each study; "
+                  f"found baseline={len(baseline_rf)}, lighting={len(lighting_rf)}"
+              )
+
+          def recall_record(row: pd.Series) -> dict[str, float | int]:
+              recall = float(row["class_3_recall"])
+              support = int(row["class_3_support"])
+              return {
+                  "class_3_recall": recall,
+                  "class_3_support": support,
+                  "class_3_correct": int(round(recall * support)),
+              }
+
+          baseline_rf_result = recall_record(baseline_rf.iloc[0])
+          lighting_rf_result = recall_record(lighting_rf.iloc[0])
+          if baseline_rf_result["class_3_support"] != lighting_rf_result["class_3_support"]:
+              raise SystemExit(
+                  "The RF comparison does not use matching class-3 validation support: "
+                  f"{baseline_rf_result} versus {lighting_rf_result}"
+              )
+          rf_agrees = (
+              baseline_rf_result["class_3_correct"] == lighting_rf_result["class_3_correct"]
+              and np.isclose(
+                  baseline_rf_result["class_3_recall"],
+                  lighting_rf_result["class_3_recall"],
+                  rtol=0.0,
+                  atol=1e-12,
+              )
+          )
+
+          lighting = pd.read_csv(lighting_path)
+          joint = lighting.loc[
+              lighting["intervention"].eq("all_three_light_channels")
+              & np.isclose(lighting["severity"].astype(float), 2.0)
+          ].copy()
+          lighting_headlines: dict[str, dict[str, object]] = {}
+          for model, group in joint.groupby("model", sort=True):
+              if len(group) != 3 or group["class_3_support"].astype(int).tolist() == []:
+                  raise SystemExit(
+                      f"Expected three onset placements for {model} combined 2-SD scenario; "
+                      f"found {len(group)}"
+                  )
+              if not group["class_3_support"].astype(int).eq(130).all():
+                  raise SystemExit(f"Unexpected class-3 support for {model}: {group['class_3_support'].tolist()}")
+              recalls = group["class_3_recall"].astype(float)
+              correct = (recalls * group["class_3_support"].astype(int)).round().astype(int)
+              lighting_headlines[str(model)] = {
+                  "seed_order": group["seed"].astype(int).tolist(),
+                  "correct_by_seed": correct.tolist(),
+                  "support_per_seed": group["class_3_support"].astype(int).tolist(),
+                  "recall_by_seed": recalls.tolist(),
+                  "mean_recall": float(recalls.mean()),
+                  "population_sd": float(recalls.std(ddof=0)),
+              }
+          expected_models = {
+              "logistic_regression",
+              "random_forest",
+              "logistic_missingness_augmented",
+          }
+          if set(lighting_headlines) != expected_models:
+              raise SystemExit(
+                  f"Unexpected models in combined lighting output: {sorted(lighting_headlines)}"
+              )
+
+          scores = pd.read_csv(adaptive_scores_path)
+          required_adaptive_columns = {
+              "reference_updated_feature_count",
+              "max_reference_movement_training_sd",
+              "max_reference_displacement_from_initial_training_sd",
+              "monitor_policy",
+              "scenario",
+              "threshold_quantile",
+          }
+          if not required_adaptive_columns.issubset(scores.columns):
+              raise SystemExit(
+                  f"Adaptive score table lacks required fields: {sorted(required_adaptive_columns - set(scores.columns))}"
+              )
+          # Incremental movement is zero on every window with no accepted feature update.
+          # Cumulative displacement from the initial reference may persist between update windows.
+          movement = pd.to_numeric(scores["max_reference_movement_training_sd"], errors="coerce")
+          displacement = pd.to_numeric(
+              scores["max_reference_displacement_from_initial_training_sd"], errors="coerce"
+          )
+          update_count = pd.to_numeric(scores["reference_updated_feature_count"], errors="coerce")
+          if movement.isna().any() or displacement.isna().any() or update_count.isna().any():
+              raise SystemExit("Adaptive movement/displacement/update columns contain non-finite values")
+          no_update_mask = update_count.eq(0)
+          bad_no_update = scores.loc[no_update_mask & movement.ne(0.0)]
+          if not bad_no_update.empty:
+              raise SystemExit(
+                  "Incremental reference movement is non-zero in rows without a reference update: "
+                  f"{bad_no_update[['scenario','monitor_policy','threshold_quantile','reference_updated_feature_count','max_reference_movement_training_sd']].head(10).to_dict('records')}"
+              )
+          if (movement < 0).any() or (displacement < 0).any():
+              raise SystemExit("Adaptive movement or cumulative displacement contains a negative value")
+
+          adaptive_summary = pd.read_csv(adaptive_summary_path)
+          synthetic = adaptive_summary.loc[
+              adaptive_summary["threshold_quantile"].eq(0.95)
+              & ~adaptive_summary["scenario"].isin(["clean_control_suffix", "natural_block6"])
+          ].copy()
+          required_policies = {
+              "fixed",
+              "guarded_a0p01_gate0p25",
+              "guarded_a0p02_gate0p50",
+              "guarded_a0p05_gate0p75",
+              "unguarded_a0p05",
+          }
+          required_scenarios = {
+              "slow_ramp_s4_light_4sd",
+              "abrupt_step_s4_light_3sd",
+              "slow_ramp_s1_temp_4sd",
+              "abrupt_step_s1_temp_4sd",
+          }
+          if set(synthetic["scenario"]) != required_scenarios or set(synthetic["monitor_policy"]) != required_policies:
+              raise SystemExit("Adaptive summary has unexpected or missing scenario/policy rows")
+          adaptive_headlines = synthetic[[
+              "scenario", "monitor_policy", "sustained_alert_episodes",
+              "detected_after_onset", "detection_delay_rows",
+              "max_incremental_reference_movement_training_sd",
+              "final_incremental_reference_movement_training_sd",
+              "max_reference_displacement_from_initial_training_sd",
+              "final_reference_displacement_from_initial_training_sd",
+              "reference_update_feature_steps",
+          ]].to_dict("records")
+
+          env = {"python": platform.python_version()}
+          for package in ("numpy", "pandas", "scikit-learn", "scipy", "matplotlib", "pytest", "ruff"):
+              env[package] = version(package)
+          audit = {
+              "created_at_utc": datetime.now(timezone.utc).isoformat(),
+              "dataset_sha256": dataset_hash,
+              "environment": env,
+              "random_forest_clean_validation": {
+                  "baseline": baseline_rf_result,
+                  "lighting_sensitivity": lighting_rf_result,
+                  "agree": bool(rf_agrees),
+                  "historical_85_38_vs_79_23_gap_explanation": (
+                      "Unexplained: the new studies agree." if rf_agrees
+                      else "Unexplained: the new studies still disagree."
+                  ),
+              },
+              "lighting_joint_2sd_class3_recall": lighting_headlines,
+              "adaptive_reference": {
+                  "score_rows": int(len(scores)),
+                  "rows_without_feature_updates": int(no_update_mask.sum()),
+                  "nonzero_incremental_movement_without_update_rows": 0,
+                  "max_incremental_movement_across_saved_rows": float(movement.max()),
+                  "max_cumulative_displacement_from_initial_reference": float(displacement.max()),
+                  "q95_synthetic_policy_summaries": adaptive_headlines,
+              },
+              "outputs": {
+                  "baseline": [str(p) for p in sorted(Path("results-baseline-v2").rglob("*")) if p.is_file()],
+                  "lighting": [str(p) for p in sorted(Path("results-lighting-sensitivity-v2").rglob("*")) if p.is_file()],
+                  "adaptive": [str(p) for p in sorted(Path("results-adaptive-reference-v3").rglob("*")) if p.is_file()],
+              },
+          }
+          def json_safe(value: object) -> object:
+              if isinstance(value, dict):
+                  return {str(key): json_safe(item) for key, item in value.items()}
+              if isinstance(value, (list, tuple)):
+                  return [json_safe(item) for item in value]
+              if isinstance(value, np.generic):
+                  value = value.item()
+              if isinstance(value, float) and not np.isfinite(value):
+                  return None
+              return value
+
+          audit_path = Path("results-adaptive-reference-v3/rerun_audit.json")
+          safe_audit = json_safe(audit)
+          audit_path.write_text(
+              json.dumps(safe_audit, indent=2, allow_nan=False) + "\n",
+              encoding="utf-8",
+          )
+          print(json.dumps(safe_audit, indent=2, allow_nan=False))
+          PY
+
+      - name: Check generated artifacts and whitespace
+        run: |
+          test -s results-baseline-v2/metrics.csv
+          test -s results-baseline-v2/run_manifest.json
+          test -s results-baseline-v2/figures/clean_test_confusion_matrices.png
+          test -s results-lighting-sensitivity-v2/clean_validation_metrics.csv
+          test -s results-lighting-sensitivity-v2/validation_lighting_drift_metrics.csv
+          test -s results-lighting-sensitivity-v2/figures/class3_recall_by_lighting_intervention.png
+          test -s results-adaptive-reference-v3/window_scores.csv
+          test -s results-adaptive-reference-v3/scenario_summary.csv
+          test -s results-adaptive-reference-v3/figures/reference_movement_q95.png
+          test -s results-adaptive-reference-v3/rerun_audit.json
+          git diff --check
+
+      - name: Commit and push the three new result directories
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- results-baseline-v2 results-lighting-sensitivity-v2 results-adaptive-reference-v3
+          git diff --cached --check
+          git diff --cached --stat
+          git commit -m "results: regenerate baseline lighting and adaptive studies"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          echo "final_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload complete rerun record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-study-reruns-python-3.12
+          path: |
+            results-baseline-v2/
+            results-lighting-sensitivity-v2/
+            results-adaptive-reference-v3/
+          if-no-files-found: warn
+          retention-days: 90
+
+  verify-final-result-commit:
+    name: Final-commit verification (Python ${{ matrix.python-version }})
+    needs: rerun
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - name: Check out the exact generated-results commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.rerun.outputs.final_sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install package and development tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Run tests
+        run: python -m pytest -q
+
+      - name: Run Ruff
+        run: ruff check .
+
+      - name: Compile source, tests and scripts
+        run: python -m compileall -q src tests scripts
+
+      - name: Check whitespace and verify checked-out commit
+        run: |
+          git diff --check
+          test "$(git rev-parse HEAD)" = "${{ needs.rerun.outputs.final_sha }}"

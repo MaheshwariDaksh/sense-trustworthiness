@@ -13,7 +13,7 @@ The detector receives sensor-feature values and timestamps only. Occupancy label
 Recording blocks are derived from timestamps only: a new block begins when the inter-observation gap is strictly greater than 120 seconds. These are heuristic blocks, not confirmed physical recording sessions.
 
 - Reference distribution: blocks 1–3.
-- Threshold calibration: first 70% of block 5 (1,702 observations; 111 rolling windows).
+- Threshold calibration: first 70% of block 5 (1,702 observations; 111 rolling windows: 110 regular stride-aligned starts plus one end-aligned final start).
 - Unmodified control candidate: final 30% of block 5 (730 observations; 46 rolling windows).
 - Natural monitoring stream: block 6 (1,915 observations; 125 rolling windows).
 
@@ -28,7 +28,7 @@ The unmodified suffix is not verified fault-free. The natural block has unknown 
 - Thresholds: empirical Q90, Q95 and Q99 quantiles of the 111 overlapping calibration-window global scores; use the higher empirical quantile.
 - Sustained alert: two consecutive global threshold exceedances.
 
-Because calibration windows overlap, these calibration scores are dependent. The empirical quantiles are exploratory threshold settings, not formal false-alarm guarantees.
+The standard 15-row stride gives 45/60 observations (75%) of overlap between adjacent windows. For the 1,702-row calibration prefix, `_window_starts()` appends an end-aligned last window: regular starts end at 1,635, then the final start is 1,642, only 7 rows later. The last two windows therefore overlap by 53/60 observations (88.3%). This is why the standard formula gives 110 regular windows but the implementation and manifest correctly report 111. Because calibration windows overlap, these calibration scores are dependent; the empirical quantiles are exploratory threshold settings, not formal false-alarm guarantees.
 
 ## Reference policies
 
@@ -42,7 +42,9 @@ Guarded policies score each window against the current reference, then update a 
 
 An unguarded α=0.05 policy updates all sufficiently observed features and is included as a negative control to demonstrate how persistent changes can be assimilated. It is not recommended as a default.
 
-The first update may use the first complete monitoring window. Later updates consume only observations that arrived after the preceding window end. This prevents repeated incorporation of observations that appear in overlapping score windows. Scoring occurs before each update. The fitted reference and calibrated thresholds are not mutated; adaptation is local to each scored stream.
+The first update may use the first complete monitoring window. Later updates consume only observations that arrived after the preceding window end. This prevents repeated incorporation of observations that appear in overlapping score windows. If a feature fails its gate for a newly arrived chunk, that chunk is discarded for that feature; it is not queued for a later passing window. The row-position cursor advances regardless of gate acceptance, and the score output records the exact chunk start/end positions. Scoring occurs before each update. The fitted reference and calibrated thresholds are not mutated; adaptation is local to each scored stream.
+
+The configurable API also permits `step_size=1`: after the initial complete window, each subsequent window may update from one newly arrived observation if the finite-observation and feature-gate rules are satisfied. This is an explicit online-granularity option, not a claim that a one-observation reference update is statistically stable. The published adaptive-reference study uses `step_size=15` as recorded in its run manifest; the single-observation mode is separately covered by a regression test and should be treated as an API sensitivity mode, not as the study's evaluated default.
 
 ## Synthetic sensitivity scenarios
 
@@ -57,7 +59,11 @@ The realized maximum shift is recorded in training-standard-deviation units. Ada
 
 ## Outcomes
 
-Report sustained alert episodes, pre-onset alert episodes, detection delay from the injected onset to the end of the first sustained-alert window, and maximum/final reference movement in training-SD units. Lower alert counts are not automatically better: a monitor can appear quiet because an adaptive reference has absorbed the shift.
+Report sustained alert episodes, pre-onset alert episodes, detection delay from injected onset to the end of the first sustained-alert window, per-window incremental reference movement and cumulative displacement from the initial reference. For feature \\(f\\), the per-window incremental movement is \\(W_1(R_{f,t^-}, R_{f,t^+}) / s_f\\), where \\(R_{f,t^-}\\) and \\(R_{f,t^+}\\) are that feature's reference immediately before and after the current window's accepted update, and \\(s_f\\) is the initial reference standard deviation. Its reported maximum across features must be exactly zero in any window where no feature was accepted for update. The separate cumulative displacement is \\(W_1(R_{f,0}, R_{f,t}) / s_f\\), from the initial reference to the current reference; it may remain nonzero in a window with no new update. Both Wasserstein distances are invariant to sample order. Keep these quantities in separate columns and label figures explicitly: `max_reference_movement_training_sd` for incremental movement and `max_reference_displacement_from_initial_training_sd` for cumulative displacement. Lower alert counts are not automatically better: a monitor can appear quiet because an adaptive reference has absorbed the shift. The v2 movement calculation and its values were withdrawn after an implementation defect; the corrected v3 study is saved under `results-adaptive-reference-v3/`.
+
+## Timestamp gaps and call boundaries
+
+The scoring methods form windows by row position and validate that supplied timestamps are ordered; they do not automatically split a call at a large timestamp gap. Each invocation must therefore contain one contiguous recording block. The research scripts pass the analytical blocks separately. Concatenating multiple blocks and scoring them in one call could create windows that cross recording gaps and is outside this protocol.
 
 ## Limitations
 

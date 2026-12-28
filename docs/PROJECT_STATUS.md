@@ -1,7 +1,7 @@
 # Project Status — Final Exploratory Research Release
 
-**Snapshot date:** 26 December 2026  
-**Status:** The bounded exploratory research release is closed as of 26 December 2026. Independent site validation and verified sensor-fault labels remain outside the available evidence.
+**Snapshot date:** 28 December 2026\
+**Status:** The bounded exploratory research release and final data-dependent rerun are complete. Independent site validation and verified sensor-fault labels remain outside the available evidence.
 
 ## Research question
 
@@ -23,9 +23,10 @@ How robust are occupancy-estimation models and sensor-stream monitors to missing
 - Gap-defined 120-second blocks: train 1–5 (3,390 rows), validation 6 (1,915), class-0 diagnostic 7 (2,779), later exploratory block 8 (2,045).
 - Class 1 is absent from validation and block 8; it is unevaluated for later-block generalisation.
 - Block-8 class-3 recall: LR 3.48%, RF 1.00%, missingness-augmented LR 3.98%; the block was examined and is not pristine.
-- In a label-aligned validation light-shift sensitivity diagnostic, the joint 2-SD downward shift reduced class-3 recall to 78.5% LR, 24.4% RF, 76.4% missingness-augmented LR.
+- In the refreshed label-aligned validation light-shift run, the joint 2-SD downward shift produced class-3 recall of **78.46% ± 1.66 pp** LR, **20.77% ± 3.26 pp** RF and **76.41% ± 4.46 pp** missingness-augmented LR. The refreshed baseline and lighting runs both report clean RF recall **85.38% (111/130)**. The historical 85.38% versus 79.23% discrepancy is not reproduced; its old cause remains unexplained.
 - Label-blind global monitoring was conservative; targeted monitoring detected some large upward shifts but not all channels/directions.
 - At Q95, fixed and most conservative guarded adaptive reference each detected all four tested synthetic shifts with no pre-onset alert; unguarded adaptive missed all four. The adaptive policy did not outperform fixed monitoring in this limited test.
+- Corrected v3 adaptive movement: per-window incremental movement was exactly zero on all 860 score rows with no accepted update (2,117 rows audited; zero violations). Separate cumulative displacement reached at most 0.134, 0.483, 1.100 and 3.410 training-SD units across the four synthetic scenarios for conservative, intermediate, permissive and unguarded adaptation, respectively. Cumulative displacement can persist when no update occurs; it is not the per-window movement metric.
 - Supplementary unsupervised study: 955 reference rows (blocks 1–3), 1,702 calibration rows (first 70% of block 5), 730 unverified block-5 control-candidate rows and 1,915 block-6 natural-stream rows.
 - Pairwise global Q99 monitor: for the synthetic light step, median AP 0.847, precision 0.873, recall 0.842 and F1 0.874; its observed alert burden was 28.2% on the control candidate and 10.4% on block 6.
 - Three-regime pairwise monitor: observed alert burdens fell to 6.0% and 4.0%, but median light-step recall was 0.080 and other injected changes were often missed or overlapped only after long delays. One learned regime had no calibration observations and used the global threshold fallback.
@@ -37,11 +38,12 @@ How robust are occupancy-estimation models and sensor-stream monitors to missing
 
 ## Verification
 
-- The most recent main-branch quality matrix before this final documentation-only closeout, [run #98](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51420014209), passed **80 tests on each of Python 3.10, 3.11 and 3.12**, and Ruff passed in all three jobs. It verifies commit `956757201882436b5605734b23ad0aa0016658ac`.
-- Historical local Windows verification on 21 December 2026 recorded **45 tests passed** and successful source/test/script compilation. Ruff was not installed in that earlier local environment; that result is a historical checkpoint, not the current verification gate.
-- The full-data sensor-stream research workflow [#19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029) completed successfully on the state-transition research branch before merge. Its test, Ruff, checksum-verified UCI download, interpretable anomaly study, finite-state transition study, artifact upload and result-publication steps all completed successfully. The generated supplementary outputs are included on `main`.
-- The exact analysed dataset SHA-256 is `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`.
-- The supplementary benchmark environment was Python 3.12.16, NumPy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, SciPy 1.18.1 and Matplotlib 3.11.2. This is the captured environment for that run, not a lockfile for all historical experiments.
+- All three requested dataset-dependent studies were rerun in one recorded environment on the checksum-pinned UCI CSV: Python 3.12.16, NumPy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, SciPy 1.18.1 and Matplotlib 3.11.2.
+- Dataset SHA-256: `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`.
+- The refreshed baseline and lighting studies agree on clean RF class-3 recall: 111/130 (85.38%). The previous mismatch is not reproduced; the original cause remains unexplained.
+- The adaptive v3 CSV contains 2,117 score rows; 860 rows had no accepted updates and all 860 had zero incremental movement.
+- Final checksum-pinned workflow [#52125905695](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/52125905695) completed the three studies, independently recomputed result headlines from their CSVs, verified movement semantics, committed the outputs, and passed the final exact-commit matrix on Python 3.10, 3.11 and 3.12. Tests, Ruff, compileall and git diff checks passed on all three versions.
+- Final generated-results commit: `16f6830aed161c426a990c092feba5139e5d8f51`.
 
 ## Limitations
 
@@ -63,4 +65,5 @@ Single room, controlled occupancy range 0–3, class imbalance, temporal depende
 - Reproduction: `docs/reproducibility.md`
 - Final release closeout record: `docs/research/release-closeout-record.md`
 - GitHub publishing: `GITHUB_SETUP.md`
-- Saved outputs: `results-baseline/`, `results-block8-forensics/`, `results-lighting-sensitivity/`, `results-label-blind-drift-v1/`, `results-label-blind-drift-v1.1/`, and `results-adaptive-reference-v2/`.
+- Refreshed outputs: `results-baseline-v2/`, `results-lighting-sensitivity-v2/`, and `results-adaptive-reference-v3/` (including `rerun_audit.json`).
+- Preserved historical outputs: `results-baseline/`, `results-block8-forensics/`, `results-lighting-sensitivity/`, `results-label-blind-drift-v1/`, `results-label-blind-drift-v1.1/`, and `results-adaptive-reference-v2/`.

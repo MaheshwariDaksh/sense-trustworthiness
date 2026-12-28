@@ -1,4 +1,8 @@
-"""Deterministic interventions for explicitly simulated sensor faults."""
+"""Deterministic interventions for synthetic sensor perturbation studies.
+
+These transformations are fault-like stress interventions, not verified physical
+sensor faults or field fault labels.
+"""
 
 from __future__ import annotations
 

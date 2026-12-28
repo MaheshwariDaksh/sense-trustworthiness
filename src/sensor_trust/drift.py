@@ -17,6 +17,21 @@ import pandas as pd
 from scipy.stats import wasserstein_distance
 
 
+_KNOWN_TARGET_COLUMN_NAMES = {
+    "roomoccupancycount",
+    "occupancy",
+    "occupancycount",
+    "target",
+    "label",
+    "y",
+}
+
+
+def _normalise_column_name(column: object) -> str:
+    """Normalize a column name for the label-blind input contract."""
+    return "".join(character for character in str(column).casefold() if character.isalnum())
+
+
 def _validate_numeric_frame(frame: pd.DataFrame, name: str) -> None:
     if not isinstance(frame, pd.DataFrame):
         raise TypeError(f"{name} must be a pandas DataFrame")
@@ -24,6 +39,15 @@ def _validate_numeric_frame(frame: pd.DataFrame, name: str) -> None:
         raise ValueError(f"{name} must not be empty")
     if not frame.columns.is_unique:
         raise ValueError(f"{name} must not contain duplicate feature names")
+    target_like = [
+        column for column in frame.columns
+        if _normalise_column_name(column) in _KNOWN_TARGET_COLUMN_NAMES
+    ]
+    if target_like:
+        raise ValueError(
+            f"{name} must contain sensor features only; target/label columns are not allowed: "
+            f"{target_like}"
+        )
     non_numeric = [column for column in frame if not pd.api.types.is_numeric_dtype(frame[column])]
     if non_numeric:
         raise TypeError(f"{name} contains non-numeric features: {non_numeric}")
@@ -33,7 +57,12 @@ def sustained_alert_mask(
     raw_alerts: list[bool] | tuple[bool, ...] | np.ndarray | pd.Series,
     consecutive_windows: int = 2,
 ) -> np.ndarray:
-    """Return True from the window that completes a required alert streak onward."""
+    """Return alerts after each consecutive-crossing streak is completed.
+
+    The output becomes true on the window that completes the configured streak
+    and remains true while raw alerts continue. A false raw alert resets the
+    streak and the output returns to false until a new streak completes.
+    """
     if consecutive_windows < 1:
         raise ValueError("consecutive_windows must be positive")
     output = np.zeros(len(raw_alerts), dtype=bool)
@@ -45,6 +74,7 @@ def sustained_alert_mask(
 
 
 def _window_starts(n_rows: int, window_size: int, step_size: int) -> list[int]:
+    """Return stride-aligned starts plus an end-aligned final window when needed."""
     if n_rows < window_size:
         return []
     starts = list(range(0, n_rows - window_size + 1, step_size))
@@ -222,7 +252,12 @@ class LabelBlindDistributionMonitor:
         *,
         timestamps: pd.Series | pd.Index | np.ndarray | None = None,
     ) -> pd.DataFrame:
-        """Score sequential sensor windows and flag sustained distribution shifts."""
+        """Score sequential sensor windows and flag sustained distribution shifts.
+
+        Windows are positioned by row count, not split at timestamp gaps. Pass one
+        contiguous recording block per call; callers must segment larger streams
+        before scoring so no window spans a recording gap.
+        """
         if not self.is_fitted_:
             raise RuntimeError("Monitor must be fitted before score()")
         _validate_numeric_frame(stream_X, "stream_X")
@@ -288,6 +323,9 @@ class LabelBlindDistributionMonitor:
         update may use the first complete window; subsequent updates consume only
         observations that arrived after the previous window ended, so overlapping
         windows never cause the same observation to be incorporated repeatedly.
+        A rejected feature/chunk is discarded, not queued for a later passing gate.
+        Windowing is row-position based: pass one contiguous recording block per
+        call, because timestamp gaps do not automatically split scoring windows.
 
         ``guarded`` updates an individual feature only when its pre-update score
         is at or below ``update_gate_fraction * feature_threshold``. ``unguarded``
@@ -297,6 +335,14 @@ class LabelBlindDistributionMonitor:
         The fitted reference and calibrated thresholds are never mutated. Updated
         references exist only for this call, making each scored stream independent.
         No labels or model predictions are accepted by this interface.
+
+        ``step_size`` controls adaptation granularity. With ``step_size=1``,
+        every window after the initial one may update from the single newly
+        arrived observation when it satisfies the finite-observation and gate
+        rules. This is intentional configurable online behavior, not a claim
+        that one observation is a statistically stable reference update; callers
+        needing more stable updates should use a larger step or a stricter
+        stream-level policy.
         """
         if not self.is_fitted_:
             raise RuntimeError("Monitor must be fitted before score_adaptive()")
@@ -364,6 +410,7 @@ class LabelBlindDistributionMonitor:
             new_chunk = stream_X.iloc[new_start : end + 1]
             required_new = int(np.ceil(len(new_chunk) * self.min_observed_fraction))
             updated_features: list[str] = []
+            movement_by_feature = {feature: 0.0 for feature in self.feature_names_}
             for feature in self.feature_names_:
                 values = pd.to_numeric(new_chunk[feature], errors="coerce").to_numpy(dtype=float)
                 values = values[np.isfinite(values)]
@@ -375,33 +422,49 @@ class LabelBlindDistributionMonitor:
                     if not np.isfinite(feature_score) or feature_score > gate:
                         continue
 
+                old_reference = references[feature]
                 # Blend matching quantiles rather than appending an ever-growing
                 # history. This preserves a bounded empirical distribution.
-                quantile_count = min(201, max(21, len(references[feature])))
+                quantile_count = min(201, max(21, len(old_reference)))
                 quantiles = np.linspace(0.0, 1.0, quantile_count)
-                old_quantiles = np.quantile(references[feature], quantiles)
+                old_quantiles = np.quantile(old_reference, quantiles)
                 new_quantiles = np.quantile(values, quantiles)
-                references[feature] = (
+                new_reference = (
                     (1.0 - adaptation_rate) * old_quantiles
                     + adaptation_rate * new_quantiles
                 )
+                movement_by_feature[feature] = float(
+                    wasserstein_distance(old_reference, new_reference)
+                    / self.feature_scales_[feature]
+                )
+                references[feature] = new_reference
                 updated_features.append(feature)
 
-            # Both arrays are equally weighted, sorted quantile representations
-            # of the same size; their mean absolute paired quantile difference is
-            # the exact 1-D Wasserstein distance for these empirical distributions.
-            reference_movements = []
-            for feature in self.feature_names_:
-                quantiles = np.linspace(0.0, 1.0, len(references[feature]))
-                initial_quantiles = np.quantile(initial_references[feature], quantiles)
-                movement = np.mean(np.abs(initial_quantiles - references[feature]))
-                reference_movements.append(
-                    float(movement / self.feature_scales_[feature])
+            # Incremental movement is the change caused by this window's accepted
+            # update and is exactly zero for a feature/window with no accepted update.
+            # Cumulative displacement is measured separately from the initial
+            # reference and therefore remains nonzero between update events.
+            reference_movements = [movement_by_feature[feature] for feature in self.feature_names_]
+            reference_displacements = [
+                float(
+                    wasserstein_distance(
+                        initial_references[feature], references[feature]
+                    ) / self.feature_scales_[feature]
                 )
+                for feature in self.feature_names_
+            ]
+            # The chunk cursor advances even when a feature fails its gate. Thus
+            # rejected observations are discarded, never retained for a later
+            # passing window. Expose the exact chunk boundary for auditability.
+            row["update_chunk_start_position"] = int(new_start)
+            row["update_chunk_end_position"] = int(end)
             row["reference_updated_features"] = ",".join(updated_features)
             row["reference_updated_feature_count"] = int(len(updated_features))
             row["new_observations_used"] = int(len(new_chunk))
             row["max_reference_movement_training_sd"] = float(max(reference_movements))
+            row["max_reference_displacement_from_initial_training_sd"] = float(
+                max(reference_displacements)
+            )
             prepared_rows.append(row)
             previous_end = end
 

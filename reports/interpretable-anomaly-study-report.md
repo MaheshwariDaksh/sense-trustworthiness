@@ -28,6 +28,8 @@ The Chair of Data Science and Data Engineering at TU Dortmund publicly lists tim
 - **DEAN (ECML PKDD 2025)** studies unsupervised surrogate anomaly detection and reports evaluation across 121 benchmark datasets and 19 methods. This project does not implement DEAN. The paper reinforces that comparisons should be made against explicit baselines rather than relying on a single proposed method.
 - **State-transition-aware anomaly detection under concept drift (2023/2024)** studies temporal anomalies when the normal data-generating state evolves. It motivates treating a change in sensor relationships as a possible state change rather than automatically equating every shift with a device fault. This project does not implement a state-transition model.
 - **Benchmarking anomaly detectors and hyperparameter sensitivity (DSAA 2025)** highlights that hyperparameter choices can materially affect algorithm comparisons. This study includes only a limited Q90/Q95/Q99 threshold sensitivity analysis; it is not a comprehensive hyperparameter benchmark.
+- **Fariha et al. (SIGMOD 2021), _Conformance Constraint Discovery: Measuring Trust in Data-Driven Systems_,** studies bounded arithmetic projections of numerical attributes and measures how strongly tuples violate the learned constraints. The pairwise affine residuals here can be viewed as a narrow two-variable relative to this broader family of conformance constraints. This is a conceptual connection, not a claim of novelty or reproduction.
+- **Le et al. (e-Energy 2026), _Drift-Aware Online Anomaly Detection in Smart Buildings via Temporal Variational Autoencoder Gradient Profile_,** use a temporal convolutional VAE and gradient-profile clustering to distinguish normal operation, normal drift and attacks, with selective online updating. Their manually labelled BMS datasets come from a 16-storey facility (one office and two meeting rooms) and include AHU/damper, valve/setpoint and chilled-water pump signals. This operating-HVAC setting differs from the present single-room, non-HVAC occupancy dataset. Table 2 reports similar selective/full-update contamination rates; selective-update F2 is slightly lower in one room (0.701 vs 0.709), so the main contrast is with no updating rather than uniform superiority over full updating.
 
 This is an independent fit analysis against public research. It is not evidence that Prof. Emmanuel Müller requested, endorsed or supervised the work. The project makes no claim to reproduce, extend or outperform the cited systems.
 
@@ -39,7 +41,7 @@ The question is intentionally narrower than physical sensor-fault diagnosis. The
 
 ## 3. Dataset and chronological protocol
 
-The study uses the UCI Room Occupancy Estimation dataset: 10,129 observations from one room, 15 measured sensor channels (temperature, light, sound, CO₂ and passive-infrared motion), and four occupancy-count labels. The raw CSV is not redistributed in this repository. It is downloaded using the checksum-guarded helper; the analysed file SHA-256 is:
+The study uses the UCI Room Occupancy Estimation dataset: 10,129 observations from one 6 m × 4.6 m room, 15 measured sensor channels (temperature, light, sound, CO₂ and passive-infrared motion), and four occupancy-count labels. The source testbed had seven sensor nodes and an edge/receiving node, sampled at approximately 30-second intervals; no HVAC system was operating during collection. The raw CSV is not redistributed in this repository. It is downloaded using the checksum-guarded helper; the analysed file SHA-256 is:
 
 `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`
 
@@ -240,6 +242,8 @@ The run manifest records the dataset digest, chronological split sizes, sensor f
 4. Klüttermann, S., Katzke, T., & Müller, E. (2025). *Unsupervised Surrogate Anomaly Detection* (DEAN). arXiv:2504.20733. https://arxiv.org/abs/2504.20733.
 5. Li, B., Gupta, S., & Müller, E. (2024). State-transition-aware anomaly detection under concept drifts. *Data & Knowledge Engineering, 154*, 102365. https://doi.org/10.1016/j.datak.2024.102365.
 6. Klüttermann, S., Gupta, S., & Müller, E. (2025). Evaluating Anomaly Detection Algorithms: The Role of Hyperparameters and Standardized Benchmarks. *2025 IEEE International Conference on Data Science and Advanced Analytics*. https://doi.org/10.1109/DSAA65442.2025.11247988.
+7. Fariha, A., Tiwari, A., Radhakrishna, A., Gulwani, S., & Meliou, A. (2021). Conformance Constraint Discovery: Measuring Trust in Data-Driven Systems. *Proceedings of the 2021 ACM SIGMOD International Conference on Management of Data*, 499–512. https://doi.org/10.1145/3448016.3452795.
+8. Le, T. L. T., Tan, H. C., Ng, Z. W., Kalbarczyk, Z., Yau, D. K. Y., Mashima, D., & Lou, X. (2026). Drift-Aware Online Anomaly Detection in Smart Buildings via Temporal Variational Autoencoder Gradient Profile. *Proceedings of the 17th ACM International Conference on Future and Sustainable Energy Systems (e-Energy ’26)*, 272–283. https://doi.org/10.1145/3744255.3811742.
 
 ---
 

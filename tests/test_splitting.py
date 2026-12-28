@@ -28,6 +28,76 @@ def test_chronological_split_uses_all_rows_when_gap_is_zero():
     assert len(split.train_X) + len(split.validation_X) + len(split.test_X) == 20
 
 
+def test_chronological_split_keeps_duplicate_timestamps_in_one_partition():
+    X = pd.DataFrame({"x": np.arange(20)})
+    y = pd.Series(np.arange(20) % 4)
+    times = pd.Series(pd.date_range("2020-01-01", periods=20, freq="min"))
+    duplicate = pd.Timestamp("2020-01-01 00:09:00")
+    times.iloc[9:12] = duplicate
+
+    split = chronological_split(X, y, times, train_fraction=0.50, validation_fraction=0.25)
+
+    train_timestamps = set(split.train_time)
+    validation_timestamps = set(split.validation_time)
+    test_timestamps = set(split.test_time)
+    assert train_timestamps.isdisjoint(validation_timestamps)
+    assert validation_timestamps.isdisjoint(test_timestamps)
+    duplicate_membership = sum(
+        duplicate in timestamps for timestamps in (train_timestamps, validation_timestamps, test_timestamps)
+    )
+    assert duplicate_membership == 1
+
+
+def test_duplicate_groups_at_training_and_validation_boundaries_stay_whole():
+    X = pd.DataFrame({"x": np.arange(30)})
+    y = pd.Series(np.arange(30) % 4)
+    times = pd.Series(pd.date_range("2020-01-01", periods=30, freq="min"))
+    times.iloc[17:20] = times.iloc[17]
+    times.iloc[23:26] = times.iloc[23]
+
+    split = chronological_split(X, y, times, train_fraction=0.60, validation_fraction=0.20)
+
+    partitions = [set(split.train_time), set(split.validation_time), set(split.test_time)]
+    assert all(left.isdisjoint(right) for index, left in enumerate(partitions) for right in partitions[index + 1 :])
+    assert times.iloc[17] in partitions[1]
+    assert times.iloc[23] in partitions[2]
+
+
+def test_duplicate_groups_remain_isolated_when_purge_gaps_are_present():
+    X = pd.DataFrame({"x": np.arange(40)})
+    y = pd.Series(np.arange(40) % 4)
+    times = pd.Series(pd.date_range("2020-01-01", periods=40, freq="min"))
+    times.iloc[23:26] = times.iloc[23]
+    times.iloc[31:34] = times.iloc[31]
+
+    split = chronological_split(X, y, times, train_fraction=0.60, validation_fraction=0.20, gap=2)
+
+    partitions = [set(split.train_time), set(split.validation_time), set(split.test_time)]
+    assert all(left.isdisjoint(right) for index, left in enumerate(partitions) for right in partitions[index + 1 :])
+    assert len(split.train_X) + len(split.validation_X) + len(split.test_X) == 36
+
+
+def test_duplicate_boundary_movement_that_empties_partition_is_rejected():
+    import pytest
+
+    X = pd.DataFrame({"x": np.arange(10)})
+    y = pd.Series(np.arange(10))
+    times = pd.Series([pd.Timestamp("2020-01-01")] * 8 + list(pd.date_range("2020-01-02", periods=2)))
+
+    with pytest.raises(ValueError, match="empty partition"):
+        chronological_split(X, y, times, train_fraction=0.60, validation_fraction=0.20)
+
+
+def test_normal_unique_timestamps_keep_expected_fraction_boundaries():
+    X = pd.DataFrame({"x": np.arange(20)})
+    y = pd.Series(np.arange(20))
+    times = pd.Series(pd.date_range("2020-01-01", periods=20, freq="min"))
+
+    split = chronological_split(X, y, times, train_fraction=0.60, validation_fraction=0.20)
+
+    assert [len(split.train_X), len(split.validation_X), len(split.test_X)] == [12, 4, 4]
+
+
 def test_chronological_split_by_day_keeps_whole_days_separate():
     X = pd.DataFrame({"x": np.arange(60)}, index=np.arange(100, 160))
     y = pd.Series(np.arange(60) % 4, index=np.arange(200, 260), name="target")

@@ -1,4 +1,7 @@
-# Implementation Plan (20–26 December 2026)
+# Archived Implementation Plan (20–26 December 2026)
+
+> **Historical plan — superseded.** This document records the original schedule and early blockers. Its unchecked boxes are historical status, not outstanding project tasks. The completed scope and acceptance evidence are recorded in [the research release closeout record](research/release-closeout-record.md) and [project status](PROJECT_STATUS.md).
+
 
 ## 20 December — Foundations
 - [x] Confirm dataset source and citation.

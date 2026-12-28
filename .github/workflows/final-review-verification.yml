@@ -1,0 +1,170 @@
+name: Final PR verification
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - research/final-academic-corrections
+    paths:
+      - .github/workflows/final-review-verification.yml
+      - .github/workflows/final-study-rerun.yml
+      - results-adaptive-reference-v3/rerun_audit.json
+      - .github/workflows/read-only-reproducibility.yml
+
+permissions:
+  contents: read
+
+jobs:
+  final-checks:
+    name: Final checks (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - name: Check out exact branch head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Confirm exact checked-out commit and merge-base whitespace
+        run: |
+          git fetch --no-tags origin main
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git merge-base origin/main HEAD
+          git diff --check origin/main...HEAD
+          git diff --check HEAD^ HEAD
+          git diff --check
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install package and development tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Run complete test suite
+        run: python -m pytest -q
+
+      - name: Run Ruff
+        run: ruff check .
+
+      - name: Compile source, tests and scripts
+        run: python -m compileall -q src tests scripts
+
+      - name: Verify committed rerun evidence
+        run: |
+          python - <<'PY'
+          import csv
+          import hashlib
+          import json
+          from pathlib import Path
+
+          expected_hash = "c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c"
+          directories = {
+              "baseline": Path("results-baseline-v2"),
+              "lighting": Path("results-lighting-sensitivity-v2"),
+              "adaptive": Path("results-adaptive-reference-v3"),
+          }
+          required = [
+              directories["baseline"] / "metrics.csv",
+              directories["baseline"] / "run_manifest.json",
+              directories["lighting"] / "clean_validation_metrics.csv",
+              directories["lighting"] / "validation_lighting_drift_metrics.csv",
+              directories["lighting"] / "run_manifest.json",
+              directories["adaptive"] / "window_scores.csv",
+              directories["adaptive"] / "scenario_summary.csv",
+              directories["adaptive"] / "run_manifest.json",
+              directories["adaptive"] / "rerun_audit.json",
+              directories["adaptive"] / "figures" / "reference_movement_q95.png",
+          ]
+          missing = [str(path) for path in required if not path.is_file() or path.stat().st_size == 0]
+          if missing:
+              raise SystemExit(f"Missing final rerun evidence: {missing}")
+
+          # The supervised baseline runner's historical manifest schema omits
+          # a dataset hash. The single-run rerun_audit is the hash provenance for
+          # all three commands; the lighting and adaptive manifests also repeat it.
+          manifests = [
+              json.loads((directories[name] / "run_manifest.json").read_text(encoding="utf-8"))
+              for name in ("lighting", "adaptive")
+          ]
+          if any(manifest.get("dataset_sha256") != expected_hash for manifest in manifests):
+              raise SystemExit("A lighting/adaptive manifest does not contain the pinned dataset SHA-256")
+          audit = json.loads((directories["adaptive"] / "rerun_audit.json").read_text(encoding="utf-8"))
+          if audit.get("dataset_sha256") != expected_hash:
+              raise SystemExit("The adaptive audit does not identify the pinned dataset")
+          if audit.get("adaptive_reference", {}).get("nonzero_incremental_movement_without_update_rows") != 0:
+              raise SystemExit("The adaptive audit does not certify the zero-incremental-movement invariant")
+
+          def read_rows(path):
+              with path.open(newline="", encoding="utf-8") as stream:
+                  return list(csv.DictReader(stream))
+
+          baseline_rows = read_rows(directories["baseline"] / "metrics.csv")
+          lighting_clean_rows = read_rows(directories["lighting"] / "clean_validation_metrics.csv")
+          baseline_rf = [
+              row for row in baseline_rows
+              if row["model"] == "random_forest" and row["scenario"] == "clean_validation"
+          ]
+          lighting_rf = [
+              row for row in lighting_clean_rows
+              if row["model"] == "random_forest"
+          ]
+          if len(baseline_rf) != 1 or len(lighting_rf) != 1:
+              raise SystemExit("Expected one clean RF validation row in each refreshed study")
+          if int(round(float(baseline_rf[0]["class_3_recall"]) * int(baseline_rf[0]["class_3_support"]))) != 111:
+              raise SystemExit("Baseline RF class-3 correct count is not 111/130")
+          if int(round(float(lighting_rf[0]["class_3_recall"]) * int(lighting_rf[0]["class_3_support"]))) != 111:
+              raise SystemExit("Lighting RF class-3 correct count is not 111/130")
+          if int(baseline_rf[0]["class_3_support"]) != 130 or int(lighting_rf[0]["class_3_support"]) != 130:
+              raise SystemExit("RF validation support is not 130 in both refreshed outputs")
+
+          with (directories["adaptive"] / "window_scores.csv").open(newline="", encoding="utf-8") as stream:
+              rows = list(csv.DictReader(stream))
+          required_columns = {
+              "reference_updated_feature_count",
+              "max_reference_movement_training_sd",
+              "max_reference_displacement_from_initial_training_sd",
+          }
+          if not rows or not required_columns.issubset(rows[0]):
+              raise SystemExit("Adaptive window-score CSV is missing movement semantics columns")
+          no_update_rows = [
+              row for row in rows
+              if int(float(row["reference_updated_feature_count"])) == 0
+          ]
+          violations = [
+              row for row in no_update_rows
+              if float(row["max_reference_movement_training_sd"]) != 0.0
+          ]
+          if violations:
+              raise SystemExit(f"Incremental movement nonzero on no-update rows: {violations[:5]}")
+          if len(rows) != 2117 or len(no_update_rows) != 860:
+              raise SystemExit(
+                  f"Unexpected adaptive output shape: {len(rows)} rows, "
+                  f"{len(no_update_rows)} rows without updates"
+              )
+          if (directories["baseline"] / "metrics.csv").stat().st_size == 0:
+              raise SystemExit("Baseline output is empty")
+
+          tracked_raw = __import__("subprocess").run(
+              ["git", "ls-files", "data/raw/Occupancy_Estimation.csv"],
+              check=True, capture_output=True, text=True,
+          ).stdout.strip()
+          if tracked_raw:
+              raise SystemExit("Raw UCI dataset is tracked in Git")
+          print("Committed rerun manifests, RF reconciliation, adaptive movement invariant and raw-data exclusion verified.")
+          PY
+
+      - name: Verify final commit and both whitespace checks
+        run: |
+          git fetch --no-tags origin main
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --check origin/main...HEAD
+          git diff --check

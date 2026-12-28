@@ -10,6 +10,9 @@ Key notes:
 - Seven sensor nodes and one edge/receiving node in a wireless star configuration.
 - Temperature, light, sound, CO2 and PIR sensors.
 - Measurements transmitted about every 30 seconds; source methodology details differ by sensor type.
+- The 2018 paper evaluates feature sets with 10-fold cross-validation and explicitly states in Section III that the time-series observations were not shuffled before cross-validation. This is not the same as holding out one complete later recording block; its scores should be treated as historical context, not directly comparable with this project's split.
+- Table II reports 97.3% accuracy and macro-F1 0.929 for the light-only feature set (the Light{1,2,3,4} row; linear SVM gives the best macro-F1 in that row). The complete 16-feature set with RBF SVM reaches 98.4% accuracy and macro-F1 0.953 in the last row. The second-last, no-light row reaches 93.4% accuracy and macro-F1 0.793 with linear SVM. The paper also explicitly discusses the risk of relying on light when occupant lighting habits do not follow its assumed pattern.
+
 - Occupancy controlled between zero and three; ground truth manually recorded.
 - Incomplete vectors were removed in the source preprocessing.
 - The supplied CO2 slope is derived from a 25-observation window; temporal alignment is not fully specified for this project, so it is excluded.
@@ -45,6 +48,23 @@ Independent cell masking is only one missingness mechanism. It should not be con
 **Wenig, P., Schmidl, S., & Papenbrock, T. (2024).** Anomaly Detectors for Multivariate Time Series: The Proof of the Pudding is in the Eating. *2024 IEEE 40th International Conference on Data Engineering Workshops*, 96–101. DOI: [10.1109/ICDEW61823.2024.00018](https://doi.org/10.1109/ICDEW61823.2024.00018).
 
 These works reinforce that benchmark design and anomaly definitions affect conclusions. Our current study evaluates occupancy-model robustness under defined synthetic interventions; it does not claim validated fault detection.
+
+## Arithmetic data invariants and conformance constraints
+
+**Fariha, A., Tiwari, A., Radhakrishna, A., Gulwani, S., & Meliou, A. (2021).** Conformance Constraint Discovery: Measuring Trust in Data-Driven Systems. *Proceedings of the 2021 ACM SIGMOD International Conference on Management of Data*, 499–512. DOI: [10.1145/3448016.3452795](https://doi.org/10.1145/3448016.3452795).
+
+The paper develops data invariants that represent approximate arithmetic relationships among numerical attributes and quantify tuple-level violations, including for trusted machine learning and data-drift applications. The repository's pairwise affine residuals are a restricted two-variable baseline in this broader family; the project makes no novelty claim for arithmetic consistency checks or constraint discovery.
+
+## Drift-aware anomaly detection in building-management systems
+
+**Le, T. L. T., Tan, H. C., Ng, Z. W., Kalbarczyk, Z., Yau, D. K. Y., Mashima, D., & Lou, X. (2026).** Drift-Aware Online Anomaly Detection in Smart Buildings via Temporal Variational Autoencoder Gradient Profile. *Proceedings of the 17th ACM International Conference on Future and Sustainable Energy Systems (e-Energy '26)*, 272–283. DOI: [10.1145/3744255.3811742](https://doi.org/10.1145/3744255.3811742).
+
+The author-hosted full-text manuscript describes a TCN-VAE with gradient-profile clustering to distinguish normal operation, normal drift and attacks, followed by selective online updates. Its manually labelled BMS telemetry comes from one office on Level 4 and two meeting rooms on Level 14 of a 16-storey Singapore facility; variables include temperature setpoints, valve actuation, AHU/damper/airflow behaviour and chilled-water plant data. In Table 2 (author-hosted full-text PDF, p. 10), selective-update F2 is 0.950 vs 0.949 for full updating on L4; 0.788 vs 0.788 on L14-MR1; and 0.701 vs 0.709 on L14-MR2. The L14-MR2 selective result is therefore slightly lower in F2, although its reported contamination rate is 0.29% vs 0.35% for full updating. The paper states that no-update performance is worse than the update strategies for F2/recall. This is a useful related method, but its labelled HVAC attack/drift setting differs from this single-room, no-HVAC occupancy dataset. The full text was inspected from the author-hosted PDF; the official e-Energy 2026 proceedings citation and pages were cross-checked against the Illinois ARCS and SUTD publication listings because the PDF's first-page conference boilerplate contains stale placeholder text.
+
+
+**Le et al. (2026) full-text verification:** Tran L. T. Le, Heng Chuan Tan, Zhen Wei Ng, Zbigniew Kalbarczyk, David K. Y. Yau, Daisuke Mashima, and Xin Lou, *Drift-Aware Online Anomaly Detection in Smart Buildings via Temporal Variational Autoencoder Gradient Profile*, Proceedings of ACM e-Energy 2026, pp. 272–283, DOI [10.1145/3744255.3811742](https://doi.org/10.1145/3744255.3811742). The official proceedings details and authors were checked against the Illinois Advanced Research Center at Singapore publications listing and the SUTD iTrust publication listing.
+
+**Li, Gupta & Müller (2024):** Bin Li, Shubham Gupta, and Emmanuel Müller, *State-transition-aware anomaly detection under concept drifts*, *Data & Knowledge Engineering*, 154, Article 102365, DOI [10.1016/j.datak.2024.102365](https://doi.org/10.1016/j.datak.2024.102365).
 
 ## Limitations we must explicitly state
 

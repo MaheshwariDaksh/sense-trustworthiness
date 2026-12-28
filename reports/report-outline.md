@@ -1,4 +1,4 @@
-# Robustness of Room Occupancy Estimation to Simulated Sensor Faults
+# Robustness of Room Occupancy Estimation to Simulated Sensor Perturbations
 
 > **Archived template — superseded.** This early outline is retained for research history and is not the active report. The completed report is [Technical Research Report](technical-research-report.md).
 

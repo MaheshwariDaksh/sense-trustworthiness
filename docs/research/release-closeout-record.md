@@ -1,8 +1,8 @@
 # Research Release Closeout Record
 
-**Project:** `sense-trustworthiness`  
-**Closeout date:** 26 December 2026  
-**Repository:** [MaheshwariDaksh/sense-trustworthiness](https://github.com/MaheshwariDaksh/sense-trustworthiness)  
+**Project:** `sense-trustworthiness`\
+**Closeout date:** 27 December 2026\
+**Repository:** [MaheshwariDaksh/sense-trustworthiness](https://github.com/MaheshwariDaksh/sense-trustworthiness)\
 **Status:** Bounded exploratory research release closed; further scientific validation remains future work.
 
 ## 1. Scope closed
@@ -47,9 +47,9 @@ The final finite-state pilot remains a negative exploratory result: the v2 refer
 
 [Workflow run #19](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51410424029) completed successfully on the state-transition research branch before merge. Its steps for the complete test suite, Ruff, checksum-verified dataset download, interpretable anomaly study, finite-state transition study, output artifact upload and result publication all completed successfully. The generated result directories are included on `main`.
 
-### Main-branch quality matrix before the final documentation-only closeout
+### Main-branch quality matrix at the start of this correction cycle
 
-[GitHub Actions run #98](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51420014209) completed successfully on commit `956757201882436b5605734b23ad0aa0016658ac`:
+[GitHub Actions run #116](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51941111488) completed successfully on base commit `5ab4044f45f961ccaeeeece10472f7158ca6e4cc`. It is historical baseline evidence; it does not verify the subsequent correction-branch changes:
 
 | Python | Pytest | Ruff |
 |---|---:|---|
@@ -57,9 +57,20 @@ The final finite-state pilot remains a negative exploratory result: the v2 refer
 | 3.11 | 80 passed | Passed |
 | 3.12 | 80 passed | Passed |
 
+### Historical academic-correction CI checkpoint (83 tests)
+
+At that historical checkpoint, review branch head `1baee5d1740590207d551714c0d93b95c4fd78c1` completed [GitHub Actions PR run #171](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/51985995004) successfully:
+
+| Python | Pytest | Ruff |
+|---|---:|---|
+| 3.10 | 83 passed | Passed |
+| 3.11 | 83 passed | Passed |
+| 3.12 | 83 passed | Passed |
+
+This is a historical CI checkpoint. The subsequent checksum-pinned rerun and exact-commit verification are recorded in the 28 December closeout below.
 ### Historical local verification
 
-The 21 December 2026 Windows research log records 45 tests passed and successful source/test/script compilation. Ruff was unavailable in that local environment at the time. This is retained as historical context and is not presented as the current CI result. A new local full-suite run was not performed as part of this final documentation-only audit; the main-branch CI matrix is the fresh verification for the published source.
+The 21 December 2026 Windows research log records 45 tests passed and successful source/test/script compilation. Ruff was unavailable in that local environment at the time. This is retained as historical context and is not presented as CI evidence. A separate local full-suite run was not performed as part of that remote audit; no local checkout or local test execution is claimed.
 
 ## 4. Scientific limitations that remain
 
@@ -78,4 +89,28 @@ These limitations are not hidden or treated as completed validation:
 
 **The defined exploratory research release is closed.** Further progress that materially strengthens the scientific claims requires new evidence—especially independent room/building streams, verified healthy periods and known physical fault interventions. Adding more synthetic variants to the current one-room dataset would not resolve those limitations and was intentionally excluded from this closeout.
 
-No CV, application form or supervisor outreach materials are included in this project closeout.
+The research statement, supervisor brief and project abstract are included under `docs/application/`. A CV or completed application form is not part of this project closeout.
+
+
+## Historical checkpoint — 27 December 2026 (superseded by the 28 December closeout)
+
+A subsequent independent audit found that the adaptive-reference movement metric could be positive when the reference had not been updated. The metric compared the original sample order with a sorted-quantile representation. The implementation now uses normalized empirical one-dimensional Wasserstein distance; tests cover zero movement without updates and expected movement after a rejected chunk followed by an accepted chunk.
+
+The corrected source passed 84 tests and Ruff on Python 3.10, 3.11 and 3.12 in [quality workflow run #193](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/52070947435), on code snapshot `40eab895bc1c948ad3a650d53c9bd0d42b242764`. The run's three matrix jobs each passed all 84 tests and Ruff. Existing adaptive v2 movement values and the movement figure are withdrawn; the old output folder is preserved with a results notice. The detector alert/detection counts are unaffected by this reporting-only metric defect.
+
+The same audit found inconsistent saved clean Random Forest class-3 recalls: 85.38% (111/130) in the baseline artifact and 79.23% (103/130) in the lighting artifact. The model factory and fit helper have since been unified and the runtime environment is now recorded by both runners, but the historical values are not reconciled. The baseline and lighting studies must be rerun from the checksum-pinned dataset in one environment. The corrected adaptive study must likewise be rerun to a new `results-adaptive-reference-v3/` directory.
+
+At the 27 December checkpoint, these full-data reruns were not yet completed; that status was superseded by the 28 December closeout below. The source-level correction and CI run alone did not constitute academic review.
+
+
+## 28 December 2026 — Dataset-dependent correction closeout
+
+The pending reruns recorded in the 27 December note were completed using the checksum-pinned UCI CSV. The three studies ran in one Python 3.12.16 environment (NumPy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, SciPy 1.18.1, Matplotlib 3.11.2). The raw CSV SHA-256 was `c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c`; it remained git-ignored and was not committed.
+
+- Baseline outputs: `results-baseline-v2/`.
+- Lighting sensitivity outputs: `results-lighting-sensitivity-v2/`.
+- Corrected adaptive-reference outputs: `results-adaptive-reference-v3/`, including `rerun_audit.json`.
+- The two refreshed clean RF studies agree at 111/130 class-3 validation rows (85.38%). The historical 85.38% vs 79.23% discrepancy is not reproduced; its cause remains unexplained. Under the combined 2-SD light shift, refreshed RF recall is 20.77% ± 3.26 pp (24, 33 and 24 correct out of 130 across the three onset placements); clean-to-shift decline is 64.62 pp. LR and augmented LR recall are 78.46% ± 1.66 pp and 76.41% ± 4.46 pp.
+- Adaptive v3 distinguishes per-window incremental movement from cumulative displacement from the initial reference. Independent audit of 2,117 window/policy rows found 860 rows with no accepted feature updates and zero movement-invariant violations. Maximum cumulative displacement across the four Q95 synthetic scenarios was 0.000 SD for fixed, 0.134 for guarded α=.01/gate=.25, 0.483 for α=.02/gate=.50, 1.100 for α=.05/gate=.75, and 3.410 for unguarded adaptation. These figures are descriptive of the selected synthetic scenarios, not field policy guarantees. The invalid v2 movement values remain withdrawn and v2 files preserved.
+- Final checksum-pinned workflow [#52125905695](https://github.com/MaheshwariDaksh/sense-trustworthiness/actions/runs/52125905695) completed the reruns, CSV audit and publication. The generated-results commit `16f6830aed161c426a990c092feba5139e5d8f51` passed 85 tests, Ruff, compileall and whitespace checks on Python 3.10, 3.11 and 3.12.
+- This closes the specified rerun and evidence tasks; it does not establish field validation, physical fault diagnosis, cross-building generalisation or peer-reviewed status.
