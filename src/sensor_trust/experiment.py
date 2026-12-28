@@ -705,7 +705,7 @@ def run_study(
             environment[package_name] = "not-installed"
 
     manifest = {
-        "study_title": "Robustness of Room Occupancy Estimation to Simulated Sensor Faults",
+        "study_title": "Robustness of Room Occupancy Estimation to Simulated Sensor Perturbations",
         "dataset_source": "UCI Room Occupancy Estimation, DOI 10.24432/C5P605",
         "dataset_path": str(Path(dataset_path)),
         "feature_policy": "15 measured sensor channels; Date/Time only for ordering; S5_CO2_Slope excluded",
@@ -734,7 +734,7 @@ def run_study(
             "mean_probability_total_variation", "realized_perturbation_magnitude",
         ],
         "class_coverage_note": (
-            "Class 1 is present in training but absent from validation and final test blocks. "
+            "Class 1 is present in training but absent from validation and the exploratory block-8 holdout. "
             "It is reported as unevaluated, not assigned an artificial zero recall/F1. "
             "Predictions into classes absent from a block are surfaced through "
             "unsupported_prediction_rate and remain penalized by accuracy and count MAE."
@@ -744,7 +744,7 @@ def run_study(
             "burst_dropout": "10% contiguous outage for S1 node and S5 CO2 sensor; seeded random start",
             "ramp_drift_strengths_in_training_sd": list(DRIFT_STRENGTHS),
             "ramp_drift_channels": ["S1_Temp", "S5_CO2"],
-            "ramp_drift_onset": "Seeded random start between 20% and 50% of final test sequence",
+            "ramp_drift_onset": "Seeded random start between 20% and 50% of the exploratory block-8 sequence",
             "validation_lighting_ramp_drift": {
                 "partition": "validation only",
                 "channels": list(LIGHTING_DRIFT_CHANNELS),

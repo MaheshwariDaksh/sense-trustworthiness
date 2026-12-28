@@ -37,6 +37,10 @@ At Q95, all five policies (fixed, three guarded settings, unguarded) also produc
 
 This should be described as **zero observed episodes in these two streams**, not as a zero false-positive probability. The calibration windows overlap and are dependent, the control suffix is not verified fault-free, and block 6's fault status is unknown.
 
+### Alert-burden definitions
+
+All alert-burden quantities in this report use scored windows as the denominator. The **raw alert-window rate** is the number of raw alert windows divided by scored windows. The **sustained alert-window rate** is the number of sustained alert windows divided by scored windows. A **sustained alert episode** is one contiguous run of sustained-alert windows, and **episodes per 100 scored windows** equals `100 × sustained episode count / scored windows`. These are row/window-based measures; an elapsed-time percentage is a different quantity and is not calculated here. Because the streams do not have verified healthy labels and windows overlap, these burdens must not be called false-positive rates.
+
 ## 2. Controlled synthetic shifts at Q95
 
 Perturbation directions were selected using sensor-only reference and control medians so each intervention moved away from the reference median. The realized maximum shifts matched the requested magnitudes: 4 SD for both ramps, 3 SD for the abrupt S4-light step and 4 SD for the abrupt S1-temperature step.

@@ -76,6 +76,11 @@ def chronological_split(
 
     train_end = int(n_rows * train_fraction)
     validation_end = int(n_rows * (train_fraction + validation_fraction))
+    # Keep observations recorded at the same timestamp in one partition. A
+    # row-position boundary can otherwise split a duplicate timestamp group,
+    # weakening the chronological information boundary for this splitter.
+    train_end = _move_boundary_before_duplicate_timestamp(train_end, time_series)
+    validation_end = _move_boundary_before_duplicate_timestamp(validation_end, time_series)
     validation_start = train_end + gap
     test_start = validation_end + gap
 
@@ -93,6 +98,25 @@ def chronological_split(
         validation_time=time_series.iloc[validation_start:validation_end].copy(),
         test_time=time_series.iloc[test_start:].copy(),
     )
+
+
+def _move_boundary_before_duplicate_timestamp(
+    boundary: int,
+    timestamps: pd.Series,
+) -> int:
+    """Move a partition boundary before an equal-timestamp group.
+
+    ``boundary`` is an insertion position in ``timestamps``. If the row at
+    that position has the same timestamp as the preceding row, return the
+    first position of that timestamp group so adjacent partitions cannot share
+    a timestamp value. Boundaries at either end are already safe.
+    """
+    if boundary <= 0 or boundary >= len(timestamps):
+        return boundary
+    timestamp = timestamps.iloc[boundary]
+    while boundary > 0 and timestamps.iloc[boundary - 1] == timestamp:
+        boundary -= 1
+    return boundary
 
 
 def chronological_split_by_day(

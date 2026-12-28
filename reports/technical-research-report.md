@@ -83,7 +83,7 @@ The supervised baselines are a majority-class predictor, class-weighted Logistic
 
 Preprocessing is fitted on training data only. Random row splits are avoided. The model comparison is a baseline case study; it is not an exhaustive architecture search.
 
-## 4. Phase I — baseline performance and simulated sensor faults
+## 4. Phase I — baseline performance and simulated sensor perturbations
 
 ### 4.1 Clean chronological performance
 

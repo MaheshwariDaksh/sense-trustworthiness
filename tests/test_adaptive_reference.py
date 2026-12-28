@@ -55,6 +55,20 @@ def test_adaptive_update_uses_only_new_rows_after_first_overlapping_window():
     assert scored["new_observations_used"].tolist() == [20, 10, 10, 10]
 
 
+def test_adaptive_step_size_one_is_explicit_single_observation_update_policy():
+    monitor, _ = _fitted_monitor()
+    monitor.step_size = 1
+    stream = pd.DataFrame({
+        "light": np.full(25, 100.0),
+        "co2": np.full(25, 450.0),
+    })
+
+    scored = monitor.score_adaptive(stream, update_policy="unguarded")
+
+    assert scored["new_observations_used"].iloc[0] == 20
+    assert scored["new_observations_used"].iloc[1:].tolist() == [1] * (len(scored) - 1)
+
+
 def test_guarded_adaptation_freezes_a_feature_that_exceeds_its_update_gate():
     monitor, _ = _fitted_monitor()
     rng = np.random.default_rng(9)

@@ -35,7 +35,7 @@ The project separates supervised model evaluation from label-blind stream monito
 flowchart TD
     A["UCI room sensor dataset"] --> B["Data audit and timestamp ordering"]
     B --> C["Gap-defined chronological blocks"]
-    C --> D["Supervised baselines and simulated fault stress tests"]
+    C --> D["Supervised baselines and synthetic perturbation stress tests"]
     C --> E["Sensor-only rolling distribution monitor"]
     D --> F["Retrospective class-specific analysis"]
     F --> G["Targeted sensitivity experiments"]
@@ -137,6 +137,10 @@ The conservative guarded policy matched the fixed monitor's detections and delay
 The adaptive updater consumes a non-overlapping chunk after each score window. If a feature fails its update gate for that chunk, those observations are discarded for adaptation; they are not queued and cannot be absorbed by a later passing update. `score()` and `score_adaptive()` validate timestamp order but form windows by row position and do not split at timestamp gaps. The supplied research scripts pass contiguous recording blocks separately; callers should do the same.
 
 No sustained alert episodes occurred on the one block-5 control candidate or on natural block 6 at the tested thresholds. These are **zero observed episodes in two limited streams**, not an estimated false-positive rate: the control candidate is not verified fault-free, the natural stream's fault status is unknown, and overlapping windows are dependent.
+
+### Alert-burden definitions
+
+In this repository, alert burden is reported on scored windows, not as elapsed-time percentages. The **raw alert-window rate** is `raw alert windows / scored windows`; the **sustained alert-window rate** is `sustained alert windows / scored windows`; the **sustained alert episode count** is the number of contiguous runs of sustained-alert windows; and **episodes per 100 scored windows** is `100 × episode count / scored windows`. An elapsed-time percentage would require an explicit duration calculation from timestamps and is not implied by these window rates. None of these quantities is a verified false-positive rate without known healthy-stream ground truth; in particular, zero observed episodes means only zero episodes in the tested streams.
 
 See the [adaptive-reference report](reports/adaptive-reference-report.md) and [protocol](docs/research/adaptive-reference-protocol.md).
 
